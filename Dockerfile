@@ -11,7 +11,7 @@ COPY src src
 RUN --mount=type=cache,target=/root/.m2/repository \
     mvn -B --no-transfer-progress -Dmaven.wagon.http.retryHandler.count=3 package -DskipTests
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 # 健康检查需要 curl；运行时镜像默认不保证包含它
