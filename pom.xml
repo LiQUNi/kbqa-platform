@@ -19,7 +19,7 @@
 
     <properties>
         <java.version>21</java.version>
-        <spring-ai.version>1.0.0</spring-ai.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
         <!--
           注意：Spring Boot 3.4.4 的 BOM 并<b>不</b>管理 resilience4j 的版本
           （实测 mvn 报 "'dependencies.dependency.version' ... is missing"），
