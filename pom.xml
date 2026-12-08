@@ -26,7 +26,7 @@
           所以这两个依赖必须显式写版本；micrometer-registry-prometheus 仍由 Boot 管理。
           2.2.0 是与 Spring Boot 3.4 搭配的稳定版本。
         -->
-        <resilience4j.version>2.2.0</resilience4j.version>
+        <resilience4j.version>2.4.0</resilience4j.version>
     </properties>
 
     <dependencyManagement>
