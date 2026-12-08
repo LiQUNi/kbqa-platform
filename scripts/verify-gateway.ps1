@@ -92,7 +92,7 @@ try {
     if (-not $apiKey) { $apiKey = "dev-key-change-in-production" }
 
     $username = $verifyUser
-    $password = "verify-123456"
+    $password = [guid]::NewGuid().ToString('N')
     try {
         Invoke-RestMethod -Method Post -Uri "$base/api/auth/register" -ContentType "application/json" `
             -Body (@{ username = $username; password = $password } | ConvertTo-Json) -TimeoutSec 10 | Out-Null
