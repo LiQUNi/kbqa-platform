@@ -2,7 +2,7 @@
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Documented placeholders, demo credentials and test keys"
 regexes = [
   '''dev-key-change-in-production''',
@@ -16,3 +16,12 @@ regexes = [
   '''kbqa_demo_password''',
   '''root_demo_password'''
 ]
+
+# Exact allowlist for the historical local verification password.
+# Scope: one commit + one path + one exact test value; condition = AND.
+[[allowlists]]
+description = "Initial commit local verification password only"
+commits = ["2a1b034e1c6691106977cabf58f1c4b9564f467c"]
+paths = ['''^scripts/verify-gateway\.ps1$''']
+regexes = ['''verify-123456''']
+condition = "AND"
