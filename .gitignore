@@ -1,0 +1,90 @@
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# IDE - IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# IDE - VS Code
+.vscode/
+
+# Spring Boot
+*.log
+*.log.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.env
+application-local.yml
+application-secret.yml
+*.key
+*.pem
+*.p12
+*.jks
+
+# Node / frontend build cache
+node_modules/
+dist/
+*.tsbuildinfo
+frontend/
+
+# Demo video / recording assets
+docs/demo/
+*.mp4
+
+# H2 Database
+data/*
+!data/.gitkeep
+*.db
+*.mv.db
+*.trace.db
+
+# Local persistence for MySQL / Redis / Qdrant (Docker named volumes are external)
+mysql_data/
+redis_data/
+qdrant_storage/
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# Maven logs
+*.lastUpdated
+
+# Runtime & scratch
+workspace/
+onnx-cache/
+.cache/
+*.bak
+*.tmp
+*.orig
+*.rej
+*.pid
+.remote-snapshot/
+
+# 本地参考文档（非源码，不上传到GitHub）
+deploy-guide.html
+docs/trae-*.md
+docs/demo-checklist.md
+项目事实审计报告.docx
+
+# IDE assistant / personal settings
+.claude/
+.cursor/
+
+# TRAE
+.trae*
+docker.asc
+wsl-docker-setup.sh

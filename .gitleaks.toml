@@ -1,0 +1,18 @@
+# Gitleaks 配置：保留默认规则，仅放行项目内公开的占位值与测试值。
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Documented placeholders, demo credentials and test keys"
+regexes = [
+  '''dev-key-change-in-production''',
+  '''default-jwt-secret-change-in-production-at-least-32-chars''',
+  '''replace-with-a-random-secret-at-least-32-characters''',
+  '''sk-placeholder''',
+  '''sk-your-api-key-here''',
+  '''test-key-not-real''',
+  '''test-secret-key''',
+  '''test-key''',
+  '''kbqa_demo_password''',
+  '''root_demo_password'''
+]

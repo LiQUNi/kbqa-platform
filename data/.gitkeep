@@ -1,0 +1,2 @@
+# Keeps the local H2 data directory in a fresh clone.
+# Runtime database files in this directory are ignored by .gitignore.

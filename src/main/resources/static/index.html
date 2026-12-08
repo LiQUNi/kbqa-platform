@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多知识空间问答与文档版本管理系统</title>
+<meta name="description" content="多知识空间问答与文档版本管理系统：知识空间、文档版本、权限控制、引用溯源与反馈。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%234D6BFE'/><text x='50' y='66' font-size='42' text-anchor='middle' fill='white' font-family='sans-serif'>知</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#f6f7f9;--surface:#ffffff;--surface-hover:#f0f2f5;--border:#e5e7eb;--border-light:#f0f2f5;
+  --text:#1a1a2e;--text-dim:#6b7280;--text-lighter:#9ca3af;
+  --accent:#4D6BFE;--accent-light:#6d83ff;--accent-bg:#eef2ff;--accent-dim:#3b5bdb;
+  --green:#16a34a;--green-bg:#dcfce7;--red:#dc2626;--red-bg:#fee2e2;--yellow:#ca8a04;--yellow-bg:#fef3c7;
+  --radius:8px;--radius-sm:6px;--radius-lg:12px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.05);--shadow:0 2px 8px rgba(0,0,0,.08);--shadow-lg:0 8px 32px rgba(0,0,0,.12);
+  --chat-max:820px;
+}
+body{font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}::-webkit-scrollbar-thumb:hover{background:#9ca3af}
+
+/* Top bar */
+.topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;gap:12px;z-index:10}
+.topbar-left{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.topbar-logo{width:32px;height:32px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;flex-shrink:0}
+.topbar-title{font-size:15px;font-weight:600;color:var(--text)}
+.topbar-center{display:flex;align-items:center;gap:8px;flex:1;justify-content:center;min-width:0}
+.topbar-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+.tb-select{padding:5px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;color:var(--text);cursor:pointer;outline:none;max-width:160px;font-family:inherit}
+.tb-select:focus{border-color:var(--accent)}
+.tb-select:hover{border-color:#c1c5d0}
+.tb-btn{padding:5px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;color:var(--text-dim);cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .15s;font-family:inherit;white-space:nowrap}
+.tb-btn:hover{background:var(--surface-hover);color:var(--text)}
+.tb-btn.active{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+.tb-icon{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);color:var(--text-dim);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s}
+.tb-icon:hover{background:var(--surface-hover);color:var(--text)}
+
+/* Chat area */
+.chat-wrap{flex:1;overflow-y:auto;padding:24px 16px;display:flex;flex-direction:column;gap:16px}
+.chat-inner{max-width:var(--chat-max);margin:0 auto;width:100%;display:flex;flex-direction:column;gap:16px}
+
+.msg{padding:12px 16px;border-radius:var(--radius-lg);font-size:14px;line-height:1.75;word-break:break-word;animation:msgIn .25s ease;max-width:100%}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px;max-width:85%}
+.msg.assistant{align-self:flex-start;background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px;box-shadow:var(--shadow-sm)}
+.msg .meta{font-size:11px;color:var(--text-lighter);margin-bottom:4px;display:flex;gap:8px;align-items:center}
+.msg.user .meta{color:rgba(255,255,255,.7)}
+.msg pre{background:#f8f9fb;border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin:8px 0;overflow-x:auto;font-size:13px}
+.msg code{font-family:'SF Mono','Consolas','Courier New',monospace;font-size:13px}
+.msg p{margin:4px 0}
+.msg ul,.msg ol{margin:4px 0 4px 20px}
+.msg table{border-collapse:collapse;margin:8px 0;width:100%}
+.msg th,.msg td{border:1px solid var(--border);padding:6px 10px;font-size:13px}
+.msg th{background:var(--surface-hover)}
+
+/* Citation badge */
+.citation-badge{display:inline-block;background:var(--accent-bg);color:var(--accent);font-size:11px;padding:1px 6px;border-radius:4px;margin:0 2px;cursor:default;vertical-align:baseline}
+.confidence-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;margin-left:8px;font-weight:500}
+.confidence-high{background:var(--green-bg);color:var(--green)}
+.confidence-medium{background:var(--yellow-bg);color:var(--yellow)}
+.confidence-low{background:var(--red-bg);color:var(--red)}
+
+/* Typing indicator */
+.typing{display:inline-flex;gap:4px;align-items:center;padding:4px 0}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--text-lighter);animation:typing 1.4s infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+/* Trace */
+.trace-list{margin:8px 0}
+.trace-item{animation:msgIn .25s ease}
+
+/* Input area */
+.input-wrap{padding:12px 16px 16px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.input-inner{max-width:var(--chat-max);margin:0 auto;display:flex;gap:10px;align-items:flex-end}
+.input-inner textarea{flex:1;padding:10px 14px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:inherit;resize:none;height:42px;max-height:120px;outline:none;transition:border-color .15s;line-height:1.5}
+.input-inner textarea:focus{border-color:var(--accent);background:var(--surface)}
+.send-btn{padding:10px 18px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);cursor:pointer;font-size:14px;font-weight:600;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.send-btn:hover:not(:disabled){background:var(--accent-dim)}
+.send-btn:disabled{opacity:.5;cursor:not-allowed}
+.input-hint{font-size:11px;color:var(--text-lighter);text-align:center;margin-top:6px}
+
+/* Settings modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.2);display:none;align-items:center;justify-content:center;z-index:2000;backdrop-filter:blur(2px)}
+.modal-overlay.show{display:flex}
+.modal-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;width:460px;max-width:90vw;box-shadow:var(--shadow-lg)}
+.modal-panel h2{font-size:17px;margin-bottom:4px;color:var(--text)}
+.modal-panel .subtitle{font-size:12px;color:var(--text-dim);margin-bottom:16px}
+.settings-field{margin-bottom:14px}
+.settings-field label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:5px;font-weight:500}
+.settings-field input{width:100%;padding:9px 12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit}
+.settings-field textarea{width:100%;padding:9px 12px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;outline:none;font-family:inherit;resize:vertical;min-height:76px;line-height:1.5}
+.settings-field input:focus{border-color:var(--accent);background:var(--surface)}
+.settings-field textarea:focus{border-color:var(--accent);background:var(--surface)}
+.settings-field .hint{font-size:11px;color:var(--text-lighter);margin-top:3px}
+.key-row{display:flex;gap:6px;align-items:center}
+.key-row input{flex:1}
+.key-toggle{width:32px;height:36px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;color:var(--text-dim);font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.key-toggle:hover{background:var(--surface-hover)}
+.key-clear{width:32px;height:36px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;color:var(--text-dim);font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.key-clear:hover{background:var(--red-bg);color:var(--red)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.btn{padding:9px 18px;border-radius:var(--radius-sm);font-size:14px;cursor:pointer;border:none;font-weight:600;transition:all .15s;font-family:inherit}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent-dim)}
+.btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}.btn-secondary:hover{background:var(--surface-hover)}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.divider-label{font-size:11px;color:var(--text-lighter);text-align:center;margin-bottom:10px}
+
+/* Toast */
+.toast{position:fixed;top:60px;right:20px;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-lg);z-index:3000;font-size:13px;display:flex;align-items:center;gap:8px;animation:toastIn .25s ease}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast.error{border-color:var(--red);color:var(--red)}
+.toast.success{border-color:var(--green);color:var(--green)}
+
+/* Responsive */
+@media(max-width:768px){
+  .topbar-center{gap:4px}
+  .tb-select{max-width:110px;font-size:12px}
+  .tb-btn{font-size:12px;padding:4px 8px}
+  .topbar-title{display:none}
+  .chat-wrap{padding:16px 10px}
+  .input-wrap{padding:10px}
+}
+@media(max-width:480px){
+  .topbar-logo{width:28px;height:28px;font-size:13px}
+  .tb-select{max-width:90px}
+  .tb-btn .label{display:none}
+}
+
+/* Auth tabs */
+.auth-tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--border)}
+.auth-tab{flex:1;padding:10px;text-align:center;cursor:pointer;font-size:14px;color:var(--text-dim);border-bottom:2px solid transparent;transition:all .15s;font-weight:500}
+.auth-tab:hover{color:var(--text)}
+.auth-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.auth-panel{display:none}
+.auth-panel.active{display:block}
+
+/* User info in topbar */
+.user-info{display:flex;align-items:center;gap:8px}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.user-name{font-size:13px;color:var(--text);font-weight:500;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logout-btn{padding:4px 8px;background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;color:var(--text-dim);cursor:pointer;transition:all .15s;font-family:inherit}
+.logout-btn:hover{background:var(--surface-hover);color:var(--red);border-color:var(--red)}
+
+/* Space add button */
+.space-add-btn{width:28px;height:28px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--border);color:var(--text-dim);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s;flex-shrink:0;font-weight:500}
+.space-add-btn:hover{background:var(--accent-bg);color:var(--accent);border-color:var(--accent)}
+
+/* Document upload area */
+.doc-upload-area{border:2px dashed var(--border);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg);margin-bottom:16px}
+.doc-upload-area:hover{border-color:var(--accent);background:var(--accent-bg)}
+.doc-upload-area.dragover{border-color:var(--accent);background:var(--accent-bg)}
+.doc-upload-area .upload-icon{font-size:32px;margin-bottom:8px;color:var(--text-lighter)}
+.doc-upload-area .upload-text{font-size:13px;color:var(--text-dim)}
+.doc-upload-area .upload-hint{font-size:11px;color:var(--text-lighter);margin-top:4px}
+.doc-upload-area input[type=file]{display:none}
+
+/* Document list */
+.doc-list{max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.doc-list-empty{padding:20px;text-align:center;color:var(--text-lighter);font-size:12px}
+.doc-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--border-light);font-size:13px;transition:background .15s}
+.doc-item:last-child{border-bottom:none}
+.doc-item:hover{background:var(--surface-hover)}
+.doc-item-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:10px;color:var(--text)}
+.doc-item-status{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:500;flex-shrink:0}
+.doc-item-status.indexing{background:var(--yellow-bg);color:var(--yellow)}
+.doc-item-status.ready{background:var(--green-bg);color:var(--green)}
+.doc-item-status.failed{background:var(--red-bg);color:var(--red)}
+.doc-item-time{font-size:11px;color:var(--text-lighter);margin-left:10px;flex-shrink:0}
+.doc-version-tag{padding:2px 7px;border-radius:4px;background:var(--accent-bg);color:var(--accent);font-size:11px;font-weight:600;flex-shrink:0}
+.doc-version-count{font-size:11px;color:var(--text-lighter);flex-shrink:0}
+.doc-item-main{display:flex;align-items:center;min-width:0;flex:1}
+.doc-version-btn{padding:4px 8px;margin-left:10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text-dim);font-size:11px;font-family:inherit;cursor:pointer;flex-shrink:0}
+.doc-version-btn:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+.version-panel{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.version-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.version-panel-title{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.version-back-btn{padding:4px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text-dim);font-size:11px;font-family:inherit;cursor:pointer}
+.version-list{max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.version-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid var(--border-light);font-size:12px}
+.version-row:last-child{border-bottom:none}
+.version-info{display:flex;align-items:center;gap:8px;min-width:0}
+.version-no{font-weight:600;color:var(--text);flex-shrink:0}
+.version-meta{color:var(--text-lighter);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.version-active{color:var(--green);font-size:11px;flex-shrink:0}
+.version-rollback-btn{padding:4px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);color:var(--text-dim);font-size:11px;font-family:inherit;cursor:pointer;flex-shrink:0}
+.version-rollback-btn:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-bg)}
+
+/* Citation expand */
+.citation-ref{display:inline-block;min-width:18px;height:18px;line-height:18px;text-align:center;background:var(--accent-bg);color:var(--accent);font-size:11px;border-radius:4px;margin:0 2px;cursor:pointer;vertical-align:baseline;font-weight:600;transition:all .15s;padding:0 4px}
+.citation-ref:hover{background:var(--accent);color:#fff}
+.citation-detail{margin-top:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;line-height:1.6;display:none}
+.citation-detail.show{display:block;animation:msgIn .2s ease}
+.citation-detail .citation-doc{font-weight:600;color:var(--accent);margin-bottom:4px;font-size:12px}
+.citation-detail .citation-meta{color:var(--text-lighter);font-size:11px;margin-bottom:6px}
+.citation-detail .citation-content{color:var(--text-dim);white-space:pre-wrap}
+.citation-detail .citation-score{float:right;color:var(--text-lighter);font-size:11px}
+
+/* Feedback buttons */
+.feedback-row{display:flex;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border-light)}
+.feedback-btn{padding:4px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;color:var(--text-dim);cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:4px}
+.feedback-btn:hover{background:var(--surface-hover);color:var(--text)}
+.feedback-btn.active-up{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.feedback-btn.active-down{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.feedback-thanks{font-size:11px;color:var(--text-lighter);display:flex;align-items:center;margin-left:4px}
+
+/* Wider modal for docs */
+.modal-panel.wide{width:560px}
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">知</div>
+    <span class="topbar-title">知识库问答</span>
+  </div>
+  <div class="topbar-center">
+    <select class="tb-select" id="kbSpaceSelect" title="知识空间">
+      <option value="">默认对话</option>
+    </select>
+    <button class="space-add-btn" id="addSpaceBtn" title="创建知识空间">+</button>
+    <button class="tb-btn" id="docsBtn" title="文档管理"><span class="label">文档</span></button>
+    <select class="tb-select" id="modelSelect" title="模型">
+      <option value="deepseek-v4-flash">Flash 快速</option>
+      <option value="deepseek-v4-pro">Pro 高性能</option>
+    </select>
+  </div>
+  <div class="topbar-right">
+    <div id="authBtnWrap">
+      <button class="tb-btn" id="authBtn" title="登录/注册"><span class="label">登录/注册</span></button>
+    </div>
+    <div id="userInfoWrap" style="display:none">
+      <div class="user-info">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <span class="user-name" id="userName">用户</span>
+        <button class="logout-btn" id="logoutBtn">退出</button>
+      </div>
+    </div>
+    <button class="tb-icon" id="settingsBtn" title="设置">&#9881;</button>
+  </div>
+</div>
+
+<!-- Chat messages -->
+<div class="chat-wrap" id="chatWrap">
+  <div class="chat-inner" id="messages">
+    <div class="msg assistant">
+      <div class="meta">知识库助手</div>
+      你好！我是企业知识库问答助手。<br><br>
+      你可以：<br>
+      - 上传文档到知识空间，系统会自动分块、索引、版本管理<br>
+      - 向我提问，我会基于知识库内容给出<strong>带引用标注</strong>的回答<br>
+      - 在设置中配置服务器地址和 API Key<br><br>
+      选择顶部的知识空间和模型，输入问题开始吧。
+    </div>
+  </div>
+</div>
+
+<!-- Input area -->
+<div class="input-wrap">
+  <div class="input-inner">
+    <textarea id="input" placeholder="输入问题... (Enter 发送, Shift+Enter 换行)" rows="1"></textarea>
+    <button class="send-btn" id="sendBtn">发送</button>
+  </div>
+  <div class="input-hint">Enter 发送 / Shift+Enter 换行</div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-panel">
+    <h2>设置</h2>
+    <p class="subtitle">配置服务器地址和 API Key</p>
+    <div class="settings-field">
+      <label>服务器地址</label>
+      <input id="settingsUrl" placeholder="http://localhost:8080">
+      <div class="hint">后端服务的访问地址</div>
+    </div>
+    <div class="settings-field">
+      <label>平台访问 Key (X-API-Key)</label>
+      <div class="key-row">
+        <input id="settingsKey" type="password" placeholder="平台鉴权 Key">
+        <button class="key-toggle" id="settingsKeyToggle" title="显示/隐藏">&#128065;</button>
+        <button class="key-clear" id="settingsKeyClear" title="清除">&times;</button>
+      </div>
+      <div class="hint">用于访问平台接口的鉴权 Key</div>
+    </div>
+    <div class="divider"></div>
+    <div class="divider-label">以下为可选配置（仅私有部署时需要）</div>
+    <div class="settings-field">
+      <label>模型 API Key（可选，仅私有部署开启）</label>
+      <div class="key-row">
+        <input id="settingsModelKey" type="password" placeholder="DeepSeek 模型 Key (sk-...)">
+        <button class="key-toggle" id="modelKeyToggle" title="显示/隐藏">&#128065;</button>
+        <button class="key-clear" id="modelKeyClear" title="清除">&times;</button>
+      </div>
+      <div class="hint">仅在服务端开启 allow-client-model-key 时生效。Key 仅保存在当前浏览器，不经过日志。</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelSettingsBtn">取消</button>
+      <button class="btn btn-primary" id="saveSettingsBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Auth modal -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal-panel">
+    <div class="auth-tabs">
+      <div class="auth-tab active" data-tab="login">登录</div>
+      <div class="auth-tab" data-tab="register">注册</div>
+    </div>
+    <div class="auth-panel active" id="loginPanel">
+      <div class="settings-field">
+        <label>用户名</label>
+        <input id="loginUsername" placeholder="请输入用户名">
+      </div>
+      <div class="settings-field">
+        <label>密码</label>
+        <input id="loginPassword" type="password" placeholder="请输入密码">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelAuthBtn">取消</button>
+        <button class="btn btn-primary" id="doLoginBtn">登录</button>
+      </div>
+    </div>
+    <div class="auth-panel" id="registerPanel">
+      <div class="settings-field">
+        <label>用户名</label>
+        <input id="regUsername" placeholder="请输入用户名">
+      </div>
+      <div class="settings-field">
+        <label>密码</label>
+        <input id="regPassword" type="password" placeholder="请输入密码（至少6位）">
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="cancelRegBtn">取消</button>
+        <button class="btn btn-primary" id="doRegisterBtn">注册</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create space modal -->
+<div class="modal-overlay" id="createSpaceModal">
+  <div class="modal-panel">
+    <h2>创建知识空间</h2>
+    <p class="subtitle">创建一个新的知识空间来管理文档</p>
+    <div class="settings-field">
+      <label>空间名称</label>
+      <input id="spaceName" placeholder="例如：产品知识库">
+    </div>
+    <div class="settings-field">
+      <label>描述（可选）</label>
+      <input id="spaceDesc" placeholder="简要描述这个知识空间的用途">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelSpaceBtn">取消</button>
+      <button class="btn btn-primary" id="doCreateSpaceBtn">创建</button>
+    </div>
+  </div>
+</div>
+
+<!-- Feedback modal -->
+<div class="modal-overlay" id="feedbackModal">
+  <div class="modal-panel">
+    <h2>补充反馈</h2>
+    <p class="subtitle">说明问题原因，或提供更准确的答案</p>
+    <div class="settings-field">
+      <label>问题说明（可选）</label>
+      <textarea id="feedbackReason" maxlength="2000" placeholder="例如：回答不完整、引用不准确、版本过旧"></textarea>
+    </div>
+    <div class="settings-field">
+      <label>纠正建议（可选）</label>
+      <textarea id="feedbackCorrection" maxlength="4000" placeholder="请输入你认为更准确的答案或修订建议"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelFeedbackBtn">取消</button>
+      <button class="btn btn-primary" id="submitFeedbackBtn">提交反馈</button>
+    </div>
+  </div>
+</div>
+
+<!-- Document management modal -->
+<div class="modal-overlay" id="docsModal">
+  <div class="modal-panel wide">
+    <h2>文档管理</h2>
+    <p class="subtitle" id="docsModalSubtitle">请先选择一个知识空间</p>
+    <div id="docsUploadSection" style="display:none">
+      <div class="doc-upload-area" id="docUploadArea">
+        <div class="upload-icon">&#128193;</div>
+        <div class="upload-text">拖拽文件到此处，或点击选择文件</div>
+        <div class="upload-hint">支持 PDF、Word、Excel、PPT、TXT、Markdown 等格式</div>
+        <input type="file" id="docFileInput" multiple>
+      </div>
+    </div>
+    <div class="divider" style="display:none" id="docsDivider"></div>
+    <div id="docsListSection" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:13px;font-weight:600">文档列表</span>
+        <span style="font-size:11px;color:var(--text-lighter)" id="docCount">0 个文档</span>
+      </div>
+      <div class="doc-list" id="docList">
+        <div class="doc-list-empty">暂无文档</div>
+      </div>
+    </div>
+    <div class="version-panel" id="versionPanel">
+      <div class="version-panel-head">
+        <div class="version-panel-title" id="versionPanelTitle">版本历史</div>
+        <button class="version-back-btn" id="versionBackBtn">返回文档列表</button>
+      </div>
+      <div class="version-list" id="versionList">
+        <div class="doc-list-empty">加载中...</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="closeDocsBtn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let conversationId='session-'+Date.now();
+let spaceConversations={};
+let selectedModel='deepseek-v4-flash';
+let selectedSpace='';
+let spacePermissions={};
+let feedbackTarget={messageId:'',spaceId:''};
+
+function getBaseUrl(){return(localStorage.getItem('serverUrl')||'http://localhost:8080').replace(/\/$/,'');}
+function getApiKey(){return(localStorage.getItem('agentApiKey')||'dev-key-change-in-production').trim();}
+function getModelKey(){return(localStorage.getItem('modelApiKey')||'').trim();}
+
+function getJwtToken(){return localStorage.getItem('jwtToken')||'';}
+function getCurrentUser(){
+  try{return JSON.parse(localStorage.getItem('currentUser')||'null');}catch{return null;}
+}
+function getSpaceConversationId(spaceId){
+  if(!spaceConversations[spaceId]){
+    spaceConversations[spaceId]='kb-'+spaceId+'-'+Date.now();
+  }
+  return spaceConversations[spaceId];
+}
+
+async function apiFetch(path,options={}){
+  const silent=options.silent===true;
+  delete options.silent;
+  const url=getBaseUrl()+path;
+  const isFormData=typeof FormData!=='undefined'&&options.body instanceof FormData;
+  const defaultHeaders={'X-API-Key':getApiKey()};
+  if(!isFormData)defaultHeaders['Content-Type']='application/json';
+  options.headers=Object.assign(defaultHeaders,options.headers||{});
+  const mk=getModelKey();
+  if(mk)options.headers['X-Model-API-Key']=mk;
+  const jwt=getJwtToken();
+  if(jwt)options.headers['Authorization']='Bearer '+jwt;
+  const res=await fetch(url,options);
+  if(res.status===401){
+    localStorage.removeItem('jwtToken');
+    localStorage.removeItem('currentUser');
+    updateAuthUI();
+    if(!silent)showToast('登录已过期，请重新登录','error');
+    const err=new Error('401');
+    err.status=401;
+    throw err;
+  }
+  if(res.status===429){
+    if(!silent)showToast('请求过于频繁，请稍后重试','error');
+    const err=new Error('429');
+    err.status=429;
+    throw err;
+  }
+  if(!res.ok){
+    const t=await res.text();
+    if(!silent)showToast('请求失败: '+res.status,'error');
+    const err=new Error(res.status+': '+t);
+    err.status=res.status;
+    throw err;
+  }
+  return res;
+}
+
+function showToast(msg,type=''){
+  const t=document.createElement('div');
+  t.className='toast '+type;
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+function escapeHtml(str){
+  if(str==null)return '';
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#039;');
+}
+
+function renderMarkdown(text){
+  if(!text)return '';
+  let html=escapeHtml(text)
+    .replace(/```(\w*)\n?([\s\S]*?)```/g,(m,lang,code)=>'<pre><code>'+code.trim()+'</code></pre>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^\s*[-*]\s+(.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>)/g,'<ul>$1</ul>')
+    .replace(/^\d+\.\s+(.+)$/gm,'<li>$1</li>')
+    .replace(/\n/g,'<br>');
+  return html;
+}
+
+function addMessage(role,content,meta){
+  const div=document.createElement('div');
+  div.className='msg '+role;
+  let html='';
+  if(meta)html+='<div class="meta">'+meta+'</div>';
+  if(role==='assistant')html+=renderMarkdown(content||'空回复');
+  else html+=escapeHtml(content||'空回复').replace(/\n/g,'<br>');
+  div.innerHTML=html;
+  document.getElementById('messages').appendChild(div);
+  document.getElementById('chatWrap').scrollTo({top:document.getElementById('chatWrap').scrollHeight,behavior:'smooth'});
+  return div;
+}
+
+function addTypingIndicator(){
+  const div=document.createElement('div');
+  div.className='msg assistant';
+  div.id='typingMsg';
+  div.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  document.getElementById('messages').appendChild(div);
+  document.getElementById('chatWrap').scrollTo({top:document.getElementById('chatWrap').scrollHeight,behavior:'smooth'});
+  return div;
+}
+
+/* Top bar controls */
+document.getElementById('modelSelect').addEventListener('change',e=>selectedModel=e.target.value);
+document.getElementById('kbSpaceSelect').addEventListener('change',async e=>{
+  const nextSpace=e.target.value;
+  if(nextSpace===selectedSpace)return;
+  selectedSpace=nextSpace;
+  startNewConversation();
+  const perms=spacePermissions[selectedSpace];
+  if(perms&&perms.canRead===false){
+    const spaceName=e.target.options[e.target.selectedIndex]?e.target.options[e.target.selectedIndex].text:'该知识空间';
+    await demonstrateNoPermission(selectedSpace,spaceName);
+  }
+});
+
+function startNewConversation(){
+  const messages=document.getElementById('messages');
+  messages.innerHTML='';
+  resetDocumentState();
+  if(selectedSpace){
+    spaceConversations[selectedSpace]='kb-'+selectedSpace+'-'+Date.now();
+    const sel=document.getElementById('kbSpaceSelect');
+    const spaceName=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'知识空间';
+    const perms=spacePermissions[selectedSpace];
+    if(perms&&perms.canRead===false){
+      addMessage('assistant','当前账号无权访问「'+spaceName+'」，这是服务端权限校验演示。','知识库助手');
+    }else{
+      addMessage('assistant','已切换到「'+spaceName+'」，这是新的会话。','知识库助手');
+    }
+  }else{
+    conversationId='session-'+Date.now();
+    addMessage('assistant','已进入默认对话，这是新的会话。','知识库助手');
+  }
+}
+
+function resetDocumentState(){
+  const docsModal=document.getElementById('docsModal');
+  if(docsModal)docsModal.classList.remove('show');
+  const versionPanel=document.getElementById('versionPanel');
+  if(versionPanel)versionPanel.style.display='none';
+  const versionList=document.getElementById('versionList');
+  if(versionList)versionList.innerHTML='';
+  const docList=document.getElementById('docList');
+  if(docList)docList.innerHTML='<div class="doc-list-empty">请选择知识空间</div>';
+  const docCount=document.getElementById('docCount');
+  if(docCount)docCount.textContent='0 个文档';
+}
+
+async function demonstrateNoPermission(spaceId,spaceName){
+  try{
+    await apiFetch('/api/kb/spaces/'+encodeURIComponent(spaceId)+'/documents',{silent:true});
+    showToast('权限状态异常：接口未拒绝访问','error');
+  }catch(err){
+    if(err&&err.status===403){
+      showToast('无权限访问「'+spaceName+'」（403）','error');
+    }else{
+      showToast('权限校验失败','error');
+    }
+  }
+}
+
+/* ========== Auth ========== */
+function updateAuthUI(){
+  spacePermissions={};
+  resetDocumentState();
+  const user=getCurrentUser();
+  const authWrap=document.getElementById('authBtnWrap');
+  const userWrap=document.getElementById('userInfoWrap');
+  if(user&&user.username){
+    authWrap.style.display='none';
+    userWrap.style.display='flex';
+    document.getElementById('userName').textContent=user.username;
+    document.getElementById('userAvatar').textContent=user.username.charAt(0).toUpperCase();
+  }else{
+    authWrap.style.display='block';
+    userWrap.style.display='none';
+  }
+}
+
+document.getElementById('authBtn').addEventListener('click',()=>{
+  document.getElementById('authModal').classList.add('show');
+  document.querySelectorAll('.auth-tab')[0].click();
+});
+
+document.querySelectorAll('.auth-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.auth-panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab+'Panel').classList.add('active');
+  });
+});
+
+function closeAuthModal(){document.getElementById('authModal').classList.remove('show');}
+document.getElementById('cancelAuthBtn').addEventListener('click',closeAuthModal);
+document.getElementById('cancelRegBtn').addEventListener('click',closeAuthModal);
+
+document.getElementById('doLoginBtn').addEventListener('click',async()=>{
+  const username=document.getElementById('loginUsername').value.trim();
+  const password=document.getElementById('loginPassword').value;
+  if(!username||!password){showToast('请输入用户名和密码','error');return;}
+  const btn=document.getElementById('doLoginBtn');btn.disabled=true;btn.textContent='登录中...';
+  try{
+    const res=await apiFetch('/api/auth/login',{method:'POST',body:JSON.stringify({username,password})});
+    const data=await res.json();
+    if(data.token){
+      localStorage.setItem('jwtToken',data.token);
+      localStorage.setItem('currentUser',JSON.stringify({userId:data.userId,username:data.username}));
+      selectedSpace='';
+      document.getElementById('kbSpaceSelect').value='';
+      updateAuthUI();
+      closeAuthModal();
+      showToast('登录成功','success');
+      await loadKnowledgeSpaces();
+      startNewConversation();
+    }else{
+      showToast('登录失败：未返回 token','error');
+    }
+  }catch(err){/* apiFetch already shows toast */}
+  finally{btn.disabled=false;btn.textContent='登录';}
+});
+
+document.getElementById('doRegisterBtn').addEventListener('click',async()=>{
+  const username=document.getElementById('regUsername').value.trim();
+  const password=document.getElementById('regPassword').value;
+  if(!username||!password){showToast('请输入用户名和密码','error');return;}
+  if(password.length<6){showToast('密码至少6位','error');return;}
+  const btn=document.getElementById('doRegisterBtn');btn.disabled=true;btn.textContent='注册中...';
+  try{
+    const res=await apiFetch('/api/auth/register',{method:'POST',body:JSON.stringify({username,password})});
+    const data=await res.json();
+    if(data.token){
+      localStorage.setItem('jwtToken',data.token);
+      localStorage.setItem('currentUser',JSON.stringify({userId:data.userId,username:data.username}));
+      selectedSpace='';
+      document.getElementById('kbSpaceSelect').value='';
+      updateAuthUI();
+      closeAuthModal();
+      showToast('注册成功','success');
+      await loadKnowledgeSpaces();
+      startNewConversation();
+    }else{
+      showToast('注册失败：未返回 token','error');
+    }
+  }catch(err){/* apiFetch already shows toast */}
+  finally{btn.disabled=false;btn.textContent='注册';}
+});
+
+document.getElementById('logoutBtn').addEventListener('click',async()=>{
+  localStorage.removeItem('jwtToken');
+  localStorage.removeItem('currentUser');
+  selectedSpace='';
+  document.getElementById('kbSpaceSelect').value='';
+  updateAuthUI();
+  showToast('已退出登录','success');
+  await loadKnowledgeSpaces();
+  startNewConversation();
+});
+
+/* Input */
+const input=document.getElementById('input');
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';});
+document.getElementById('sendBtn').addEventListener('click',sendMessage);
+
+function getConfidenceClass(confidence){
+  if(!confidence)return 'confidence-medium';
+  const c=confidence.toLowerCase();
+  if(c==='high'||c==='高')return 'confidence-high';
+  if(c==='low'||c==='低')return 'confidence-low';
+  return 'confidence-medium';
+}
+
+function getConfidenceText(confidence){
+  if(!confidence)return '置信度：中';
+  const c=confidence.toLowerCase();
+  if(c==='high'||c==='高')return '置信度：高';
+  if(c==='low'||c==='低')return '置信度：低';
+  return '置信度：中';
+}
+
+function buildCitationHtml(citations,msgId){
+  if(!citations||!citations.length)return '';
+  let html='';
+  citations.forEach((c,i)=>{
+    const idx=i+1;
+    const detailId='cite-'+msgId+'-'+idx;
+    html+='<span class="citation-ref" data-detail="'+detailId+'" onclick="toggleCitation(\''+detailId+'\')">['+idx+']</span>';
+  });
+  return html;
+}
+
+function buildCitationDetails(citations,msgId){
+  if(!citations||!citations.length)return '';
+  let html='';
+  citations.forEach((c,i)=>{
+    const idx=i+1;
+    const detailId='cite-'+msgId+'-'+idx;
+    const score=c.score!=null?'  相关度：'+(c.score*100).toFixed(1)+'%':'';
+    html+='<div class="citation-detail" id="'+detailId+'">'+
+      '<div class="citation-doc">'+(c.documentName||'未知文档')+
+        '<span class="citation-score">'+score+'</span>'+
+      '</div>'+
+      '<div class="citation-meta">版本：v'+(c.versionNo||1)+(c.heading?' · '+c.heading:'')+'</div>'+
+      '<div class="citation-content">'+(c.content||'').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div>'+
+    '</div>';
+  });
+  return html;
+}
+
+function toggleCitation(detailId){
+  const el=document.getElementById(detailId);
+  if(el)el.classList.toggle('show');
+}
+
+function addKBMessage(answer,confidence,citations,messageId,metaText){
+  const div=document.createElement('div');
+  div.className='msg assistant';
+  div.id='msg-'+messageId;
+  let html='<div class="meta">';
+  html+=(metaText||'知识库助手');
+  html+='<span class="confidence-badge '+getConfidenceClass(confidence)+'">'+getConfidenceText(confidence)+'</span>';
+  html+='</div>';
+  html+=renderMarkdown(answer||'空回复');
+  const citeHtml=buildCitationHtml(citations,messageId);
+  if(citeHtml)html+='<div style="margin-top:6px">'+citeHtml+'</div>';
+  const detailsHtml=buildCitationDetails(citations,messageId);
+  if(detailsHtml)html+=detailsHtml;
+  /* Feedback row */
+  html+='<div class="feedback-row" data-msg="'+messageId+'">'+
+    '<button class="feedback-btn" onclick="submitFeedback(\''+messageId+'\',\'up\',this)">👍 有用</button>'+
+    '<button class="feedback-btn" onclick="submitFeedback(\''+messageId+'\',\'down\',this)">👎 没用</button>'+
+    '<button class="feedback-btn" onclick="openFeedbackModal(\''+messageId+'\')">补充反馈</button>'+
+    '<span class="feedback-thanks" style="display:none">感谢反馈！</span>'+
+  '</div>';
+  div.innerHTML=html;
+  document.getElementById('messages').appendChild(div);
+  document.getElementById('chatWrap').scrollTo({top:document.getElementById('chatWrap').scrollHeight,behavior:'smooth'});
+  return div;
+}
+
+async function submitFeedback(messageId,thumbs,btn){
+  const row=btn.parentElement;
+  const thanks=row.querySelector('.feedback-thanks');
+  const btns=row.querySelectorAll('.feedback-btn');
+  btns.forEach(b=>b.classList.remove('active-up','active-down'));
+  if(thumbs==='up')btn.classList.add('active-up');
+  else btn.classList.add('active-down');
+  thanks.style.display='flex';
+  try{
+    await apiFetch('/api/kb/feedback',{
+      method:'POST',
+      body:JSON.stringify({messageId,spaceId:selectedSpace,thumbs})
+    });
+  }catch(e){/* silent */}
+}
+
+function openFeedbackModal(messageId){
+  feedbackTarget={messageId:messageId,spaceId:selectedSpace};
+  document.getElementById('feedbackReason').value='';
+  document.getElementById('feedbackCorrection').value='';
+  document.getElementById('feedbackModal').classList.add('show');
+}
+
+document.getElementById('cancelFeedbackBtn').addEventListener('click',()=>{
+  document.getElementById('feedbackModal').classList.remove('show');
+});
+
+document.getElementById('submitFeedbackBtn').addEventListener('click',async()=>{
+  const reason=document.getElementById('feedbackReason').value.trim();
+  const correction=document.getElementById('feedbackCorrection').value.trim();
+  if(!reason&&!correction){showToast('请填写问题说明或纠正建议','error');return;}
+  if(!feedbackTarget.messageId||!feedbackTarget.spaceId){showToast('反馈目标已失效','error');return;}
+  const btn=document.getElementById('submitFeedbackBtn');
+  btn.disabled=true;btn.textContent='提交中...';
+  try{
+    await apiFetch('/api/kb/feedback',{
+      method:'POST',
+      body:JSON.stringify({messageId:feedbackTarget.messageId,spaceId:feedbackTarget.spaceId,thumbs:'comment',reason,correction})
+    });
+    const row=document.querySelector('.feedback-row[data-msg="'+feedbackTarget.messageId+'"]');
+    if(row){const thanks=row.querySelector('.feedback-thanks');if(thanks)thanks.style.display='flex';}
+    document.getElementById('feedbackModal').classList.remove('show');
+    showToast('反馈已提交','success');
+  }catch(e){/* apiFetch already shows toast */}
+  finally{btn.disabled=false;btn.textContent='提交反馈';}
+});
+
+async function sendMessage(){
+  const text=input.value.trim();
+  if(!text)return;
+  addMessage('user',text);
+  input.value='';input.style.height='auto';
+  const sendBtn=document.getElementById('sendBtn');
+  sendBtn.disabled=true;sendBtn.textContent='思考中...';
+
+  try{
+    /* KB Q&A mode */
+    if(selectedSpace){
+      const typingEl=addTypingIndicator();
+      try{
+        const kbConvId=getSpaceConversationId(selectedSpace);
+        const body={question:text,conversationId:kbConvId};
+        const res=await apiFetch('/api/kb/spaces/'+encodeURIComponent(selectedSpace)+'/ask',{
+          method:'POST',
+          body:JSON.stringify(body)
+        });
+        const data=await res.json();
+        typingEl.remove();
+        const msgId=data.messageId||('kb-'+Date.now());
+        const citations=data.citations||[];
+        const modelLabel='知识库 · '+(document.getElementById('kbSpaceSelect').options[document.getElementById('kbSpaceSelect').selectedIndex]?.text||'');
+        addKBMessage(data.answer||'空回复',data.confidence,citations,msgId,modelLabel);
+      }catch(err){
+        typingEl.remove();
+        addMessage('assistant','请求失败: '+err.message);
+      }
+    }else{
+      const res=await apiFetch('/api/chat/simple',{method:'POST',body:JSON.stringify({message:text,conversationId,model:selectedModel})});
+      const data=await res.json();
+      addMessage('assistant',data.response||'AI 返回空回复',data.model||selectedModel);
+    }
+  }catch(err){
+    addMessage('assistant','请求失败: '+err.message);
+  }finally{
+    sendBtn.disabled=false;sendBtn.textContent='发送';
+  }
+}
+
+/* Knowledge spaces */
+async function loadKnowledgeSpaces(){
+  try{
+    const res=await apiFetch('/api/kb/spaces');
+    const spaces=await res.json();
+    const sel=document.getElementById('kbSpaceSelect');
+    const prev=selectedSpace;
+    sel.innerHTML='<option value="">默认对话</option>';
+    spacePermissions={};
+    spaces.forEach(s=>{
+      const canRead=s.canRead!==false;
+      const canWrite=s.canWrite===true;
+      spacePermissions[s.id]={canRead:canRead,canWrite:canWrite,canAdmin:s.canAdmin===true};
+      const opt=document.createElement('option');
+      opt.value=s.id;
+      opt.textContent=canRead?s.name:s.name+'（无权限）';
+      sel.appendChild(opt);
+    });
+    let nextSpace='';
+    if(prev&&spaces.some(s=>s.id===prev)){
+      nextSpace=prev;
+    }else{
+      const firstReadable=spaces.find(s=>s.canRead!==false);
+      if(firstReadable)nextSpace=firstReadable.id;
+    }
+    sel.value=nextSpace;
+    selectedSpace=nextSpace;
+  }catch(e){
+    /* KB API may not be available in all deployments */
+  }
+}
+
+/* Create space modal */
+document.getElementById('addSpaceBtn').addEventListener('click',()=>{
+  document.getElementById('spaceName').value='';
+  document.getElementById('spaceDesc').value='';
+  document.getElementById('createSpaceModal').classList.add('show');
+});
+document.getElementById('cancelSpaceBtn').addEventListener('click',()=>document.getElementById('createSpaceModal').classList.remove('show'));
+document.getElementById('doCreateSpaceBtn').addEventListener('click',async()=>{
+  const name=document.getElementById('spaceName').value.trim();
+  const desc=document.getElementById('spaceDesc').value.trim();
+  if(!name){showToast('请输入空间名称','error');return;}
+  const btn=document.getElementById('doCreateSpaceBtn');btn.disabled=true;btn.textContent='创建中...';
+  try{
+    const res=await apiFetch('/api/kb/spaces',{method:'POST',body:JSON.stringify({name,description:desc,visibility:'team'})});
+    const data=await res.json();
+    document.getElementById('createSpaceModal').classList.remove('show');
+    showToast('空间创建成功','success');
+    await loadKnowledgeSpaces();
+    if(data&&data.id){
+      document.getElementById('kbSpaceSelect').value=data.id;
+      selectedSpace=data.id;
+      startNewConversation();
+    }
+  }catch(err){/* apiFetch already shows toast */}
+  finally{btn.disabled=false;btn.textContent='创建';}
+});
+
+/* ========== Document management ========== */
+document.getElementById('docsBtn').addEventListener('click',()=>{
+  if(!selectedSpace){
+    showToast('请先选择一个知识空间','error');
+    return;
+  }
+  const perms=spacePermissions[selectedSpace];
+  if(perms&&perms.canRead===false){
+    const sel=document.getElementById('kbSpaceSelect');
+    const spaceName=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'该知识空间';
+    demonstrateNoPermission(selectedSpace,spaceName);
+    return;
+  }
+  openDocsModal();
+});
+
+function openDocsModal(){
+  const modal=document.getElementById('docsModal');
+  const uploadSection=document.getElementById('docsUploadSection');
+  const listSection=document.getElementById('docsListSection');
+  const divider=document.getElementById('docsDivider');
+  const subtitle=document.getElementById('docsModalSubtitle');
+  const sel=document.getElementById('kbSpaceSelect');
+  const spaceName=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:'';
+
+  subtitle.textContent='当前空间：'+spaceName;
+  const perms=spacePermissions[selectedSpace]||{canRead:true,canWrite:true};
+  uploadSection.style.display=perms.canWrite?'block':'none';
+  listSection.style.display='block';
+  divider.style.display=perms.canWrite?'block':'none';
+  modal.classList.add('show');
+  loadDocList();
+}
+
+document.getElementById('closeDocsBtn').addEventListener('click',()=>document.getElementById('docsModal').classList.remove('show'));
+
+/* Drag and drop upload */
+const uploadArea=document.getElementById('docUploadArea');
+const fileInput=document.getElementById('docFileInput');
+
+uploadArea.addEventListener('click',()=>fileInput.click());
+uploadArea.addEventListener('dragover',e=>{e.preventDefault();uploadArea.classList.add('dragover');});
+uploadArea.addEventListener('dragleave',()=>uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop',e=>{
+  e.preventDefault();
+  uploadArea.classList.remove('dragover');
+  if(e.dataTransfer.files.length)uploadDocuments(e.dataTransfer.files);
+});
+fileInput.addEventListener('change',e=>{if(e.target.files.length)uploadDocuments(e.target.files);});
+
+async function uploadDocuments(files){
+  if(!selectedSpace){showToast('请先选择知识空间','error');return;}
+  const fileArr=Array.from(files);
+  for(const file of fileArr){
+    const formData=new FormData();
+    formData.append('file',file);
+    try{
+      const res=await apiFetch('/api/kb/spaces/'+encodeURIComponent(selectedSpace)+'/documents',{
+        method:'POST',
+        body:formData,
+        headers:{},
+        silent:true
+      });
+      showToast('上传成功：'+file.name,'success');
+    }catch(err){
+      if(err&&err.status===403)showToast('无权限上传：当前账号只有只读权限','error');
+      else showToast('上传失败：'+file.name,'error');
+    }
+  }
+  loadDocList();
+  fileInput.value='';
+}
+
+async function loadDocList(){
+  if(!selectedSpace)return;
+  const listEl=document.getElementById('docList');
+  const countEl=document.getElementById('docCount');
+  try{
+    const res=await apiFetch('/api/kb/spaces/'+encodeURIComponent(selectedSpace)+'/documents');
+    const docs=await res.json();
+    countEl.textContent=(docs.length||0)+' 个文档';
+    if(!docs.length){
+      listEl.innerHTML='<div class="doc-list-empty">暂无文档</div>';
+      return;
+    }
+    listEl.innerHTML='';
+    docs.forEach(d=>{
+      const item=document.createElement('div');
+      item.className='doc-item';
+      const statusClass=d.status==='ready'?'ready':d.status==='failed'?'failed':'indexing';
+      const statusText=d.status==='ready'?'已就绪':d.status==='failed'?'失败':'索引中';
+      const timeStr=d.createdAt?new Date(d.createdAt).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+      const filename=d.filename||d.fileName||d.name||'未知文件';
+      const versionTag=d.activeVersionNo?'<span class="doc-version-tag">当前 v'+escapeHtml(d.activeVersionNo)+'</span>':'';
+      const versionCount=d.versionCount>1?'<span class="doc-version-count">共 '+escapeHtml(d.versionCount)+' 版</span>':'';
+      item.innerHTML=
+        '<div class="doc-item-main">'+
+          '<span class="doc-item-name" title="'+escapeHtml(filename)+'">'+escapeHtml(filename)+'</span>'+
+          versionTag+
+          versionCount+
+          '<span class="doc-item-status '+statusClass+'">'+statusText+'</span>'+
+          '<span class="doc-item-time">'+timeStr+'</span>'+
+        '</div>'+
+        '<button class="doc-version-btn" data-doc-id="'+escapeHtml(d.id)+'" data-doc-name="'+escapeHtml(filename)+'">版本</button>';
+      listEl.appendChild(item);
+    });
+    listEl.querySelectorAll('.doc-version-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>loadDocVersions(btn.dataset.docId,btn.dataset.docName));
+    });
+  }catch(e){
+    listEl.innerHTML='<div class="doc-list-empty">'+(e&&e.status===403?'无权限访问该空间':'加载失败')+'</div>';
+  }
+}
+
+async function loadDocVersions(documentId,filename){
+  const panel=document.getElementById('versionPanel');
+  const listEl=document.getElementById('versionList');
+  document.getElementById('versionPanelTitle').textContent=filename+' · 版本历史';
+  panel.style.display='block';
+  listEl.innerHTML='<div class="doc-list-empty">加载中...</div>';
+  try{
+    const res=await apiFetch('/api/kb/documents/'+encodeURIComponent(documentId)+'/versions');
+    const versions=await res.json();
+    if(!versions.length){
+      listEl.innerHTML='<div class="doc-list-empty">暂无版本记录</div>';
+      return;
+    }
+    listEl.innerHTML='';
+    const canWrite=spacePermissions[selectedSpace]&&spacePermissions[selectedSpace].canWrite===true;
+    versions.forEach(v=>{
+      const row=document.createElement('div');
+      row.className='version-row';
+      const timeStr=v.createdAt?new Date(v.createdAt).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+      const action=v.active
+        ?'<span class="version-active">当前版本</span>'
+        :(canWrite?'<button class="version-rollback-btn" data-version="'+v.versionNo+'">回滚到此版本</button>':'<span class="version-meta">只读</span>');
+      const versionLabel=v.active?'v'+v.versionNo+' · 当前生效':'v'+v.versionNo+' · 历史版本';
+      row.innerHTML=
+        '<div class="version-info">'+
+          '<span class="version-no">'+versionLabel+'</span>'+
+          '<span class="version-meta">'+v.chunkCount+' 个分块 · '+timeStr+'</span>'+
+        '</div>'+action;
+      const rollbackBtn=row.querySelector('.version-rollback-btn');
+      if(rollbackBtn)rollbackBtn.addEventListener('click',()=>rollbackDocument(documentId,Number(rollbackBtn.dataset.version),filename));
+      listEl.appendChild(row);
+    });
+  }catch(e){
+    listEl.innerHTML='<div class="doc-list-empty">'+(e&&e.status===403?'无权限查看版本':'版本加载失败')+'</div>';
+  }
+}
+
+async function rollbackDocument(documentId,versionNo,filename){
+  if(!confirm('确认将 '+filename+' 回滚到 v'+versionNo+' 吗？'))return;
+  try{
+    await apiFetch('/api/kb/documents/'+encodeURIComponent(documentId)+'/rollback/'+versionNo,{method:'POST',silent:true});
+    showToast('已回滚到 v'+versionNo,'success');
+    await loadDocVersions(documentId,filename);
+    await loadDocList();
+  }catch(e){
+    if(e&&e.status===403)showToast('无权限回滚：当前账号只有只读权限','error');
+    else showToast('回滚失败','error');
+  }
+}
+
+document.getElementById('versionBackBtn').addEventListener('click',()=>{
+  document.getElementById('versionPanel').style.display='none';
+});
+
+/* Settings modal */
+document.getElementById('settingsBtn').addEventListener('click',()=>{
+  document.getElementById('settingsUrl').value=getBaseUrl();
+  document.getElementById('settingsKey').value=localStorage.getItem('agentApiKey')||'';
+  document.getElementById('settingsModelKey').value=localStorage.getItem('modelApiKey')||'';
+  document.getElementById('settingsModal').classList.add('show');
+});
+document.getElementById('cancelSettingsBtn').addEventListener('click',()=>document.getElementById('settingsModal').classList.remove('show'));
+document.getElementById('saveSettingsBtn').addEventListener('click',()=>{
+  const url=document.getElementById('settingsUrl').value.trim();
+  const key=document.getElementById('settingsKey').value.trim();
+  const mk=document.getElementById('settingsModelKey').value.trim();
+  if(url)localStorage.setItem('serverUrl',url);
+  if(key)localStorage.setItem('agentApiKey',key);
+  if(mk)localStorage.setItem('modelApiKey',mk);
+  document.getElementById('settingsModal').classList.remove('show');
+  showToast('设置已保存','success');
+  loadKnowledgeSpaces();
+});
+
+/* Key show/hide/clear */
+function bindKeyToggle(toggleId,inputId){
+  document.getElementById(toggleId).addEventListener('click',function(){
+    const inp=document.getElementById(inputId);
+    inp.type=inp.type==='password'?'text':'password';
+  });
+}
+function bindKeyClear(clearId,inputId){
+  document.getElementById(clearId).addEventListener('click',function(){
+    document.getElementById(inputId).value='';
+    localStorage.removeItem(inputId==='settingsModelKey'?'modelApiKey':'agentApiKey');
+  });
+}
+bindKeyToggle('settingsKeyToggle','settingsKey');
+bindKeyClear('settingsKeyClear','settingsKey');
+bindKeyToggle('modelKeyToggle','settingsModelKey');
+bindKeyClear('modelKeyClear','settingsModelKey');
+
+/* Init */
+updateAuthUI();
+loadKnowledgeSpaces();
+</script>
+</body>
+</html>

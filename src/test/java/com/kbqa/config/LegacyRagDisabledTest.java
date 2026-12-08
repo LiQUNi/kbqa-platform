@@ -1,0 +1,46 @@
+package com.kbqa.config;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest(properties = {
+        "spring.ai.openai.api-key=test-key-not-real",
+        "spring.ai.openai.base-url=http://localhost:1",
+        "spring.ai.openai.chat.model=deepseek-v4-flash",
+        "agent.storage.vector-store=memory",
+        "agent.storage.memory=memory",
+        "spring.autoconfigure.exclude=" +
+                "org.springframework.ai.vectorstore.qdrant.autoconfigure.QdrantVectorStoreAutoConfiguration," +
+                "org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration," +
+                "org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration"
+})
+@AutoConfigureMockMvc
+class LegacyRagDisabledTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Test
+    void legacyRagSearchRequiresAuthWhenDisabled() throws Exception {
+        // /api/rag/** 默认关闭（legacy.rag.enabled=false）：未认证先被拦成 401
+        mockMvc.perform(get("/api/rag/search")
+                        .param("query", "test")
+                        .header("X-API-Key", "dev-key-change-in-production"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void legacyRagQueryRequiresAuthWhenDisabled() throws Exception {
+        mockMvc.perform(post("/api/rag/query")
+                        .contentType("application/json")
+                        .header("X-API-Key", "dev-key-change-in-production")
+                        .content("{\"question\":\"test\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+}

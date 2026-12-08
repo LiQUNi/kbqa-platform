@@ -1,0 +1,104 @@
+services:
+  kbqa-app:
+    build: .
+    image: kbqa-platform:local
+    container_name: kbqa-app
+    ports:
+      - "8080:8080"
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-sk-placeholder}
+      - AGENT_API_KEY=${AGENT_API_KEY:-dev-key-change-in-production}
+      - ALLOW_CLIENT_MODEL_KEY=${ALLOW_CLIENT_MODEL_KEY:-false}
+      - JWT_SECRET=${JWT_SECRET:-default-jwt-secret-change-in-production-at-least-32-chars}
+      - ENFORCE_STRONG_SECRETS=${ENFORCE_STRONG_SECRETS:-false}
+      - VECTOR_STORE_TYPE=${VECTOR_STORE_TYPE:-memory}
+      - AUTOCONFIG_EXCLUDE=${AUTOCONFIG_EXCLUDE:-org.springframework.ai.vectorstore.qdrant.autoconfigure.QdrantVectorStoreAutoConfiguration}
+      - QDRANT_HOST=kbqa-qdrant
+      - QDRANT_PORT=6334   # gRPC 端口（6333 是 REST）；Spring AI 的 QdrantVectorStore 走 gRPC
+      - QDRANT_INIT_SCHEMA=${QDRANT_INIT_SCHEMA:-true}
+      - EMBEDDING_API_KEY=${EMBEDDING_API_KEY:-}
+      - EMBEDDING_BASE_URL=${EMBEDDING_BASE_URL:-https://api.openai.com}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-text-embedding-3-small}
+      - MEMORY_TYPE=${MEMORY_TYPE:-redis}
+      - REDIS_HOST=kbqa-redis
+      - REDIS_PORT=6379
+      - REDIS_HEALTH=true
+      - SPRING_DATASOURCE_URL=jdbc:mysql://kbqa-mysql:3306/${MYSQL_DATABASE:-kbqa}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=${MYSQL_USER:-kbqa}
+      - SPRING_DATASOURCE_PASSWORD=${MYSQL_PASSWORD:-kbqa_demo_password}
+      - SPRING_DATASOURCE_DRIVER_CLASS_NAME=com.mysql.cj.jdbc.Driver
+      - H2_CONSOLE=false
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health | grep -q '\"status\":\"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    depends_on:
+      kbqa-mysql:
+        condition: service_healthy
+      kbqa-qdrant:
+        condition: service_started
+      kbqa-redis:
+        condition: service_healthy
+    networks:
+      - kbqa-network
+    restart: unless-stopped
+
+  kbqa-mysql:
+    image: docker.m.daocloud.io/library/mysql:8.4
+    container_name: kbqa-mysql
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-kbqa}
+      MYSQL_USER: ${MYSQL_USER:-kbqa}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-kbqa_demo_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_demo_password}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - kbqa_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks:
+      - kbqa-network
+    restart: unless-stopped
+
+  kbqa-qdrant:
+    image: docker.m.daocloud.io/qdrant/qdrant:latest
+    container_name: kbqa-qdrant
+    volumes:
+      - kbqa_qdrant_data:/qdrant/storage
+    networks:
+      - kbqa-network
+    restart: unless-stopped
+
+  kbqa-redis:
+    image: docker.m.daocloud.io/library/redis:7-alpine
+    container_name: kbqa-redis
+    volumes:
+      - kbqa_redis_data:/data
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks:
+      - kbqa-network
+    restart: unless-stopped
+
+volumes:
+  kbqa_mysql_data:
+  kbqa_qdrant_data:
+  kbqa_redis_data:
+
+networks:
+  kbqa-network:
+    driver: bridge
+    driver_opts:
+      com.docker.network.driver.mtu: ${DOCKER_NETWORK_MTU:-1400}
