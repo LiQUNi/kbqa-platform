@@ -38,7 +38,7 @@ function Get-WslRepoPath {
 }
 
 $checkScript = 'if pgrep -x dockerd > /dev/null; then echo YES; else echo NO; fi'
-$keepAlivePidFile = Join-Path $env:TEMP "ai-agent-wsl-keepalive.pid"
+$keepAlivePidFile = Join-Path $env:TEMP "kbqa-wsl-keepalive.pid"
 
 function Start-WslKeepAlive {
     if (Test-Path $keepAlivePidFile) {

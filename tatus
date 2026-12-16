@@ -1,0 +1,201 @@
+ .dockerignore                                      |   20 [32m+[m
+ .env.example                                       |   12 [32m+[m[31m-[m
+ .github/workflows/ci.yml                           |   20 [32m+[m[31m-[m
+ .gitignore                                         |   31 [32m+[m[31m-[m
+ .gitleaks.toml                                     |   27 [32m+[m
+ CHANGELOG.md                                       |    2 [32m+[m[31m-[m
+ CONTRIBUTING.md                                    |    7 [32m+[m[31m-[m
+ Dockerfile                                         |   15 [32m+[m[31m-[m
+ LICENSE                                            |    1 [32m+[m
+ README.md                                          |   72 [32m+[m[31m-[m
+ data/.gitkeep                                      |    2 [32m+[m
+ docker-compose.yml                                 |   60 [32m+[m[31m-[m
+ docs/ai-gateway-phase0.md                          |   21 [32m+[m[31m-[m
+ docs/ai-gateway-verification.md                    |   16 [32m+[m[31m-[m
+ docs/cloud-deployment.md                           |   10 [32m+[m[31m-[m
+ docs/demo-recording-script.md                      |  137 [31m-[m
+ docs/demo-travel-ota-execution-plan.md             |  377 [31m--[m
+ docs/demo/README.md                                |   24 [31m-[m
+ docs/demo/ai-agent-demo-2026-09-14.mp4             |  Bin [31m20634158[m -> [32m0[m bytes
+ docs/demo/demo-upgrade-2min-script.md              |  148 [31m-[m
+ docs/screenshots/README.md                         |    5 [32m+[m[31m-[m
+ eval/README.md                                     |    2 [32m+[m[31m-[m
+ frontend/.editorconfig                             |    8 [31m-[m
+ frontend/.gitattributes                            |    1 [31m-[m
+ frontend/.gitignore                                |   42 [31m-[m
+ frontend/.npmrc                                    |    4 [31m-[m
+ frontend/.nvmrc                                    |    1 [31m-[m
+ frontend/.oxlintrc.json                            |   10 [31m-[m
+ frontend/.prettierrc.json                          |    6 [31m-[m
+ frontend/README.md                                 |   73 [31m-[m
+ frontend/e2e/tsconfig.json                         |    4 [31m-[m
+ frontend/e2e/vue.spec.ts                           |    8 [31m-[m
+ frontend/env.d.ts                                  |    1 [31m-[m
+ frontend/eslint.config.ts                          |   38 [31m-[m
+ frontend/index.html                                |   13 [31m-[m
+ frontend/package-lock.json                         | 6755 [31m--------------------[m
+ frontend/package.json                              |   53 [31m-[m
+ frontend/playwright.config.ts                      |  110 [31m-[m
+ frontend/public/favicon.ico                        |  Bin [31m4286[m -> [32m0[m bytes
+ frontend/src/App.vue                               |   11 [31m-[m
+ frontend/src/__tests__/App.spec.ts                 |   11 [31m-[m
+ frontend/src/main.ts                               |   12 [31m-[m
+ frontend/src/router/index.ts                       |    8 [31m-[m
+ frontend/src/stores/counter.ts                     |   12 [31m-[m
+ frontend/tsconfig.app.json                         |   18 [31m-[m
+ frontend/tsconfig.json                             |   14 [31m-[m
+ frontend/tsconfig.node.json                        |   28 [31m-[m
+ frontend/tsconfig.vitest.json                      |   19 [31m-[m
+ frontend/vite.config.ts                            |   18 [31m-[m
+ frontend/vitest.config.ts                          |   14 [31m-[m
+ mvnw                                               |    0
+ pom.xml                                            |   10 [32m+[m[31m-[m
+ scripts/docker-build.sh                            |    7 [32m+[m[31m-[m
+ scripts/docker-start.ps1                           |    2 [32m+[m[31m-[m
+ scripts/run-cache-it.sh                            |    4 [32m+[m[31m-[m
+ scripts/run-docker-from-jar.sh                     |   16 [32m+[m[31m-[m
+ scripts/verify-gateway.ps1                         |    8 [32m+[m[31m-[m
+ .../KbqaPlatformApplication.java}                  |    6 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/agent/AbstractAgent.java |    8 [32m+[m[31m-[m
+ .../com/{baiyu/agent => kbqa}/agent/Agent.java     |    2 [32m+[m[31m-[m
+ .../com/{baiyu/agent => kbqa}/agent/CodeAgent.java |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/agent/CoordinatorAgent.java     |    8 [32m+[m[31m-[m
+ .../com/{baiyu/agent => kbqa}/agent/DataAgent.java |    6 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/agent/ReActAgent.java    |    6 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/agent/ResearchAgent.java |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/api/AdminEvalController.java    |   10 [32m+[m[31m-[m
+ .../agent => kbqa}/api/AdminModelController.java   |   10 [32m+[m[31m-[m
+ .../agent => kbqa}/api/AdminPromptController.java  |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/api/AdminUsageController.java   |    4 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/api/AgentController.java |    6 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/api/ChatController.java  |   83 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/api/ToolController.java  |    4 [32m+[m[31m-[m
+ .../com/{baiyu/agent => kbqa}/config/AiConfig.java |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/config/ChatModelFactory.java    |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/config/EncodingConfig.java      |    2 [32m+[m[31m-[m
+ .../config/GlobalExceptionHandler.java             |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/config/ModelRegistry.java       |    2 [32m+[m[31m-[m
+ .../com/kbqa/config/SecretsStartupValidator.java   |   63 [32m+[m
+ .../agent => kbqa}/config/SecurityConfig.java      |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/config/VectorStoreConfig.java   |    4 [32m+[m[31m-[m
+ .../agent => kbqa}/eval/EvalApplicationRunner.java |    2 [32m+[m[31m-[m
+ .../com/{baiyu/agent => kbqa}/eval/EvalCase.java   |    2 [32m+[m[31m-[m
+ .../com/{baiyu/agent => kbqa}/eval/EvalReport.java |    2 [32m+[m[31m-[m
+ .../com/{baiyu/agent => kbqa}/eval/EvalRunner.java |   28 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/eval/EvalSetLoader.java  |    2 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/gateway/CallScene.java   |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/GatewayConfig.java      |    2 [32m+[m[31m-[m
+ .../gateway/GatewayInvocationException.java        |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/GatewayProperties.java  |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/GatewayRequest.java     |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/GatewayResponse.java    |    2 [32m+[m[31m-[m
+ .../gateway/GatewayStartupReporter.java            |    2 [32m+[m[31m-[m
+ .../gateway/GatewayTimeoutException.java           |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/ModelGateway.java       |    3 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/ModelGatewayImpl.java   |    8 [32m+[m[31m-[m
+ .../gateway/ModelRouteInitializer.java             |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/ModelRouteService.java  |    8 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/PricingCalculator.java  |    2 [32m+[m[31m-[m
+ .../gateway/PromptTemplateInitializer.java         |    6 [32m+[m[31m-[m
+ .../gateway/PromptTemplateService.java             |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/ResilienceConfig.java   |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/ResilienceSupport.java  |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/SemanticCache.java      |    2 [32m+[m[31m-[m
+ .../gateway/SemanticCacheService.java              |    2 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/gateway/TokenUsage.java  |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/UsageQueryService.java  |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/UsageRecorder.java      |    6 [32m+[m[31m-[m
+ .../gateway/entity/LlmUsageRecord.java             |    2 [32m+[m[31m-[m
+ .../gateway/entity/ModelRouteConfig.java           |    2 [32m+[m[31m-[m
+ .../gateway/entity/PromptTemplate.java             |    2 [32m+[m[31m-[m
+ .../repository/LlmUsageRecordRepository.java       |    4 [32m+[m[31m-[m
+ .../repository/ModelRouteConfigRepository.java     |    4 [32m+[m[31m-[m
+ .../repository/PromptTemplateRepository.java       |    4 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/kb/KbQaController.java   |   14 [32m+[m[31m-[m
+ .../com/{baiyu/agent => kbqa}/kb/KbQaService.java  |   16 [32m+[m[31m-[m
+ .../agent => kbqa}/kb/KnowledgeBaseController.java |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/kb/KnowledgeBaseService.java    |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/kb/PermissionService.java       |   10 [32m+[m[31m-[m
+ .../com/{baiyu/agent => kbqa}/kb/entity/Chunk.java |    7 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/kb/entity/Citation.java  |    7 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/kb/entity/Document.java  |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/kb/entity/DocumentVersion.java  |    2 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/kb/entity/Feedback.java  |    7 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/kb/entity/KbMessage.java |    8 [32m+[m[31m-[m
+ .../agent => kbqa}/kb/entity/KnowledgeSpace.java   |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/kb/entity/PermissionRule.java   |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/kb/entity/SpaceMember.java      |    6 [32m+[m[31m-[m
+ .../kb/repository/ChunkRepository.java             |    4 [32m+[m[31m-[m
+ .../kb/repository/CitationRepository.java          |    4 [32m+[m[31m-[m
+ .../kb/repository/DocumentRepository.java          |    4 [32m+[m[31m-[m
+ .../kb/repository/DocumentVersionRepository.java   |    4 [32m+[m[31m-[m
+ .../kb/repository/FeedbackRepository.java          |    4 [32m+[m[31m-[m
+ .../kb/repository/KbMessageRepository.java         |    4 [32m+[m[31m-[m
+ .../kb/repository/KnowledgeSpaceRepository.java    |    4 [32m+[m[31m-[m
+ .../kb/repository/PermissionRuleRepository.java    |    4 [32m+[m[31m-[m
+ .../kb/repository/SpaceMemberRepository.java       |    4 [32m+[m[31m-[m
+ .../agent => kbqa}/memory/ChatMemoryService.java   |    2 [32m+[m[31m-[m
+ .../orchestrator/OrchestrationResult.java          |    2 [32m+[m[31m-[m
+ .../orchestrator/OrchestrationStrategy.java        |    2 [32m+[m[31m-[m
+ .../orchestrator/ParallelStrategy.java             |    4 [32m+[m[31m-[m
+ .../orchestrator/SequentialStrategy.java           |    4 [32m+[m[31m-[m
+ .../agent => kbqa}/orchestrator/TaskTrace.java     |    2 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/rag/RagController.java   |    2 [32m+[m[31m-[m
+ .../com/{baiyu/agent => kbqa}/rag/RagService.java  |    8 [32m+[m[31m-[m
+ .../tool/FunctionCallingService.java               |    8 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/tool/ToolComponent.java  |    2 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/tool/ToolRegistry.java   |    2 [32m+[m[31m-[m
+ .../tool/builtin/CalculatorTool.java               |    4 [32m+[m[31m-[m
+ .../tool/builtin/FileOperationTool.java            |    4 [32m+[m[31m-[m
+ .../tool/builtin/HttpRequestTool.java              |    4 [32m+[m[31m-[m
+ .../tool/builtin/SystemInfoTool.java               |    4 [32m+[m[31m-[m
+ .../agent => kbqa}/tool/builtin/TimeTool.java      |    4 [32m+[m[31m-[m
+ .../agent => kbqa}/tool/builtin/WeatherTool.java   |    4 [32m+[m[31m-[m
+ .../agent => kbqa}/tool/builtin/WebSearchTool.java |    4 [32m+[m[31m-[m
+ .../user/AdminAccountInitializer.java              |    2 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/user/AuthController.java |    4 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/user/JwtAuthFilter.java  |    2 [32m+[m[31m-[m
+ .../com/{baiyu/agent => kbqa}/user/JwtUtil.java    |    2 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/user/UserService.java    |    6 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/user/entity/AppUser.java |    2 [32m+[m[31m-[m
+ .../user/repository/AppUserRepository.java         |    4 [32m+[m[31m-[m
+ src/main/resources/application.yml                 |   12 [32m+[m[31m-[m
+ src/main/resources/static/index.html               |    3 [32m+[m[31m-[m
+ .../KbqaPlatformApplicationTest.java}              |    4 [32m+[m[31m-[m
+ .../agent => kbqa}/api/ChatControllerTest.java     |  112 [32m+[m[31m-[m
+ .../config/AdminAccessSecurityTest.java            |    4 [32m+[m[31m-[m
+ .../config/AgentAccessSecurityTest.java            |    4 [32m+[m[31m-[m
+ .../config/InMemoryVectorStoreTest.java            |    4 [32m+[m[31m-[m
+ .../config/JwtRouteSecurityTest.java               |    2 [32m+[m[31m-[m
+ .../config/LegacyRagDisabledTest.java              |    2 [32m+[m[31m-[m
+ .../config/QdrantBeanConfigTest.java               |    2 [32m+[m[31m-[m
+ .../kbqa/config/SecretsStartupValidatorTest.java   |   60 [32m+[m
+ .../agent => kbqa}/config/SecurityConfigTest.java  |    2 [32m+[m[31m-[m
+ .../config/VectorStoreConfigSemanticCacheTest.java |    4 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/eval/EvalReportTest.java |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/eval/EvalRunnerSeedingTest.java |   16 [32m+[m[31m-[m
+ .../gateway/ModelGatewayImplResilienceTest.java    |   14 [32m+[m[31m-[m
+ .../gateway/ModelGatewayImplTest.java              |   20 [32m+[m[31m-[m
+ .../gateway/ModelRouteServiceTest.java             |    8 [32m+[m[31m-[m
+ .../gateway/PricingCalculatorTest.java             |    2 [32m+[m[31m-[m
+ .../gateway/PromptTemplateServiceTest.java         |    6 [32m+[m[31m-[m
+ .../gateway/ResilienceSupportTest.java             |    2 [32m+[m[31m-[m
+ .../gateway/SemanticCacheQdrantTest.java           |    2 [32m+[m[31m-[m
+ .../gateway/SemanticCacheServiceTest.java          |    2 [32m+[m[31m-[m
+ .../gateway/UsageQueryServiceTest.java             |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/gateway/UsageRecorderTest.java  |    6 [32m+[m[31m-[m
+ .../gateway/support/GatewayTestSupport.java        |    2 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/kb/KbQaServiceTest.java  |   26 [32m+[m[31m-[m
+ .../kb/KnowledgeBaseServiceTest.java               |    6 [32m+[m[31m-[m
+ .../agent => kbqa}/kb/PermissionServiceTest.java   |   10 [32m+[m[31m-[m
+ .../memory/ChatMemoryServiceTest.java              |    2 [32m+[m[31m-[m
+ .../orchestrator/ParallelStrategyTest.java         |    4 [32m+[m[31m-[m
+ .../orchestrator/SequentialStrategyTest.java       |    4 [32m+[m[31m-[m
+ .../probe/ProviderUsageProbeTest.java              |    2 [32m+[m[31m-[m
+ .../agent => kbqa}/probe/ToolTraceProbeTest.java   |    2 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/rag/RagServiceTest.java  |    4 [32m+[m[31m-[m
+ .../tool/builtin/CalculatorToolTest.java           |    2 [32m+[m[31m-[m
+ .../tool/builtin/FileOperationToolTest.java        |    2 [32m+[m[31m-[m
+ .../tool/builtin/HttpRequestToolTest.java          |    2 [32m+[m[31m-[m
+ .../{baiyu/agent => kbqa}/user/JwtAuthTest.java    |    6 [32m+[m[31m-[m
+ 200 files changed, 859 insertions(+), 8472 deletions(-)

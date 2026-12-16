@@ -2,7 +2,7 @@
 
 > 采集日期：2026-09-16
 > 分支：`feat/ai-gateway`（从 `main` @ `6c80b43` 切出）
-> 采集人：Codex 会话（在 `D:\AI Agent (test)` 本地环境执行）
+> 采集方式：本地实测（目录：`<项目目录>`）
 > 说明：本文只记录**实际跑出来**的结果。没有跑过的项一律写"未运行"。
 
 ---
@@ -35,7 +35,7 @@
 ## 3. 基线构建（Phase 0 清单第 3 项）
 
 ```powershell
-cd "D:\AI Agent (test)"
+cd "<项目目录>"
 mvn -B verify --no-transfer-progress
 ```
 
@@ -55,7 +55,7 @@ mvn -B verify --no-transfer-progress
 
 ## 4. usage 探针（Phase 0 清单第 5、6 项）
 
-探针代码：`src/test/java/com/baiyu/agent/probe/ProviderUsageProbeTest.java`
+探针代码：`src/test/java/com/kbqa/probe/ProviderUsageProbeTest.java`
 
 设计要点：
 
@@ -66,7 +66,7 @@ mvn -B verify --no-transfer-progress
 复现命令：
 
 ```powershell
-cd "D:\AI Agent (test)"
+cd "<项目目录>"
 mvn -B -Dprobe.provider.usage=true -Dtest=ProviderUsageProbeTest -DfailIfNoTests=false test
 Get-Content -Encoding UTF8 target\probe\provider-usage-probe.txt
 ```
@@ -131,8 +131,8 @@ Get-Content -Encoding UTF8 target\probe\provider-usage-probe.txt
 执行的命令（WSL2 Debian 内）：
 
 ```bash
-cd '/mnt/d/AI Agent (test)'
-docker compose up -d mysql qdrant redis
+cd '<项目目录>'
+docker compose up -d kbqa-mysql kbqa-qdrant kbqa-redis
 docker compose ps
 ```
 
@@ -157,13 +157,12 @@ docker compose ps
 
 现状：
 
-- `README.md` 第 379 行、第 414 行写的是"133 个自动化测试"；
-- 实测：`mvn -B verify` 报告 **134**，`rg -o "@Test\b" src/test` 静态数也是 **134**；
-- 简历里写的是 133。
+- `README.md` 当时写的是"133 个自动化测试"；
+- 实测：`mvn -B verify` 报告 **134**，`rg -o "@Test\b" src/test` 静态数也是 **134**。
 
 **决定（2026-09-16）**：**以实测为准，收尾阶段统一改 README**。
-原因：本次升级还会新增测试，最终数字一定不是 133；与其现在改成 134、收尾再改一次，不如在收尾时（`mvn verify` 全绿之后）一次性把 README 两处数字、CHANGELOG、简历口径全部对齐到最终实测值。
-风险提示：**简历与 README 必须用同一个数字**，面试官当面跑 `mvn test` 数报告时，两边不一致比数字偏小更致命。
+原因：本次升级还会新增测试，最终数字一定不是 133；与其现在改成 134、收尾再改一次，不如在收尾时（`mvn verify` 全绿之后）一次性把 README 两处数字与 CHANGELOG 全部对齐到最终实测值。
+风险提示：**README 与 CHANGELOG 必须用同一个数字**，否则读者按文档复现时会发现对不上。
 
 ---
 

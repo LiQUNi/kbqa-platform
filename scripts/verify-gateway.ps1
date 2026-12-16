@@ -48,9 +48,9 @@ Get-Content -Encoding UTF8 $envFile | ForEach-Object {
     }
 }
 
-$jar = "target\ai-agent-0.0.1-SNAPSHOT.jar"
-if (-not (Test-Path $jar)) {
-    throw "$jar not found. Run: mvn -B verify"
+$jar = (Get-ChildItem "target\kbqa-platform-*.jar" -File | Where-Object { $_.Name -notlike "*.original" } | Select-Object -First 1).FullName
+if (-not $jar) {
+    throw "target\kbqa-platform-*.jar not found. Run: mvn -B verify"
 }
 
 # --- fault injection + resilience switches ---------------------------------

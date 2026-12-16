@@ -23,7 +23,7 @@ AI 平台升级：统一网关 + 计量 + 稳定性 + 缓存与 Prompt 治理 + 
 
 ### Features
 
-- **统一模型调用入口（L1）**：新增 `com.baiyu.agent.gateway.ModelGateway`，把原来散落在 6 个类、9 处的 `ChatClient.prompt(...)` 收口到网关内部；`AbstractAgent` / `KbQaService` / `ChatController` / `RagService` / `FunctionCallingService` / `CoordinatorAgent` 不再直接持有 `ChatClient`
+- **统一模型调用入口（L1）**：新增 `com.kbqa.gateway.ModelGateway`，把原来散落在 6 个类、9 处的 `ChatClient.prompt(...)` 收口到网关内部；`AbstractAgent` / `KbQaService` / `ChatController` / `RagService` / `FunctionCallingService` / `CoordinatorAgent` 不再直接持有 `ChatClient`
 - **Token 计量与成本（L1）**：新增 `llm_usage_record` 表，记录模型、prompt/completion tokens、`usage_source`（PROVIDER / ESTIMATED）、延迟、场景、单价快照与整数微元成本；计量用 `REQUIRES_NEW` 独立事务并吞异常，计量失败不影响回答
 - **流式计量（L1）**：实测确认流式 usage 只出现在最后一片 chunk 上，因此取末片覆盖写而不是逐片累加；记账用 `doFinally`，取消与异常同样留痕
 - **用量查询与管理接口（L1）**：`GET /api/admin/usage` 按天、空间、场景、模型聚合；`GET /api/admin/models`、`PUT /api/admin/models/{routeKey}`、`POST /api/admin/models/reload` 支持运行时改路由（数据库 → yml → 代码默认值三级回退，本地缓存 30 秒）

@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>知识库问答平台</title>
+<title>多知识空间问答与文档版本管理系统</title>
+<meta name="description" content="多知识空间问答与文档版本管理系统：知识空间、文档版本、权限控制、引用溯源与反馈。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%234D6BFE'/><text x='50' y='66' font-size='42' text-anchor='middle' fill='white' font-family='sans-serif'>知</text></svg>">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -429,7 +430,12 @@ let selectedSpace='';
 let spacePermissions={};
 let feedbackTarget={messageId:'',spaceId:''};
 
-function getBaseUrl(){return(localStorage.getItem('serverUrl')||'http://localhost:8080').replace(/\/$/,'');}
+function getBaseUrl(){
+  const stored=(localStorage.getItem('serverUrl')||'').trim();
+  if(stored)return stored.replace(/\/$/,'');
+  // 默认走页面同源（无论是 localhost 还是 127.0.0.1 打开，都不触发跨源预检）
+  return /^https?:$/.test(location.protocol)?location.origin:'http://localhost:8080';
+}
 function getApiKey(){return(localStorage.getItem('agentApiKey')||'dev-key-change-in-production').trim();}
 function getModelKey(){return(localStorage.getItem('modelApiKey')||'').trim();}
 

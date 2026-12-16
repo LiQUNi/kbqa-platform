@@ -1,19 +1,14 @@
-# 企业知识库问答平台
+# 多知识空间问答与文档版本管理系统
 
 > Enterprise Knowledge Base QA Platform
 > 基于 Java 21 + Spring Boot 3.4 + Spring AI，面向企业/研发团队的多知识空间 RAG 问答系统。
 
-[![CI](https://github.com/baiyu-jujuc/ai-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/baiyu-jujuc/ai-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![JDK 21](https://img.shields.io/badge/JDK-21-orange.svg)](https://openjdk.org/)
 [![Spring Boot 3.4](https://img.shields.io/badge/Spring%20Boot-3.4-green.svg)](https://spring.io/projects/spring-boot)
 [![Spring AI 1.0](https://img.shields.io/badge/Spring%20AI-1.0-brightgreen.svg)](https://spring.io/projects/spring-ai)
 
----
 
-## 演示视频
-
-- [文档 Demo（口播版）：企业知识库问答平台（2026-09-14）](docs/demo/ai-agent-demo-2026-09-14.mp4)
 
 ---
 
@@ -135,6 +130,8 @@ cp .env.example .env
 ./mvnw spring-boot:run
 ```
 
+> Windows 使用 `.\mvnw.cmd`；Linux/macOS 首次执行若提示 `permission denied`，先运行 `chmod +x mvnw`。Wrapper 为 `only-script` 模式，首次会自动下载 Maven，无需预装。
+
 默认配置：
 
 - `agent.storage.vector-store=memory`
@@ -175,7 +172,7 @@ Compose 会启动四类服务：
 .\scripts\demo-smoke.ps1
 ```
 
-完整录屏脚本见 `docs/demo-recording-script.md`，云服务器部署见 `docs/cloud-deployment.md`。面向旅游 OTA 场景的逐步执行方案见 `docs/demo-travel-ota-execution-plan.md`。
+云服务器部署见 `docs/cloud-deployment.md`。
 
 ### 5.3 API Key 双模式说明
 
@@ -202,7 +199,7 @@ Compose 会启动四类服务：
 
 - **注册/登录**：`POST /api/auth/register`、`POST /api/auth/login`，密码使用 BCrypt 散列存储。
 - **JWT Token**：登录后返回 JWT，前端存储在 `localStorage`，后续请求通过 `Authorization: Bearer <token>` 传递。
-- **Spring Security 路由级授权**：`/api/kb/**`、`/api/chat/**`（非公开GET）、`/api/rag/**`、`/api/tools/**` 均要求已认证，未登录返回 403。
+- **Spring Security 路由级授权**：`/api/kb/**`、`/api/chat/**`（非公开GET）、`/api/rag/**`、`/api/tools/**` 均要求已认证，未登录返回 401。
 - **权限强制执行**：所有 KB API 通过 `PermissionService` 检查 `canRead`/`canWrite`/`canAdmin`。
 - **空间隔离**：`listSpaces` 只返回当前用户可访问的空间；非成员访问私有空间返回 403。
 - **资源归属校验**：按 `documentId` 访问的接口先解析 `spaceId` 再校验权限；按 `messageId` 访问的接口先校验消息归属；会话历史非 admin 只能查看自己的会话。
@@ -212,23 +209,32 @@ Compose 会启动四类服务：
 默认使用内存向量存储（零依赖开发模式）。切换到 Qdrant 生产模式：
 
 ```bash
-export VECTOR_STORE_TYPE=qdrant
-export AUTOCONFIG_EXCLUDE=  # 清空排除，让 QdrantClient 自动配置生效
+export VECTOR_STORE_TYPE=qdrant   # 同时驱动 spring.ai.vectorstore.type，自动配置随之启用
 export EMBEDDING_API_KEY=your-embedding-key
-export EMBEDDING_BASE_URL=https://api.openai.com
-export EMBEDDING_MODEL=text-embedding-3-small
+export EMBEDDING_BASE_URL=https://api.siliconflow.cn
+export EMBEDDING_MODEL=BAAI/bge-m3
 export QDRANT_HOST=localhost
 export QDRANT_PORT=6334   # gRPC 端口；6333 是 REST
 export QDRANT_INIT_SCHEMA=true
 ./mvnw spring-boot:run
 ```
 
-使用 `docker compose` 时，Compose 已将 `QDRANT_HOST` 设置为容器网络内的 `qdrant`，无需在 `.env` 中改成主机名。
+使用 `docker compose` 时，Compose 已将 `QDRANT_HOST` 设置为容器网络内的 `kbqa-qdrant`，无需在 `.env` 中改成主机名。
 
 - Qdrant 模式下，Spring AI 自动配置创建 `QdrantClient` Bean。
 - 文档上传/回滚时，向量按版本删除和重建，旧版本不污染检索结果。
 - 检索结果携带 `space_id` 过滤条件，确保空间隔离。
 - 内存模式保留作为测试和零依赖开发模式。
+
+#### 全新环境数据初始化
+
+项目不依赖任何预置数据库文件，也不包含真实用户数据。全新环境按以下方式初始化：
+
+- **H2（默认）**：首次启动自动创建 `data/agentdb.mv.db` 与全部表；`data/.gitkeep` 保证目录存在。表结构由 JPA `ddl-auto=update` 维护，索引由实体上的 `@Index` 声明。
+- **MySQL（Docker）**：Compose 通过 `MYSQL_DATABASE`/`MYSQL_USER` 创建数据库和账号，应用启动后由 Hibernate 建表；无需手工执行 SQL。
+- **Redis**：不保存业务数据，仅作为会话记忆缓存；无表结构，可直接清空。
+- **Qdrant（可选）**：`QDRANT_INIT_SCHEMA=true` 时自动创建知识库 collection 与语义缓存 collection；默认内存向量模式不依赖 Qdrant。
+- 启动后通过页面注册第一个账号即可开始使用；管理员账号由 `BOOTSTRAP_ADMIN_USERNAME` 配置。
 
 ### 5.6 多轮上下文问答
 
@@ -239,28 +245,9 @@ export QDRANT_INIT_SCHEMA=true
 - 无相关文档时仍能基于上下文回答"知识库中未找到"。
 - 前端按空间维护独立 `conversationId`，避免跨空间上下文串扰。
 
-### 5.7 Vue 前端工程（预留）
+### 5.7 AI 网关：四层开关与评测跑批
 
-仓库中的 `frontend/` 是独立的 Vue 3 + Vite + TypeScript 工程，已包含 Router、Pinia、Vitest、Playwright、ESLint 和 Prettier。当前知识库 Demo 仍使用 Spring Boot 内置静态页面，`frontend/` 暂不接入运行链路。
-
-```powershell
-cd frontend
-npm install
-npm run build
-npm run test:unit -- --run
-```
-
-需要开发 Vue 版本时再运行：
-
-```powershell
-npm run dev
-```
-
-工程通过 `.nvmrc` 固定 Node `22.16.0`，并使用项目级 `.npmrc`，不会修改全局 Node 或全局 npm 配置。
-
-### 5.8 AI 网关：四层开关与评测跑批
-
-模型调用全部收口到 `com.baiyu.agent.gateway.ModelGateway`。计量、稳定性、缓存、指标都挂在这一层，**每一层都有独立开关**，出问题时按开关逐个排除，不要一次全开再 debug：
+模型调用全部收口到 `com.kbqa.gateway.ModelGateway`。计量、稳定性、缓存、指标都挂在这一层，**每一层都有独立开关**，出问题时按开关逐个排除，不要一次全开再 debug：
 
 | 开关 | 默认 | 关闭后的行为 |
 | --- | --- | --- |
@@ -406,23 +393,24 @@ curl -X POST http://localhost:8080/api/chat/simple \
 | 变量 | 默认 | 说明 |
 | --- | --- | --- |
 | `DEEPSEEK_API_KEY` | 必填 | 模型服务 API Key（服务端环境变量） |
-| `AGENT_API_KEY` | `dev-key-change-in-production` | 平台 API Key |
+| `AGENT_API_KEY` | `dev-key-change-in-production` | 平台 API Key；公开部署前必须改为强随机值 |
+| `JWT_SECRET` | 内置默认值 | JWT 签名密钥；必须改为至少 32 位随机值 |
+| `ENFORCE_STRONG_SECRETS` | `false` | 为 `true` 时检测到默认/过短密钥会拒绝启动 |
 | `SERVER_PORT` | `8080` | 服务端口 |
 | `SPRING_DATASOURCE_URL` | H2 文件库 | JDBC 地址；测试使用内存库，Compose 使用 MySQL |
-| `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` | `ai_agent` 等 | Compose 数据库初始化参数 |
+| `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` | `kbqa` 等 | Compose 数据库初始化参数 |
 | `VECTOR_STORE_TYPE` | `memory` | `memory` / `qdrant` |
 | `MEMORY_TYPE` | `memory` | `memory` / `redis`；Compose 默认 `redis` |
 | `DOCKER_NETWORK_MTU` | `1400` | Docker 网络 MTU；兼容 WSL/VPN，避免模型 API TLS 超时 |
 | `EMBEDDING_API_KEY` | 空 | 生产向量模式所需 Embedding Key |
-| `EMBEDDING_BASE_URL` | `https://api.openai.com` | Embedding 服务地址 |
-| `EMBEDDING_MODEL` | `text-embedding-3-small` | Embedding 模型 |
+| `EMBEDDING_BASE_URL` | `https://api.siliconflow.cn` | 硅基流动 Embedding 服务地址；Spring AI 会追加 `/v1/embeddings` |
+| `EMBEDDING_MODEL` | `BAAI/bge-m3` | 智源研究院中文及多语言 Embedding 模型 |
 | `QDRANT_HOST` / `QDRANT_PORT` | `localhost` / `6334` | Qdrant 地址；端口必须是 **gRPC 6334**（6333 是 REST，配错会连不上） |
-| `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6379` | Redis 地址 |
+| `REDIS_HOST` / `REDIS_PORT` | `localhost` / `6380` | Redis 地址；本地（IDE / mvnw）直连 Compose 的 `kbqa-redis` 用宿主机端口 **6380**；Compose 内 app 容器由 `docker-compose.yml` 注入 `kbqa-redis:6379` |
 | `RATE_LIMIT` | `30` | 每 IP 每分钟请求上限 |
 | `ALLOWED_ORIGINS` | 本机地址 | CORS 白名单 |
 | `ALLOW_CLIENT_MODEL_KEY` | `false` | 是否允许前端传入模型 API Key |
 | `LEGACY_RAG_ENABLED` | `false` | 是否启用旧 `/api/rag/**` 接口（默认关闭） |
-| `AUTOCONFIG_EXCLUDE` | Qdrant 自动配置类 | 内存模式下排除的自动配置类 |
 | `GATEWAY_ENABLED` | `true` | AI 网关总开关 |
 | `GATEWAY_METERING_ENABLED` | `true` | 是否写用量记录（L1） |
 | `GATEWAY_RESILIENCE_ENABLED` | `false` | 是否启用限流 / 熔断 / 重试（L2） |
@@ -447,7 +435,7 @@ curl -X POST http://localhost:8080/api/chat/simple \
 ./mvnw clean verify --no-transfer-progress
 ```
 
-当前仓库共 247 个自动化测试（**通过 237 + 跳过 10**），覆盖：
+当前仓库共 260 个自动化测试（**通过 248 + 跳过 12**），覆盖：
 
 - ChatController 参数与状态码
 - KB 服务、KbQaService 问答、消息持久化与多轮上下文
@@ -504,7 +492,7 @@ curl -X POST http://localhost:8080/api/chat/simple \
 - ✅ 语义缓存（独立 collection + 空间隔离 + 拒答不缓存）与 Prompt 模板版本管理
 - ✅ 离线评测跑批（77 条评测集 → Hit@5 / 引用准确率 / 拒答正确率 / 相关性 / P95 / 平均成本）
 - ✅ Prometheus 指标端点与自定义低基数指标（调用数 / token / 成本 / 降级 / 延迟）
-- ✅ 共 247 个自动化测试（通过 237 + 跳过 10），失败 0；跳过的是 3 个用量探针 + 7 个 Qdrant 集成用例，默认不访问外网 LLM
+- ✅ 共 260 个自动化测试（通过 248 + 跳过 12），失败 0；跳过的是 3 个用量探针 + 2 个工具轨迹探针 + 7 个 Qdrant 集成用例，默认不访问外网 LLM
 - ✅ 管理接口与 Actuator 的越权修复（`/api/admin/**` 与 `/actuator/metrics`、`/actuator/prometheus` 均需 ADMIN 角色；Actuator 只放行 health）
 - ✅ 页面文档上传 UI（拖拽/选择上传、解析状态、版本列表、回滚）
 - ✅ 知识空间问答主链路打通（选空间 → /api/kb/spaces/{id}/ask）
@@ -552,7 +540,7 @@ Windows PowerShell 5.1 用户可直接运行 `scripts/run-demo-travel.ps1`。启
 .\scripts\run-demo-travel.ps1 `
   -AdminUsername "admin" -AdminPassword "123456" `
   -ReaderUsername "reader" -ReaderPassword "123456" `
-  -SpaceName "旅游客服政策知识库（简历演示）"
+  -SpaceName "旅游客服政策知识库"
 ```
 
 ---
@@ -560,7 +548,7 @@ Windows PowerShell 5.1 用户可直接运行 `scripts/run-demo-travel.ps1`。启
 ## 12. 项目结构
 
 ```text
-src/main/java/com/baiyu/agent/
+src/main/java/com/kbqa/
 ├── agent/            # Legacy 实验模块，未在知识库主界面开放
 ├── api/              # Chat / KB Controller
 ├── config/           # AI、模型注册、向量库、安全、异常

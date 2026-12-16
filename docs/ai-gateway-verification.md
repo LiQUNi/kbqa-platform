@@ -94,7 +94,7 @@ App is UP
 | 降级可查 | 用量表 8 条 `outcome=DEGRADED` + 8 条 `outcome=ERROR`，与指标一致 |
 
 > **口径说明**：这是**模拟**故障（指向不存在的端口），不是线上故障演练。
-> 简历/面试里必须这样表述："用模拟上游不可用的方式验证了熔断状态迁移与降级生效"。
+> 文档中必须这样表述："用模拟上游不可用的方式验证了熔断状态迁移与降级生效"。
 
 流式重试规则（已输出就不再重试）由 `ModelGatewayImplResilienceTest` 的两条用例覆盖：
 首片前失败会重试一次；已经输出"半句"后再失败**不重试**（避免用户看到重复内容）。
@@ -127,7 +127,7 @@ App is UP
 
 ```bash
 # WSL 里（脚本会自己确保 Qdrant 在跑）
-bash "/mnt/d/AI Agent (test)/scripts/run-cache-it.sh"
+bash "<项目目录>/scripts/run-cache-it.sh"
 ```
 
 | 用例 | 结果 |
@@ -205,7 +205,7 @@ id 是合法 UUID、过期时间是 Integer）。
 而同一份文档的多个版本用同一个文件名，导致 2.0 版根本没灌进去，库里只有 1.0 版内容。
 修复方式：改成**按内容哈希判断**（库里已有同样内容的版本才跳过），修复后同一批用例全部答对。
 
-> 这段经历本身就是可以说给面试听的："我加的难例第一次跑全线低分，先怀疑检索串版本，
+> 这段排查过程可以作为复盘记录："我加的难例第一次跑全线低分，先怀疑检索串版本，
 > 查下来是评测脚本自己的播种逻辑有问题；修完再跑，指标验证了版本隔离是好的。"
 
 ### 4.2 Prometheus 指标
@@ -259,7 +259,7 @@ tag 只用 `model` / `scene` / `outcome` 这类有限枚举，**没有 userId / 
 
 ```bash
 # WSL 里执行（用 Windows 侧构建好的 jar 打运行时镜像并启动 compose 的 app 服务）
-bash "/mnt/d/AI Agent (test)/scripts/run-docker-from-jar.sh"
+bash "<项目目录>/scripts/run-docker-from-jar.sh"
 ```
 
 实测结果：
@@ -304,17 +304,17 @@ aiagenttest-redis-1    redis     Up 7 minutes (healthy)
 | 单价数值 | 假设值 | 按实际账单核对 `PRICE_DEEPSEEK_CHAT_*` |
 | 容器化运行 | ✅ 已验证 | 见 4.4；本机 `--build` 因容器无外网出口走不通，改用 `scripts/run-docker-from-jar.sh`（Windows 侧出 jar，容器只运行） |
 | 容器内 `docker compose up -d --build` | ❌ 本机不可用 | 容器无外网出口 → 构建阶段下载依赖超时；网络可用后可直接用 |
-| **`Dockerfile`（多阶段 maven 构建）** | ⚠️ **从未成功构建过 = 未经构建验证** | 本机容器无外网出口，`mvn package` 阶段必然超时。**文档与简历都不要写"已验证容器构建"**；换成有网络的环境后跑一次 `docker compose build` 再改口径 |
+| **`Dockerfile`（多阶段 maven 构建）** | ⚠️ **从未成功构建过 = 未经构建验证** | 本机容器无外网出口，`mvn package` 阶段必然超时。**文档不要写"已验证容器构建"**；换成有网络的环境后跑一次 `docker compose build` 再改口径 |
 | 空间内容变更时自动清缓存 | 未接线 | `SemanticCacheService.evictSpace()` 已实现且有测试，但还没挂到文档上传/回滚的调用点上 |
 | 难例 `hard-002`（跨文档多跳） | 唯一低分（1.5/3） | 模型把"纠错流程的时限"答成了 P2 响应时限 + 复盘时限；可以再拆成两条更明确的用例，或作为"多跳仍需加强"的真实结论保留 |
-| README 测试数与简历 | 已对齐 | 统一为 **247**：`mvn -B verify` 输出 `Tests run: 247, Failures: 0, Errors: 0, Skipped: 10`，即 **通过 237 + 跳过 10**（跳过的是 3 个用量探针 + 7 个依赖 Qdrant 的集成用例）。注意 surefire 的 `Tests run` **已经包含跳过数**，不要写成"247 通过" |
+| README 测试数 | 已对齐 | 统一为 **260**：`./mvnw -B verify` 输出 `Tests run: 260, Failures: 0, Errors: 0, Skipped: 12`，即 **通过 248 + 跳过 12**（跳过的是 3 个用量探针 + 2 个工具轨迹探针 + 7 个依赖 Qdrant 的集成用例）。注意 surefire 的 `Tests run` **已经包含跳过数**，不要写成"260 通过" |
 
 ---
 
 ## 6. 复现命令清单
 
 ```powershell
-cd "D:\AI Agent (test)"
+cd "<项目目录>"
 
 # 1) 全量测试（默认不访问外网模型）
 mvn -B verify --no-transfer-progress
@@ -333,5 +333,5 @@ Get-Content -Encoding UTF8 target\probe\provider-usage-probe.txt
 #    带 ADMIN JWT 才能读到指标与 /api/admin/usage
 
 # 5) 语义缓存运行时实测（在 WSL 里跑，连真实 Qdrant）
-bash "/mnt/d/AI Agent (test)/scripts/run-cache-it.sh"
+bash "<项目目录>/scripts/run-cache-it.sh"
 ```

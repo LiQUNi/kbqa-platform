@@ -13,6 +13,19 @@ RUN --mount=type=cache,target=/root/.m2/repository \
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=builder /app/target/*.jar app.jar
+
+# 健康检查需要 curl；运行时镜像默认不保证包含它
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# 以非 root 用户运行，并预先创建 H2 数据目录与文件工具工作目录
+RUN groupadd --system kbqa \
+    && useradd --system --gid kbqa --home-dir /app kbqa \
+    && mkdir -p /app/data /app/workspace \
+    && chown -R kbqa:kbqa /app
+
+COPY --from=builder --chown=kbqa:kbqa /app/target/*.jar app.jar
+USER kbqa
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

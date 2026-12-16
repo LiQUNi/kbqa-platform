@@ -74,7 +74,7 @@
 ### 5.1 本地一键跑批（推荐）
 
 ```powershell
-cd "D:\AI Agent (test)"
+cd "<项目目录>"
 .\scripts\run-eval-local.ps1 -Tag post-upgrade -Limit 10   # 先小样本验证链路
 .\scripts\run-eval-local.ps1 -Tag post-upgrade            # 全量（77 条，会真实消耗 token）
 ```

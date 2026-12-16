@@ -1,6 +1,6 @@
 # 云服务器部署清单
 
-本文件用于把当前项目部署到一台 Linux 云服务器，供 HR 或面试官在线体验。项目已经提供 MySQL、Redis、Qdrant 和应用的一体化 Compose，不需要单独购买数据库服务。
+本文件用于把当前项目部署到一台 Linux 云服务器，供团队或访客在线体验。项目已经提供 MySQL、Redis、Qdrant 和应用的一体化 Compose，不需要单独购买数据库服务。
 
 ## 一、建议配置
 
@@ -31,8 +31,8 @@ newgrp docker
 ## 三、上传代码与配置
 
 ```bash
-git clone https://github.com/baiyu-jujuc/ai-agent.git
-cd ai-agent
+git clone <你的仓库地址>
+cd kbqa-platform
 cp .env.example .env
 ```
 
@@ -87,7 +87,7 @@ MySQL 3306、Redis 6379、Qdrant 6333/6334 均未在 Compose 中映射到宿主�
 
 有域名时，推荐在云服务器上用 Caddy 反向代理 `127.0.0.1:8080`。Caddy 可以自动申请和续期证书；配置域名解析后，再将安全组 80/443 开放即可。
 
-如果暂时没有域名，可先使用 `http://公网IP:8080` 供短期面试演示。演示结束后关闭服务器或修改平台 Key，避免产生持续模型费用。
+如果暂时没有域名，可先使用 `http://公网IP:8080` 做短期演示。演示结束后关闭服务器或修改平台 Key，避免产生持续模型费用。
 
 ## 七、更新与回滚
 
@@ -101,7 +101,7 @@ docker compose up -d --build
 查看日志：
 
 ```bash
-docker compose logs -f --tail=200 app
+docker compose logs -f --tail=200 kbqa-app
 ```
 
 停止服务但保留数据：

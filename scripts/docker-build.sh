@@ -1,5 +1,6 @@
 #!/bin/bash
-cd "/mnt/d/AI Agent (test)"
-echo "=== Building AI Agent Docker image ==="
-docker build --network=host -t ai-agent . 2>&1
+set -e
+cd "$(dirname "$0")/.."
+echo "=== Building KBQA Platform Docker image ==="
+docker build --network=host -t kbqa-platform:local . 2>&1
 echo "=== Build exit code: $? ==="

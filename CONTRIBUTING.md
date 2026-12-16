@@ -1,6 +1,5 @@
-# Contributing to AI Agent
+# Contributing to KBQA Platform
 
-感谢你考虑为本项目做贡献！以下指南帮助你快速参与。
 
 ## 开发环境
 
@@ -13,8 +12,8 @@
 
 ```bash
 # 克隆仓库
-git clone https://github.com/baiyu-jujuc/ai-agent.git
-cd ai-agent
+git clone <你的仓库地址>
+cd kbqa-platform
 
 # 编译 + 运行全部测试（无需 API Key 或 Docker）
 ./mvnw clean verify

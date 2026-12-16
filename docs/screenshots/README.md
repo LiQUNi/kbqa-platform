@@ -10,8 +10,9 @@
 | `desktop-auth.png` | 桌面端注册/登录弹窗 |
 | `desktop-settings.png` | 桌面端设置弹窗（API Key 双模式配置） |
 | `desktop-kb-qa.png` | 桌面端知识空间问答（回答 + 引用 + 置信度） |
-| `desktop-doc-upload.png` | 桌面端文档上传弹窗（文件列表 + 解析状态） |
-| `mobile-main.png` | 移动端首页对话界面 |
+| `desktop-version-panel.png` | 桌面端文档版本面板 |
+
+> 文档上传弹窗与移动端截图待后续补充；品牌标题与配色调整后，现有截图需要重新捕获。
 
 ## 捕获方法
 

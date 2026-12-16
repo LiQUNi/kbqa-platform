@@ -13,21 +13,18 @@
     max-swallow-size: 20KB
 
 spring:
+  config:
+    # 本地开发直接加载仓库根目录的 .env（IDE 和 mvn 都不会自动加载 .env）。
+    # 进程环境变量优先级仍高于这里；Docker 镜像内没有 .env 时 optional 静默跳过。
+    import: optional:file:./.env[.properties],optional:file:./ai-agent/.env[.properties]
   application:
-    name: ai-agent
+    name: kbqa-platform
 
   # B2: Allow file uploads up to 10MB (matches RagService.MAX_FILE_SIZE)
   servlet:
     multipart:
       max-file-size: 10MB
       max-request-size: 12MB
-
-  # QdrantVectorStore is created explicitly in VectorStoreConfig for qdrant mode.
-  # The starter auto-config is excluded by default (memory mode) so memory mode never requires an EmbeddingModel.
-  # In qdrant mode, the auto-config is NOT excluded — it provides the QdrantClient bean.
-  autoconfigure:
-    exclude:
-      ${AUTOCONFIG_EXCLUDE:org.springframework.ai.vectorstore.qdrant.autoconfigure.QdrantVectorStoreAutoConfiguration}
 
   # IntelliJ/local runs use a persistent file-based H2 database by default.
   # Docker Compose overrides these values with SPRING_DATASOURCE_* and uses MySQL.
@@ -79,22 +76,24 @@ spring:
       # DeepSeek does not provide embeddings; use a separate OpenAI-compatible provider.
       # Only needed when VECTOR_STORE_TYPE=qdrant.
       embedding:
-        api-key: ${EMBEDDING_API_KEY:${DEEPSEEK_API_KEY:}}
-        base-url: ${EMBEDDING_BASE_URL:https://api.openai.com}
+        api-key: ${EMBEDDING_API_KEY:}
+        base-url: ${EMBEDDING_BASE_URL:https://api.siliconflow.cn}
         options:
-          model: ${EMBEDDING_MODEL:text-embedding-3-small}
+          model: ${EMBEDDING_MODEL:BAAI/bge-m3}
 
-    # Qdrant Vector Store (Phase 3: production vector store)
+    # Vector Store 类型选择：跟随 agent.storage.vector-store（与 EmbeddingModel 用同一开关），
+    # 不要单独写 ${VECTOR_STORE_TYPE:...}，否则两处可能不一致。
     vectorstore:
+      type: ${agent.storage.vector-store:memory}
+
+      # Qdrant 配置
       qdrant:
         host: ${QDRANT_HOST:localhost}
-        # 注意：6333 是 REST，6334 是 gRPC；Spring AI 的 QdrantVectorStore 走 gRPC 客户端，
-        # 所以这里必须是 gRPC 端口（填 6333 会报 UNAVAILABLE: io exception）
         port: ${QDRANT_PORT:6334}
         api-key: ${QDRANT_API_KEY:}
         collection-name: ${QDRANT_COLLECTION:kb_chunks}
         use-tls: false
-        initialize-schema: ${QDRANT_INIT_SCHEMA:false}
+        initialize-schema: ${QDRANT_INIT_SCHEMA:true}
 
 # B8: Actuator — restrict details, minimize exposure
 management:
@@ -114,8 +113,8 @@ management:
 
 # Custom configuration
 agent:
-  name: AI Agent
-  version: 0.0.1
+  name: 多知识空间问答与文档版本管理系统
+  version: 1.0.0
   default-model: ${DEFAULT_MODEL:deepseek-v4-flash}
   pro-model: ${PRO_MODEL:deepseek-v4-pro}
   fast-model: ${FAST_MODEL:deepseek-v4-flash}
@@ -143,6 +142,8 @@ agent:
     # JWT 密钥（生产环境必须修改）
     jwt-secret: ${JWT_SECRET:default-jwt-secret-change-in-production-at-least-32-chars}
     jwt-expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+    # 密钥自检：true 时检测到默认/过短密钥会拒绝启动（公开部署建议开启）
+    enforce-strong-secrets: ${ENFORCE_STRONG_SECRETS:false}
     # 管理接口（/api/admin/**）需要 ADMIN 角色。两种获得方式：
     #   1) admin-usernames：名单里的用户名注册后即为 admin（默认空，避免"谁先注册谁管理员"）
     #   2) bootstrap-admin-username / -password：启动时创建引导管理员（已存在则不自动提权）
@@ -206,7 +207,7 @@ agent:
 
 logging:
   level:
-    com.baiyu.agent: ${LOG_LEVEL:INFO}
+    com.kbqa: ${LOG_LEVEL:INFO}
     org.springframework.ai: ${AI_LOG_LEVEL:INFO}
 
 # Legacy RAG endpoints (/api/rag/**) — disabled by default in production.

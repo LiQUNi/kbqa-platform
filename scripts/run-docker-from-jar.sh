@@ -8,18 +8,18 @@
 #   等容器网络可用时，直接使用 `docker compose up -d --build` 即可（Dockerfile 已配阿里云镜像）。
 #
 # 用法（在 WSL 里执行）：
-#   bash "/mnt/d/AI Agent (test)/scripts/run-docker-from-jar.sh"
+#   bash "<项目目录>/scripts/run-docker-from-jar.sh"
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-JAR="$REPO_DIR/target/ai-agent-0.0.1-SNAPSHOT.jar"
+JAR="$(ls "$REPO_DIR"/target/kbqa-platform-*.jar 2>/dev/null | grep -v '\.original$' | head -n 1 || true)"
 
-if [ ! -f "$JAR" ]; then
-  echo "找不到 $JAR，请先在 Windows 侧执行：mvn -B verify --no-transfer-progress"
+if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
+  echo "找不到 target/kbqa-platform-*.jar，请先在 Windows 侧执行：mvn -B verify --no-transfer-progress"
   exit 1
 fi
 
-echo "== 用 $JAR 构建运行时镜像 aiagenttest-app:latest"
+echo "== 用 $JAR 构建运行时镜像 kbqa-platform:local"
 BUILD_DIR="$(mktemp -d)"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 cp "$JAR" "$BUILD_DIR/app.jar"
@@ -30,15 +30,15 @@ COPY app.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
 EOF
-docker build -q -t aiagenttest-app:latest "$BUILD_DIR"
+docker build -q -t kbqa-platform:local "$BUILD_DIR"
 
 echo "== 启动 compose app 服务（不重新 build）"
 cd "$REPO_DIR"
-docker compose up -d --no-build app
+docker compose up -d --no-build kbqa-app
 
 echo "== 等待健康检查"
 for i in $(seq 1 30); do
-  status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' aiagenttest-app-1 2>/dev/null || echo unknown)"
+  status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' kbqa-app 2>/dev/null || echo unknown)"
   echo "   [$i] app = $status"
   [ "$status" = "healthy" ] && break
   sleep 5

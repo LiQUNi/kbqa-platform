@@ -8,7 +8,7 @@
 # 前置：先在 WSL 里起一个带端口映射的 Qdrant
 #   docker run -d --name qdrant-it -p 6333:6333 -p 6334:6334 docker.m.daocloud.io/qdrant/qdrant:latest
 #
-# 用法（在 WSL 里执行）：bash "/mnt/d/AI Agent (test)/scripts/run-cache-it.sh"
+# 用法（在 WSL 里执行）：bash "<项目目录>/scripts/run-cache-it.sh"
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -37,7 +37,7 @@ for i in $(seq 1 20); do
 done
 
 # 复用 Windows 侧已经下好的 Maven 仓库（可选）：容器里重新下 Spring AI 全家桶太慢
-HOST_M2="${MAVEN_REPO_HOST:-/mnt/d/DevCache/MavenRepo}"
+HOST_M2="${MAVEN_REPO_HOST:-$HOME/.m2}"
 MAVEN_REPO_MOUNT=""
 if [ -d "$HOST_M2" ]; then
   echo "== reuse host maven repo: $HOST_M2"
