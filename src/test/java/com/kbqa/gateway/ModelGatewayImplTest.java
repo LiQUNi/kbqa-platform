@@ -210,9 +210,10 @@ class ModelGatewayImplTest {
         assertTrue(response.content().contains("请稍后重试"));
         assertFalse(response.content().contains("boom"), "降级话术不能暴露上游错误");
 
-        List<LlmUsageRecord> records = captureRecords(3);
-        assertEquals("DEGRADED", records.get(2).getOutcome());
-        assertEquals(GatewayResponse.ROUTE_DEGRADED, records.get(2).getRouteType());
+        // S6-B 起：未分类异常按不可重试处理，因此只记录一次主模型失败 + 一次降级（不再尝试备用）
+        List<LlmUsageRecord> records = captureRecords(2);
+        assertEquals("DEGRADED", records.get(1).getOutcome());
+        assertEquals(GatewayResponse.ROUTE_DEGRADED, records.get(1).getRouteType());
     }
 
     // ---------------------------------------------------------------- 客户端自带 Key
@@ -332,7 +333,8 @@ class ModelGatewayImplTest {
         gateway.stream(kbRequest("问题")).take(1).collectList().block();
 
         LlmUsageRecord record = captureSingleRecord();
-        assertEquals("ERROR", record.getOutcome(), "取消不是完成，信号类型要如实记录");
+        // S6-B 起：取消单独记 CANCELLED，既不冒充成功，也不和上游错误混在一起
+        assertEquals("CANCELLED", record.getOutcome(), "取消不是完成，信号类型要如实记录");
         assertEquals(6, record.getPromptTokens());
     }
 

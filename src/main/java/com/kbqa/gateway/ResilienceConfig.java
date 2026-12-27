@@ -5,7 +5,6 @@ import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.micrometer.tagged.TaggedCircuitBreakerMetrics;
 import io.github.resilience4j.ratelimiter.RateLimiterConfig;
 import io.github.resilience4j.ratelimiter.RateLimiterRegistry;
-import io.github.resilience4j.retry.RetryConfig;
 import io.github.resilience4j.retry.RetryRegistry;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
@@ -49,12 +48,8 @@ public class ResilienceConfig {
 
     @Bean
     public RetryRegistry retryRegistry(GatewayProperties properties) {
-        RetryConfig config = RetryConfig.custom()
-                .maxAttempts(Math.max(1, properties.getRetryMaxAttempts()))
-                .waitDuration(Duration.ofMillis(200))
-                .retryExceptions(Exception.class)
-                .build();
-        return RetryRegistry.of(config);
+        // 可重试判定集中在 GatewayErrorClassifier：401/400 这类确定性错误不再重试。
+        return RetryRegistry.of(GatewayRetryPolicy.retryConfig(properties));
     }
 
     /**

@@ -1560,3 +1560,42 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 本批只交付设计冻结与失败反例：**S6-AC-01/02/03/04 记“部分（设计+反例）”，S6-AC-05/06 未开始，任何 AC 均不记 PASS。**
 - 现场：分支 `v1-s1-corpus-eval`，base `2ead48d`；本批新增 4 个文件（设计、探针、报告、两份运行输出）+ 修改 ledger/README；`src/main` 未改动；未暂存未提交。
 - 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 核查 staged 清单/`--check`/stat 与敏感内容 → 本地提交并核验 SHA → 进入 S6-B。
+
+<a id="cp-059"></a>
+## CP-059 V1-S6-A 本地提交核验
+
+- 真实提交：`eace754`；父 `2ead48d`；分支 `v1-s1-corpus-eval`。
+- 范围（7 文件，+938/−2）：`design/model-gateway-policy.md`、`S6AErrorPolicyProbeTest`、`evidence/s6-a/report.md`、`probe-run.txt`、`affected-regression.txt`、台账、README 锚点。
+- 门禁：显式 pathspec 暂存；`git diff --cached --name-only` 与预期一致；`--check` 无输出（证据日志已去行尾空格与 EOF 空行）；敏感扫描（`sk-`/Bearer/`password=`/`api_key=`/私钥头）无命中；`src/main` 零改动；S1/S3/S4/S5 证据零改动。
+- 现场：提交后工作区除本检查点与 README 锚点外干净；未 push/merge/tag/deploy；LIVE 调用 0 次、费用 0 元。
+- 说明：本检查点与 README 锚点随 S6-B 的文档提交入库（不 amend 历史提交）。
+- 下一动作：S6-B（错误分类落地、总 deadline、流式首字节/取消、Prompt 不可变与发布校验、缓存敏感条件与误命中校准）。
+
+<a id="cp-060"></a>
+## CP-060 V1-S6-B 完成：韧性落地、Prompt 校验与缓存关闭决定
+
+触发：CP-059 提交 `eace754` 后按固定顺序进入 S6-B（授权同 CP-058，含验收后本地 commit）。
+
+### 工作卡
+
+- 允许文件：`gateway/{ModelGatewayImpl,ResilienceSupport,ResilienceConfig,GatewayProperties,PromptTemplateService}`、新增 `gateway/{GatewayErrorClassifier,GatewayDeadline,GatewayDeadlineExceededException,GatewayRetryPolicy,CacheSensitivity}`、对应测试；白名单外必要修复见下。
+- 白名单外必要修复（AGENTS 记录）：`config/ChatModelFactory`、`config/AiConfig`（消除 Spring AI 默认 10 次隐藏重试，因果链 G2）、`application.yml`（3 个新配置项 + 缓存默认关闭）、`GatewayProperties`（承载配置）。
+- 排除：配额/计费对账（S6-C）、第二网关、新供应商、LIVE 调用、权限/知识库逻辑、在用库与卷、远端发布。
+- 验收映射：S6-AC-01/02/03/04。
+
+### 实现与结果
+
+- 错误分类 `GatewayErrorClassifier`：429/5xx/超时/`TransientAiException` 可重试；401/403/400/413/422/上下文超限/未知异常不可重试；`CancellationException` 为取消；沿 cause 链判定。
+- 总预算 `GatewayDeadline=45s`：每次尝试超时取 `min(30s, 剩余)`；预算用尽抛不可重试的 `GatewayDeadlineExceededException`；取消中断工作线程并在 `@PreDestroy` 关线程池。
+- 流式：`stream-idle-timeout=10s`（首片与片间静默）、`stream-total=90s`；首片前可切备用，已输出后不重放；取消记 `outcome=CANCELLED`。
+- Prompt：`createVersion`/`activate` 双重发布校验（非空、`{context}`/`{question}`、≤20 000 字符）；回滚只切指针，历史内容不变。
+- 缓存：金额/日期/否定/版本敏感问题不读不写缓存；**无真实 embedding 校准证据 → `GATEWAY_CACHE_ENABLED` 默认 `false`**（D-07 §7.4 关闭路径，真实阈值校准仍缺）。
+- 测试：`S6BResiliencePolicyTest` **14/14**；`S6AErrorPolicyProbeTest` 期望值改为协议值（修复前实测保留在 `evidence/s6-a/probe-run.txt`）。
+
+### 判定与现场
+
+- 全量回归：**447 项 0 失败 0 错误 13 跳过**（LIVE-only 跳过不记通过；`eval/**` 重写产物已恢复），[输出](evidence/s6-b/full-suite.txt)。
+- S6-AC-01/02/03 **PASS**；S6-AC-04 **PASS（关闭路径）**，真实阈值校准为已知缺口；S6-AC-05/06 未开始（S6-C）。
+- 有意调整的旧断言（记录理由，不是放宽）：`ModelGatewayImplTest` 不可重试错误不再产生备用尝试（3 条记录→2 条）、流式取消期望 `CANCELLED`；`PromptTemplateServiceTest` 两处模板补必需占位符。
+- 现场：分支 `v1-s1-corpus-eval`，base `eace754`；LIVE 调用 0 次、费用 0 元；未 push/merge/deploy。
+- 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 核查 staged 清单/`--check`/stat 与敏感内容 → 本地提交并核验 SHA → 进入 S6-C。

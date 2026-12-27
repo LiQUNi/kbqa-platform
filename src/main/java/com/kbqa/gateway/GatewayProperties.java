@@ -30,6 +30,15 @@ public class GatewayProperties {
     /** 网关层超时，必须小于 AiConfig 里 HTTP 层的 60s，否则轮不到它生效。 */
     private int timeoutSeconds = 30;
 
+    /** 单次请求的总预算（含重试与降级）。HTTP 层超时必须大于它，否则轮不到它生效。 */
+    private int totalDeadlineSeconds = 45;
+
+    /** 流式：首片/片间静默上限，超过即判定为挂起。 */
+    private int streamIdleTimeoutSeconds = 10;
+
+    /** 流式：整条流的总时长上限。 */
+    private int streamTotalSeconds = 90;
+
     /** 每个模型每秒放行的请求数（resilience 开启时生效）。 */
     private int rateLimitPerModelPerSecond = 5;
 
@@ -203,6 +212,30 @@ public class GatewayProperties {
 
     public void setRetryMaxAttempts(int retryMaxAttempts) {
         this.retryMaxAttempts = retryMaxAttempts;
+    }
+
+    public int getTotalDeadlineSeconds() {
+        return totalDeadlineSeconds;
+    }
+
+    public void setTotalDeadlineSeconds(int totalDeadlineSeconds) {
+        this.totalDeadlineSeconds = totalDeadlineSeconds;
+    }
+
+    public int getStreamIdleTimeoutSeconds() {
+        return streamIdleTimeoutSeconds;
+    }
+
+    public void setStreamIdleTimeoutSeconds(int streamIdleTimeoutSeconds) {
+        this.streamIdleTimeoutSeconds = streamIdleTimeoutSeconds;
+    }
+
+    public int getStreamTotalSeconds() {
+        return streamTotalSeconds;
+    }
+
+    public void setStreamTotalSeconds(int streamTotalSeconds) {
+        this.streamTotalSeconds = streamTotalSeconds;
     }
 
     public Cache getCache() {

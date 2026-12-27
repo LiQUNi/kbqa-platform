@@ -1,5 +1,6 @@
 package com.kbqa.config;
 
+import com.kbqa.gateway.GatewayRetryPolicy;
 import io.netty.channel.ChannelOption;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.WriteTimeoutHandler;
@@ -70,6 +71,7 @@ public class ChatModelFactory {
         return OpenAiChatModel.builder()
                 .openAiApi(api)
                 .defaultOptions(defaultOptions)
+                .retryTemplate(GatewayRetryPolicy.singleAttemptTemplate())
                 .build();
     }
 
@@ -106,6 +108,7 @@ public class ChatModelFactory {
         return OpenAiChatModel.builder()
                 .openAiApi(api)
                 .defaultOptions(options)
+                .retryTemplate(GatewayRetryPolicy.singleAttemptTemplate())
                 .build();
     }
 }

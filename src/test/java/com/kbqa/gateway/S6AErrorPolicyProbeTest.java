@@ -8,7 +8,6 @@ import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import io.github.resilience4j.ratelimiter.RateLimiterConfig;
 import io.github.resilience4j.ratelimiter.RateLimiterRegistry;
-import io.github.resilience4j.retry.RetryConfig;
 import io.github.resilience4j.retry.RetryRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +16,6 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.ai.retry.NonTransientAiException;
-import org.springframework.ai.retry.RetryUtils;
 import org.springframework.ai.retry.TransientAiException;
 import org.springframework.retry.support.RetryTemplate;
 import reactor.core.publisher.Flux;
@@ -40,11 +38,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * S6-A 故障探针：记录<b>现状</b>的 retry / deadline / stream / 隐藏重试行为，作为
- * D-07 协议（stages/s6-model-governance/design/model-gateway-policy.md §9）差距表的实测依据。
+ * S6-A 故障探针（<b>已按 S6-B 修复后的协议更新期望值</b>）。
  *
- * <p>这些断言描述的是“改造前确实如此”，不是“应当如此”。S6-B 修复后，本类的期望值必须同步改为
- * 协议要求（例如 401 从 4 次尝试变成 1 次），否则会出现“测试还在保护错误行为”。
+ * <p>修复前的实测记录保留在 docs/kbqa-optimization-v1/evidence/s6-a/probe-run.txt：
+ * 401→4 次、400→2 次、同步超时 2009 ms、流式无空闲超时、Spring AI 默认重试 10 次。
+ * 本类的断言现在是 D-07 协议值，作为回归门禁；行为细节测试见 {@link S6BResiliencePolicyTest}。
  */
 class S6AErrorPolicyProbeTest {
 
@@ -97,11 +95,7 @@ class S6AErrorPolicyProbeTest {
                         .limitForPeriod(properties.getRateLimitPerModelPerSecond())
                         .timeoutDuration(Duration.ZERO)
                         .build());
-        RetryRegistry retryRegistry = RetryRegistry.of(RetryConfig.custom()
-                .maxAttempts(properties.getRetryMaxAttempts())
-                .waitDuration(Duration.ZERO)
-                .retryExceptions(Exception.class)
-                .build());
+        RetryRegistry retryRegistry = RetryRegistry.of(GatewayRetryPolicy.retryConfig(properties));
         return new ResilienceSupport(circuitBreakerRegistry, rateLimiterRegistry, retryRegistry, properties);
     }
 
@@ -127,9 +121,8 @@ class S6AErrorPolicyProbeTest {
     }
 
     @Test
-    void authErrorIsRetriedOnEveryCandidate() {
-        // 现状：RetryConfig 以 Exception.class 为可重试条件，401 也重试；两个候选共 4 次尝试。
-        // D-07 §2 要求：401/403 不重试、不切备用 → S6-B 修复后此处应为 1。
+    void authErrorIsNotRetriedAndDoesNotFallback() {
+        // S6-B 起：401 不可重试，也不切备用。修复前实测 4 次（2 候选 × 2 次），见 evidence/s6-a/probe-run.txt。
         AtomicInteger calls = new AtomicInteger();
         ModelGatewayImpl gateway = gateway(failingAndCounting(calls,
                 new NonTransientAiException("401 Unauthorized: invalid api key")));
@@ -137,13 +130,13 @@ class S6AErrorPolicyProbeTest {
         GatewayResponse response = gateway.call(kbRequest());
 
         assertEquals(ModelGatewayImpl.DEGRADED_ANSWER, response.content());
-        assertEquals(4, calls.get(), "现状：401 在 2 个候选上各重试 2 次");
-        note("401 upstream attempts=" + calls.get() + " (2 candidates x 2), expected 1");
+        assertEquals(1, calls.get(), "401 只允许 1 次尝试");
+        note("401 upstream attempts=" + calls.get() + " (expected 1)");
     }
 
     @Test
-    void badRequestIsRetried() {
-        // 现状：400（参数/请求体非法）同样被重试 2 次；D-07 §2 要求 1 次。
+    void badRequestIsNotRetried() {
+        // S6-B 起：400 不重试（修复前实测 2 次）。
         properties.getRoutes().get("kb_qa").setFallbacks("");
         AtomicInteger calls = new AtomicInteger();
         ModelGatewayImpl gateway = gateway(failingAndCounting(calls,
@@ -151,8 +144,8 @@ class S6AErrorPolicyProbeTest {
 
         gateway.call(kbRequest());
 
-        assertEquals(2, calls.get(), "现状：400 在单候选上重试 1 次（共 2 次尝试）");
-        note("400 upstream attempts=" + calls.get() + " (single candidate), expected 1");
+        assertEquals(1, calls.get(), "400 只允许 1 次尝试");
+        note("400 upstream attempts=" + calls.get() + " (expected 1)");
     }
 
     @Test
@@ -170,10 +163,11 @@ class S6AErrorPolicyProbeTest {
     }
 
     @Test
-    void syncCallsHaveNoSharedDeadline() {
-        // 现状：超时被包在重试内部，每次尝试各自 1s，没有共享 45s（探针里用 1s 模拟）总预算。
-        // 期望的协议行为是“总 deadline 用尽即停止”，因此耗时应当接近单次超时，而不是 2 倍。
+    void totalDeadlineStopsRetry() {
+        // 修复前：超时包在重试内部，两次尝试各 1s，总耗时 2009ms（无共享 deadline）。
+        // S6-B 起：总预算 1s 用尽即停，不得再开第二次尝试。
         properties.getRoutes().get("kb_qa").setFallbacks("");
+        properties.setTotalDeadlineSeconds(1);
         GatewayTestSupport.ClientWithSpec clientWithSpec = GatewayTestSupport.clientAndSpec();
         when(clientWithSpec.spec().call()).thenAnswer(invocation -> {
             Thread.sleep(1500);
@@ -186,23 +180,25 @@ class S6AErrorPolicyProbeTest {
         long elapsed = System.currentTimeMillis() - start;
 
         assertEquals(ModelGatewayImpl.DEGRADED_ANSWER, response.content());
-        assertTrue(elapsed >= 1900,
-                "现状：两次尝试各自超时，总耗时约 2×timeout，实测 " + elapsed + "ms");
-        note("sync call elapsed=" + elapsed + "ms (timeout=1s, retry=2, no shared deadline)");
+        assertTrue(elapsed < 1900,
+                "总预算 1s 用尽后不得再重试，实测 " + elapsed + "ms");
+        note("sync call elapsed=" + elapsed + "ms (total deadline=1s, retry stopped)");
     }
 
     @Test
-    void streamHasNoFirstByteTimeout() {
-        // 现状：流式没有首字节超时/总时长上限，上游不产出任何片时请求一直挂着。
+    void streamIdleTimeoutIsEnforced() {
+        // 修复前：Flux.never() 时网关不会自己超时（只能由下游 take 截断）。
+        properties.getRoutes().get("kb_qa").setFallbacks("");
+        properties.setStreamIdleTimeoutSeconds(1);
         ModelGatewayImpl gateway = gateway(GatewayTestSupport.streamingChatClient(Flux.never()));
 
         long start = System.currentTimeMillis();
-        List<String> texts = gateway.stream(kbRequest()).take(Duration.ofMillis(400)).collectList().block();
+        assertThrows(GatewayTimeoutException.class,
+                () -> gateway.stream(kbRequest()).collectList().block());
         long elapsed = System.currentTimeMillis() - start;
 
-        assertEquals(List.of(), texts);
-        assertTrue(elapsed < 2000, "上游无产出时网关不会自己超时，只能由下游 take 截断，实测 " + elapsed + "ms");
-        note("stream Flux.never() elapsed=" + elapsed + "ms (cut by take(400ms); no first-byte timeout in gateway)");
+        assertTrue(elapsed < 2500, "空闲超时应由网关触发，实测 " + elapsed + "ms");
+        note("stream Flux.never() elapsed=" + elapsed + "ms (idle timeout fired)");
     }
 
     @Test
@@ -223,21 +219,19 @@ class S6AErrorPolicyProbeTest {
     }
 
     @Test
-    void springAiDefaultRetryTemplateAllowsTenAttempts() {
-        // 现状：OpenAiChatModel 未指定 retryTemplate 时使用 Spring AI 默认模板（10 次尝试），
-        // 它和网关自己的 retry 叠加，真实尝试数不可控。D-07 §2 要求显式替换为单次尝试模板。
-        RetryTemplate template = RetryUtils.DEFAULT_RETRY_TEMPLATE;
-        assertEquals(10, maxAttemptsOf(template),
-                "Spring AI 默认 RetryTemplate 的尝试次数应为 10");
+    void modelLayerHasNoHiddenRetry() {
+        // 修复前：工厂构建的 ChatModel 复用 Spring AI 默认 RetryTemplate（10 次尝试）。
+        // S6-B 起：显式使用网关提供的单次尝试模板，重试只发生在网关。
+        RetryTemplate template = GatewayRetryPolicy.singleAttemptTemplate();
+        assertEquals(1, maxAttemptsOf(template), "模型层模板必须只尝试 1 次");
 
         ChatModelFactory factory = new ChatModelFactory("http://127.0.0.1:1",
                 OpenAiChatOptions.builder().model("probe-model").build(), 30);
         ChatModel model = factory.createChatModel("probe-key-not-real");
 
         assertSame(template, retryTemplateOf(model),
-                "现状：工厂构建的 ChatModel 直接复用了 Spring AI 默认 RetryTemplate（无自定义、不联网）");
-        note("spring-ai default RetryTemplate maxAttempts=" + maxAttemptsOf(template)
-                + ", ChatModelFactory ChatModel reuses same instance=" + (retryTemplateOf(model) == template));
+                "工厂构建的 ChatModel 必须使用单次尝试模板（无隐藏重试）");
+        note("model retryTemplate maxAttempts=" + maxAttemptsOf(retryTemplateOf(model)));
     }
 
     @Test
@@ -261,8 +255,8 @@ class S6AErrorPolicyProbeTest {
 
         assertThrows(GatewayInvocationException.class,
                 () -> gateway.callEntity(kbRequest(), String.class));
-        assertEquals(4, calls.get(), "现状：callEntity 的 401 也在 2 个候选上各重试 2 次");
-        note("callEntity 401 upstream attempts=" + calls.get() + " (2 candidates x 2), expected 1");
+        assertEquals(1, calls.get(), "callEntity 的 401 也只允许 1 次尝试");
+        note("callEntity 401 upstream attempts=" + calls.get() + " (expected 1)");
     }
 
     /** 探针输出：保留每一轮的真实观察值，作为 S6-A 证据的原始输入。 */

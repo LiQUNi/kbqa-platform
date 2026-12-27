@@ -48,6 +48,7 @@ public class ModelGatewayImpl implements ModelGateway {
     private static final String OUTCOME_SUCCESS = "SUCCESS";
     private static final String OUTCOME_ERROR = "ERROR";
     private static final String OUTCOME_DEGRADED = "DEGRADED";
+    private static final String OUTCOME_CANCELLED = "CANCELLED";
 
     /** 拒答的判定关键词：这类回答不进缓存，否则用户上传新文档后仍会拿到旧拒答。 */
     private static final List<String> REFUSAL_MARKERS = List.of(
@@ -135,11 +136,17 @@ public class ModelGatewayImpl implements ModelGateway {
         }
 
         // 2) 逐个候选模型尝试：第一个是主模型，其余是降级链
+        GatewayDeadline deadline = GatewayDeadline.fromNow(properties.getTotalDeadlineSeconds());
         for (int i = 0; i < candidates.size(); i++) {
             String modelId = candidates.get(i);
             boolean fallback = i > 0;
+            if (deadline.expired()) {
+                log.warn("请求总预算 {}s 已用尽，停止尝试后续候选（下一个候选：{}）",
+                        properties.getTotalDeadlineSeconds(), modelId);
+                break;
+            }
             try {
-                ChatResponse response = invokeOrThrow(modelId, request);
+                ChatResponse response = invokeOrThrow(modelId, request, deadline);
                 TokenUsage usage = extractUsage(response, request);
                 long costMicros = pricing.costMicros(modelId, usage.promptTokens(), usage.completionTokens());
                 long latency = System.currentTimeMillis() - start;
@@ -164,13 +171,19 @@ public class ModelGatewayImpl implements ModelGateway {
                         request.promptKey(), request.promptVersion());
             } catch (Exception e) {
                 long latency = System.currentTimeMillis() - start;
-                log.warn("模型 {} 调用失败（scene={}），准备尝试下一个候选：{}",
-                        modelId, request.scene(), e.toString());
+                GatewayErrorClassifier.Decision decision = GatewayErrorClassifier.classify(e);
+                log.warn("模型 {} 调用失败（scene={}，分类={}），准备尝试下一个候选：{}",
+                        modelId, request.scene(), decision, e.toString());
                 // 失败也要留痕，否则"失败率"算不出来
                 recordUsage(request, traceId, modelId,
                         fallback ? GatewayResponse.ROUTE_FALLBACK : GatewayResponse.ROUTE_PRIMARY, false,
-                        TokenUsage.empty(), 0L, latency, OUTCOME_ERROR, e.getClass().getSimpleName());
+                        TokenUsage.empty(), 0L, latency, OUTCOME_ERROR, GatewayErrorClassifier.codeOf(e));
                 recordMetrics(modelId, request.scene(), OUTCOME_ERROR, 0, 0, 0L, latency, fallback);
+                if (decision != GatewayErrorClassifier.Decision.RETRYABLE) {
+                    // 401/403/400/取消这类错误，换备用模型解决不了：直接停止，不做无意义重试
+                    log.warn("错误不可重试（{}），不再尝试备用模型（scene={}）", decision, request.scene());
+                    break;
+                }
             }
         }
 
@@ -198,15 +211,20 @@ public class ModelGatewayImpl implements ModelGateway {
         }
 
         Exception lastError = null;
+        GatewayDeadline deadline = GatewayDeadline.fromNow(properties.getTotalDeadlineSeconds());
         for (int i = 0; i < candidates.size(); i++) {
             String modelId = candidates.get(i);
             boolean fallback = i > 0;
+            if (deadline.expired()) {
+                log.warn("结构化调用：请求总预算 {}s 已用尽，停止尝试后续候选", properties.getTotalDeadlineSeconds());
+                break;
+            }
             try {
                 ChatClient client = resolveClient(request);
                 Callable<org.springframework.ai.chat.client.ResponseEntity<ChatResponse, T>> task = () ->
                         buildRequestSpec(client, request, modelId).call().responseEntity(responseType);
                 org.springframework.ai.chat.client.ResponseEntity<ChatResponse, T> response =
-                        invokeWithResilience(modelId, task);
+                        invokeWithResilience(modelId, deadline, task);
 
                 TokenUsage usage = extractUsage(response.response(), request);
                 long costMicros = pricing.costMicros(modelId, usage.promptTokens(), usage.completionTokens());
@@ -219,11 +237,17 @@ public class ModelGatewayImpl implements ModelGateway {
                 return response.entity();
             } catch (Exception e) {
                 lastError = e;
-                log.warn("结构化调用失败（model={}, scene={}）：{}", modelId, request.scene(), e.toString());
+                GatewayErrorClassifier.Decision decision = GatewayErrorClassifier.classify(e);
+                log.warn("结构化调用失败（model={}, scene={}, 分类={}）：{}",
+                        modelId, request.scene(), decision, e.toString());
                 recordUsage(request, traceId, modelId,
                         fallback ? GatewayResponse.ROUTE_FALLBACK : GatewayResponse.ROUTE_PRIMARY, false,
                         TokenUsage.empty(), 0L, System.currentTimeMillis() - start, OUTCOME_ERROR,
-                        e.getClass().getSimpleName());
+                        GatewayErrorClassifier.codeOf(e));
+                if (decision != GatewayErrorClassifier.Decision.RETRYABLE) {
+                    log.warn("结构化调用错误不可重试（{}），不再尝试备用模型", decision);
+                    break;
+                }
             }
         }
         throw new GatewayInvocationException("所有候选模型的结构化调用均失败: "
@@ -236,19 +260,66 @@ public class ModelGatewayImpl implements ModelGateway {
     public Flux<String> stream(GatewayRequest request) {
         long start = System.currentTimeMillis();
         String traceId = UUID.randomUUID().toString();
-        String modelId = resolveCandidates(request).get(0);
+        List<String> candidates = resolveCandidates(request);
         ChatClient client = resolveClient(request);
 
         AtomicBoolean started = new AtomicBoolean(false);
         AtomicReference<ChatResponse> lastChunk = new AtomicReference<>();
         StringBuilder collected = new StringBuilder();
 
+        Flux<ChatResponse> stream = streamOnce(client, request, candidates.get(0), traceId, start,
+                started, lastChunk, collected, false);
+        if (candidates.size() > 1) {
+            String fallbackModel = candidates.get(1);
+            stream = stream.onErrorResume(error -> {
+                // 已经向客户端输出过内容：绝不重新订阅上游，否则用户会看到两份答案
+                if (started.get()) {
+                    return Flux.error(error);
+                }
+                if (GatewayErrorClassifier.classify(error) != GatewayErrorClassifier.Decision.RETRYABLE) {
+                    return Flux.error(error);
+                }
+                log.warn("流式在首片前失败（{}），切换到备用模型 {}", error.toString(), fallbackModel);
+                return streamOnce(client, request, fallbackModel, traceId, start,
+                        started, lastChunk, collected, true);
+            });
+        }
+
+        return stream
+                .map(ModelGatewayImpl::textOf)
+                // 过滤 null 与空串：末片只带 usage、不带文本，这种空片不该作为 SSE 数据发给前端
+                .filter(text -> text != null && !text.isEmpty());
+    }
+
+    /**
+     * 单个候选模型的流式调用：重试（仅首片前）→ 空闲超时 → 总时长上限 → 记账。
+     *
+     * <p>为什么空闲超时和总时长要一起加：只加总时长，上游"半挂起"时用户要等 90 s；
+     * 只加空闲超时，持续输出的流会永远跑下去。
+     */
+    private Flux<ChatResponse> streamOnce(ChatClient client, GatewayRequest request, String modelId,
+                                          String traceId, long start, AtomicBoolean started,
+                                          AtomicReference<ChatResponse> lastChunk, StringBuilder collected,
+                                          boolean fallback) {
         Flux<ChatResponse> upstream = buildRequestSpec(client, request, modelId).stream().chatResponse();
         if (properties.isResilienceEnabled()) {
             upstream = applyStreamRetry(upstream, started);
         }
+        int idleSeconds = Math.max(1, properties.getStreamIdleTimeoutSeconds());
+        long totalMillis = Math.max(1, properties.getStreamTotalSeconds()) * 1000L;
 
         return upstream
+                .timeout(Duration.ofSeconds(idleSeconds),
+                        Flux.<ChatResponse>error(new GatewayTimeoutException(
+                                "流式超过 " + idleSeconds + "s 没有新内容（首片/片间超时）")))
+                .map(chunk -> {
+                    if (System.currentTimeMillis() - start > totalMillis) {
+                        // 超总时长用不可重试的 deadline 语义：已经跑这么久，再换模型也只会更慢
+                        throw new GatewayDeadlineExceededException(
+                                "流式超过总时长上限 " + properties.getStreamTotalSeconds() + "s");
+                    }
+                    return chunk;
+                })
                 .doOnNext(chunk -> {
                     started.set(true);
                     lastChunk.set(chunk);
@@ -267,15 +338,18 @@ public class ModelGatewayImpl implements ModelGateway {
                         costMicros = 0L;
                     }
                     long latency = System.currentTimeMillis() - start;
-                    String outcome = signal == SignalType.ON_COMPLETE ? OUTCOME_SUCCESS : OUTCOME_ERROR;
-                    recordUsage(request, traceId, modelId, GatewayResponse.ROUTE_PRIMARY, false,
-                            usage, costMicros, latency, outcome, signal == SignalType.ON_COMPLETE ? null : signal.name());
+                    String outcome = switch (signal) {
+                        case ON_COMPLETE -> OUTCOME_SUCCESS;
+                        case CANCEL -> OUTCOME_CANCELLED;
+                        default -> OUTCOME_ERROR;
+                    };
+                    String errorCode = signal == SignalType.ON_COMPLETE ? null : signal.name();
+                    recordUsage(request, traceId, modelId,
+                            fallback ? GatewayResponse.ROUTE_FALLBACK : GatewayResponse.ROUTE_PRIMARY, false,
+                            usage, costMicros, latency, outcome, errorCode);
                     recordMetrics(modelId, request.scene(), outcome,
-                            usage.promptTokens(), usage.completionTokens(), costMicros, latency, false);
-                })
-                .map(ModelGatewayImpl::textOf)
-                // 过滤 null 与空串：末片只带 usage、不带文本，这种空片不该作为 SSE 数据发给前端
-                .filter(text -> text != null && !text.isEmpty());
+                            usage.promptTokens(), usage.completionTokens(), costMicros, latency, fallback);
+                });
     }
 
     // ------------------------------------------------------------------ 内部实现
@@ -285,14 +359,18 @@ public class ModelGatewayImpl implements ModelGateway {
      * 开关 {@code agent.gateway.resilience-enabled} 默认 false，关了就是直连（L1 行为）。
      */
     private <T> T invokeWithResilience(String modelId, Callable<T> task) throws Exception {
+        return invokeWithResilience(modelId, GatewayDeadline.fromNow(properties.getTotalDeadlineSeconds()), task);
+    }
+
+    private <T> T invokeWithResilience(String modelId, GatewayDeadline deadline, Callable<T> task) throws Exception {
         if (properties.isResilienceEnabled() && resilienceSupport != null) {
-            return resilienceSupport.execute(modelId, task);
+            return resilienceSupport.execute(modelId, deadline, task);
         }
         return task.call();
     }
 
     /**
-     * 流式重试规则：<b>只有在还没向客户端发出任何内容时才允许重试</b>。
+     * 流式重试规则：<b>只有在还没向客户端发出任何内容、且错误可重试时才允许重试</b>。
      *
      * <p>一旦已经有 token 发出去，再重订阅上游会让用户看到重复的半句话——
      * 这是流式改造里最容易踩的坑（见执行文档第 8 节第 4 条）。
@@ -303,7 +381,7 @@ public class ModelGatewayImpl implements ModelGateway {
             return upstream;
         }
         return upstream.retryWhen(reactor.util.retry.Retry.fixedDelay(maxRetries, Duration.ofMillis(200))
-                .filter(error -> !started.get()));
+                .filter(error -> !started.get() && GatewayErrorClassifier.isRetryable(error)));
     }
 
     /** 按场景解析候选模型：主模型 + 降级链（配置来源见 ModelRouteService 的三级回退）。 */
@@ -364,9 +442,11 @@ public class ModelGatewayImpl implements ModelGateway {
                 request.promptKey(), request.promptVersion());
     }
 
-    private ChatResponse invokeOrThrow(String modelId, GatewayRequest request) throws Exception {
+    private ChatResponse invokeOrThrow(String modelId, GatewayRequest request, GatewayDeadline deadline)
+            throws Exception {
         ChatClient client = resolveClient(request);
-        return invokeWithResilience(modelId, () -> buildRequestSpec(client, request, modelId).call().chatResponse());
+        return invokeWithResilience(modelId, deadline,
+                () -> buildRequestSpec(client, request, modelId).call().chatResponse());
     }
 
     /** 真实优先、估算兜底：把"估算值"伪装成真实值，成本数据就是假的。 */
@@ -429,6 +509,12 @@ public class ModelGatewayImpl implements ModelGateway {
             return null;
         }
         if (request.scene() != CallScene.KB_QA && request.scene() != CallScene.CHAT_SIMPLE) {
+            return null;
+        }
+        // 金额/日期/否定/时效词：这类问题换一种问法答案就可能变，宁可少缓存
+        String sensitive = CacheSensitivity.sensitiveReason(request.userPrompt());
+        if (sensitive != null) {
+            log.debug("问题含敏感条件（{}），跳过语义缓存：space={}", sensitive, request.spaceId());
             return null;
         }
         return cacheProvider.getIfAvailable();

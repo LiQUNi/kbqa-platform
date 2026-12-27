@@ -41,7 +41,7 @@
 |---|---|---|
 | 单次尝试超时（per-attempt） | 30 s（`agent.gateway.timeout-seconds`） | 包住**一次**真实调用；HTTP 层 60 s 必须大于它 |
 | 请求总 deadline | 45 s（新增 `agent.gateway.total-deadline-seconds`） | `call`/`callEntity`/`stream` 共享；每次尝试前检查剩余预算，不足即停止 |
-| 流式首字节超时 | 10 s（新增 `agent.gateway.stream-first-byte-timeout-seconds`） | 首字节前可按预算降级/切备用 |
+| 流式首字节超时 | 10 s（新增 `agent.gateway.stream-idle-timeout-seconds`） | 首字节前可按预算降级/切备用 |
 | 流总时长上限 | 90 s（新增 `agent.gateway.stream-total-seconds`） | 到时主动中止，返回明确中断状态 |
 | 每模型尝试上限 | 2（1 次初始 + 1 次重试，`retry-max-attempts=2`） | 重试次数不随候选数放大 |
 | 退避 | 200 ms × 2^(n-1)，抖动 0–100 ms | 抖动避免同刻重试叠加 |
@@ -54,6 +54,8 @@
 2. **首字节后**：任何错误/中断都**不得**重新订阅上游拼接第二个答案；必须结束本次流并返回明确中断状态（SSE 错误帧 + 服务端 `outcome=INTERRUPTED`），不透明重放。
 3. **取消**：客户端断开 → 上游订阅被 cancel，usage 仍要落一条（`outcome=CANCELLED`，按已产出 token 计），不能整块漏记。
 4. 主备全部失败：`call` 返回固定降级话术；`callEntity` 抛 `GatewayInvocationException`；`stream` 返回错误帧。三者都不生成假政策。
+
+**S6-B 实现口径（更严格，不放宽冻结值）**：Reactor 的 `timeout` 无法只约束"首片"而不约束片间间隔，因此 `stream-idle-timeout-seconds=10` 同时作为**首片超时与片间静默上限**；除它之外仍有 `stream-total-seconds=90` 兜底。片间超过 10 s 即判定为挂起并中断，这与"返回明确中断状态"一致。
 
 ## 5. 熔断与半开
 

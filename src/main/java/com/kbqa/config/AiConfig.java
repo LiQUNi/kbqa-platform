@@ -1,5 +1,6 @@
 package com.kbqa.config;
 
+import com.kbqa.gateway.GatewayRetryPolicy;
 import io.netty.channel.ChannelOption;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.WriteTimeoutHandler;
@@ -93,9 +94,11 @@ public class AiConfig {
 
     @Bean
     public ChatModel chatModel(OpenAiApi openAiApi, OpenAiChatOptions options) {
+        // 模型层禁止隐藏重试：重试只发生在网关（否则真实尝试数 = 网关尝试 × Spring AI 默认 10 次）
         return OpenAiChatModel.builder()
                 .openAiApi(openAiApi)
                 .defaultOptions(options)
+                .retryTemplate(GatewayRetryPolicy.singleAttemptTemplate())
                 .build();
     }
 

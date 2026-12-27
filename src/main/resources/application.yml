@@ -197,12 +197,17 @@ agent:
     prompt-store-enabled: ${GATEWAY_PROMPT_STORE_ENABLED:true}
     # 网关层超时：必须明显小于 AiConfig 里 HTTP 层的 60s，否则 HTTP 层先超时，熔断统计不到失败
     timeout-seconds: ${GATEWAY_TIMEOUT_SECONDS:30}
+    # 单次请求总预算（含重试与降级）：重试/备用共享它，超时先于 HTTP 层的 60s
+    total-deadline-seconds: ${GATEWAY_TOTAL_DEADLINE_SECONDS:45}
+    # 流式空闲超时（首片与片间静默）与整条流总时长上限
+    stream-idle-timeout-seconds: ${GATEWAY_STREAM_IDLE_TIMEOUT_SECONDS:10}
+    stream-total-seconds: ${GATEWAY_STREAM_TOTAL_SECONDS:90}
     rate-limit-per-model-per-second: ${GATEWAY_RATE_LIMIT_PER_MODEL_PER_SECOND:5}
     retry-max-attempts: ${GATEWAY_RETRY_MAX_ATTEMPTS:2}
     cache:
       # 语义缓存需要 EmbeddingModel（仅 VECTOR_STORE_TYPE=qdrant 时存在）；
-      # memory 模式下即使这里是 true，缓存 Bean 也不存在，网关照常工作，只是不命中。
-      enabled: ${GATEWAY_CACHE_ENABLED:true}
+      # D-07 冻结：拿不出真实 embedding 的 near-miss 校准证据时默认关闭（关闭只是性能退化，不影响正确性）。
+      enabled: ${GATEWAY_CACHE_ENABLED:false}
       similarity-threshold: ${GATEWAY_CACHE_THRESHOLD:0.92}
       ttl-hours: ${GATEWAY_CACHE_TTL_HOURS:24}
       collection: ${GATEWAY_CACHE_COLLECTION:semantic_cache}

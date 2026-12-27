@@ -103,7 +103,7 @@ class PromptTemplateServiceTest {
         when(repository.save(any(PromptTemplate.class))).thenAnswer(inv -> inv.getArgument(0));
 
         PromptTemplate created = service.createVersion(
-                PromptTemplateService.KEY_KB_QA_PLAIN, "新模板 {question}", "调整措辞");
+                PromptTemplateService.KEY_KB_QA_PLAIN, "新模板 {context} / {question}", "调整措辞");
 
         assertEquals(3, created.getVersion());
         assertFalse(created.isActive(), "新版本默认不生效，避免一提交就被线上用上");
@@ -111,8 +111,10 @@ class PromptTemplateServiceTest {
 
     @Test
     void activateSwitchesActiveFlagAndRefreshesCache() {
-        PromptTemplate v1 = new PromptTemplate(PromptTemplateService.KEY_KB_QA_PLAIN, 1, "v1", true, null);
-        PromptTemplate v2 = new PromptTemplate(PromptTemplateService.KEY_KB_QA_PLAIN, 2, "v2", false, null);
+        PromptTemplate v1 = new PromptTemplate(PromptTemplateService.KEY_KB_QA_PLAIN, 1,
+                "v1 {context} {question}", true, null);
+        PromptTemplate v2 = new PromptTemplate(PromptTemplateService.KEY_KB_QA_PLAIN, 2,
+                "v2 {context} {question}", false, null);
         when(repository.findByTemplateKeyOrderByVersionDesc(PromptTemplateService.KEY_KB_QA_PLAIN))
                 .thenReturn(List.of(v2, v1));
 

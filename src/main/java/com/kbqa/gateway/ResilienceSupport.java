@@ -57,11 +57,21 @@ public class ResilienceSupport {
     }
 
     public <T> T execute(String modelId, Callable<T> task) {
+        return execute(modelId, GatewayDeadline.fromNow(properties.getTotalDeadlineSeconds()), task);
+    }
+
+    /**
+     * 带总预算的执行：限流 → 熔断 → 重试 → 超时 → 真实调用。
+     *
+     * <p>{@code deadline} 是整个请求（跨重试、跨候选模型）的硬上限：每次尝试前都先看剩余预算，
+     * 预算不足时抛 {@link GatewayDeadlineExceededException}（被分类为不可重试），直接停手。
+     */
+    public <T> T execute(String modelId, GatewayDeadline deadline, Callable<T> task) {
         RateLimiter rateLimiter = rateLimiterRegistry.rateLimiter(modelId);
         CircuitBreaker circuitBreaker = circuitBreakerRegistry.circuitBreaker(modelId);
         Retry retry = retryRegistry.retry(modelId);
 
-        Callable<T> withTimeout = () -> callWithTimeout(task);
+        Callable<T> withTimeout = () -> callWithTimeout(task, deadline);
         Callable<T> limited = RateLimiter.decorateCallable(rateLimiter, withTimeout);
         Callable<T> breakered = CircuitBreaker.decorateCallable(circuitBreaker, limited);
         Callable<T> retried = Retry.decorateCallable(retry, breakered);
@@ -75,16 +85,32 @@ public class ResilienceSupport {
     /**
      * 网关层超时。用独立线程 + {@code Future.get(timeout)} 实现：
      * 这样"卡住不返回"也会被当成一次失败记进熔断器，而不是无限等待。
+     *
+     * <p>取消语义：超时后 {@code cancel(true)} 中断工作线程，避免后台继续挂着一个无人消费的调用。
      */
-    private <T> T callWithTimeout(Callable<T> task) throws Exception {
-        int timeoutSeconds = Math.max(1, properties.getTimeoutSeconds());
+    private <T> T callWithTimeout(Callable<T> task, GatewayDeadline deadline) throws Exception {
+        if (deadline != null && deadline.expired()) {
+            throw new GatewayDeadlineExceededException(
+                    "请求总预算已用尽（" + properties.getTotalDeadlineSeconds() + "s），不再发起新尝试");
+        }
+        long timeoutMillis = deadline == null
+                ? Math.max(1, properties.getTimeoutSeconds()) * 1000L
+                : deadline.attemptTimeout(properties.getTimeoutSeconds()).toMillis();
         Future<T> future = timeoutExecutor.submit(task);
         try {
-            return future.get(timeoutSeconds, TimeUnit.SECONDS);
+            return future.get(timeoutMillis, TimeUnit.MILLISECONDS);
         } catch (TimeoutException e) {
             future.cancel(true);
-            log.warn("网关层超时：超过 {}s 未返回，主动中断本次调用", timeoutSeconds);
-            throw new GatewayTimeoutException("调用超过 " + timeoutSeconds + "s 未返回（网关层超时）");
+            log.warn("网关层超时：本次尝试超过 {}ms 未返回，已中断", timeoutMillis);
+            if (deadline != null && deadline.expired()) {
+                throw new GatewayDeadlineExceededException(
+                        "请求总预算已用尽（" + properties.getTotalDeadlineSeconds() + "s）");
+            }
+            throw new GatewayTimeoutException("调用超过 " + timeoutMillis + "ms 未返回（单次尝试超时）");
+        } catch (InterruptedException e) {
+            future.cancel(true);
+            Thread.currentThread().interrupt();
+            throw new java.util.concurrent.CancellationException("调用被取消");
         } catch (ExecutionException e) {
             Throwable cause = e.getCause();
             if (cause instanceof Exception exception) {
@@ -97,5 +123,11 @@ public class ResilienceSupport {
     /** 诊断用：某个模型的断路器当前状态（CLOSED / OPEN / HALF_OPEN）。 */
     public CircuitBreaker.State stateOf(String modelId) {
         return circuitBreakerRegistry.circuitBreaker(modelId).getState();
+    }
+
+    /** 应用关闭时停掉超时线程池，避免残留非守护式任务拖住 JVM。 */
+    @jakarta.annotation.PreDestroy
+    public void shutdown() {
+        timeoutExecutor.shutdownNow();
     }
 }

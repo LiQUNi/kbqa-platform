@@ -60,6 +60,9 @@ public class PromptTemplateService {
     private final GatewayProperties properties;
     private final Map<String, ActiveTemplate> cache = new ConcurrentHashMap<>();
 
+    /** 模板长度上限：超过这个长度的模板基本是误贴内容，发布前就拦住。 */
+    static final int MAX_TEMPLATE_LENGTH = 20_000;
+
     public PromptTemplateService(PromptTemplateRepository repository, GatewayProperties properties) {
         this.repository = repository;
         this.properties = properties;
@@ -100,6 +103,7 @@ public class PromptTemplateService {
         if (templateKey == null || templateKey.isBlank() || content == null || content.isBlank()) {
             throw new IllegalArgumentException("templateKey 与 content 不能为空");
         }
+        validateForPublish(templateKey, content);
         int nextVersion = repository.findFirstByTemplateKeyOrderByVersionDesc(templateKey)
                 .map(existing -> existing.getVersion() + 1)
                 .orElse(1);
@@ -121,6 +125,9 @@ public class PromptTemplateService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(
                         "模板版本不存在: " + templateKey + " v" + version));
+        // 历史版本可能是在加入校验之前写入的：切换（=发布）前必须再校验一次，
+        // 否则"回滚到一个坏模板"会把线上直接打挂。
+        validateForPublish(templateKey, target.getContent());
         for (PromptTemplate template : versions) {
             template.setActive(template.getVersion().equals(version));
         }
@@ -128,6 +135,35 @@ public class PromptTemplateService {
         cache.remove(templateKey);
         log.info("Prompt 模板已切换：{} → v{}", templateKey, version);
         return target;
+    }
+
+    /**
+     * 发布前校验（D-07 §6）：非空、必需占位符存在、长度不超上限。
+     *
+     * <p>校验放在 createVersion 与 activate 两处：新建时挡住明显写错的内容，
+     * 切换时挡住历史坏版本被重新发布。
+     */
+    void validateForPublish(String templateKey, String content) {
+        if (content == null || content.isBlank()) {
+            throw new IllegalArgumentException("模板内容不能为空");
+        }
+        if (content.length() > MAX_TEMPLATE_LENGTH) {
+            throw new IllegalArgumentException("模板内容超过 " + MAX_TEMPLATE_LENGTH + " 字符上限");
+        }
+        for (String placeholder : requiredPlaceholders(templateKey)) {
+            if (!content.contains("{" + placeholder + "}")) {
+                throw new IllegalArgumentException(
+                        "模板 " + templateKey + " 缺少必需占位符 {" + placeholder + "}");
+            }
+        }
+    }
+
+    /** 不同 key 的必需占位符：知识问答模板必须能插入资料与问题。 */
+    private List<String> requiredPlaceholders(String templateKey) {
+        if (KEY_KB_QA_PLAIN.equals(templateKey) || KEY_KB_QA_WITH_HISTORY.equals(templateKey)) {
+            return List.of("context", "question");
+        }
+        return List.of();
     }
 
     /** 清空本地缓存，下次调用重新从库里取。 */
