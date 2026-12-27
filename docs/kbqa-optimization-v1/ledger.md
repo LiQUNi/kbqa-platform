@@ -1253,3 +1253,31 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 证据/文档：`eval/retrieval-ablation-*`（6 JSONL + manifest + report）、`eval/retrieval-final-*`、`evidence/s3-c/**`、design §5 结论注、本台账与 README 锚点。
 - 未包含：push/merge/tag/release/deploy、付费 LIVE、`.env`、在用库/卷、S1 冻结数据/qrels/基线证据改写。
 - 状态：READY_TO_COMMIT（逐文件暂存，提交结果与 SHA 见 CP-045）。
+
+<a id="cp-045"></a>
+## CP-045 V1-S3-C 提交核验与阶段收尾
+
+触发：S3-C 实现与证据实际提交后核验、阶段收尾交接。
+
+### 实际提交
+
+- 分支 `v1-s1-corpus-eval`，实现/证据提交 `f3e8714`（父 `ee5adad`），31 个文件、+15446/−13；
+  包含 4 个新增测试、1 个新增评测 runner、`ProtocolEvalRunner` 播种重载、`QueryRewriter` 判定公开、
+  默认 `retrieval.mode=hybrid`、6 份消融轨迹 + manifest/report、Holdout 轨迹/manifest/report、`evidence/s3-c/**`。
+- 逐文件暂存（未用 `git add .`）；`git diff --cached --check` 仅在两份 Maven 原始日志报行尾空白，
+  属证据原文，未改；敏感扫描无命中（报告中的数据库口令为占位符，容器已删除）。
+- 已测源一致性：`evidence/s3-c/tested-source.sha256` 于提交前计算；提交后 `git status` 干净，源码未再变动。
+- 提交后 HEAD=`f3e8714b889e948d5b3ffb49336a5ff0baa9d0c6`；本检查点与 README 锚点为随后文档提交，不 amend 历史。
+
+### 验证汇总（与已测源一致）
+
+- 全量 `.\mvnw.cmd -B test`：368 项 0 失败 13 跳过（含 `S3AblationDevTest`、`S3PdfPaginationTest`）。
+- 真实组件（隔离 MySQL 8.4.13 + Qdrant）：`S3RealComponentsIT` 4 项 0 失败，容器已按名删除。
+- Holdout：`S3HoldoutFinalTest` 只对预登记候选运行一次，预登记判据全部通过；`retrieval.mode` 默认切 hybrid。
+- S1 冻结基线 `eval/baseline-s1-metrics-*` 已恢复，未被本次运行改写。
+- S3-AC-01～06 复核：01/02/04/05/06 通过；03 通过（语义型 Cross-Encoder 因无 D-07 预算记 N/A 并写入限制，不以 N/A 绕硬门）。
+
+### 边界与下一动作
+
+- 未执行 push/merge/tag/release/deploy；未做付费 LIVE；未改 S1 数据/qrels；未动在用库/卷/既有容器。
+- S3 阶段按 spec/plan 收尾完成；S4 及后续阶段需用户新授权。README 的“下一授权动作”不再引用 S3-B 检查点。
