@@ -1519,7 +1519,44 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 <a id="cp-057"></a>
 ## CP-057 V1-S5-C 本地提交核验
 
-- 真实提交：`<提交后回填>`；父 `5d14bbb`；分支 `v1-s1-corpus-eval`。
+- 真实提交：`2ead48dbd4309fb6b6ca3ae2386458a67c636b7b`（提交后回填）；父 `5d14bbb`；分支 `v1-s1-corpus-eval`。
 - 范围：审计 4 个新文件、KbQaService 资料边界、两个管理控制器审计、KB 控制器审计、2 个新测试、2 个测试构造修订、S5-C 报告、台账/README；S1/S3/S4 证据零改动（重刷产物已 restore）。
 - 门禁：显式 pathspec、`--check`、敏感扫描、提交后工作区干净。
 - 下一动作：S6-A（D-07 冻结与故障 stub；用户已授权 S5 完成后自动开始 S6）。
+
+<a id="cp-058"></a>
+## CP-058 V1-S6-A 开工：D-07 冻结与故障反例
+
+触发：用户“授权完整执行s4，s5，按照计划完全完成后自动开始s6”；S5-C 已提交（CP-057），按固定顺序进入 S6-A。
+
+### 授权与终点
+
+- 授权原文：“授权完整执行s4，s5，按照计划完全完成后自动开始s6”。范围：按 [S6 spec](stages/s6-model-governance/spec.md)、[plan](stages/s6-model-governance/plan.md) 完成 S6-A/B/C 强制断言，每批验收通过后做**本地 commit**；不含 push/merge/tag/release/deploy，不含付费 LIVE 调用（D-07 冻结为 0 元预算，只用本地 stub）。
+- 终点：S6-A/B/C 证据与判定落盘；每批写台账、按显式清单暂存并本地提交；阶段末复核 S6-AC-01~06；不自动进入 S7/S8。
+
+### 现场（开工重核）
+
+- 仓库 d:/project/ai-agent；分支 `v1-s1-corpus-eval`；HEAD=`2ead48dbd4309fb6b6ca3ae2386458a67c636b7b`；`git status` 干净，无暂存/未跟踪改动。
+- 环境：Windows 11 amd64、JDK 21、Maven wrapper；本轮单 JVM + H2/mock 单元测试，不启动仓库现有 compose、不连在用库与卷；LIVE 模型调用 0 次、费用 0 元。
+
+### 工作卡（S6-A）
+
+- 入口/调用链：`KbQaService`/Chat/工具调用 → `ModelGatewayImpl.call/callEntity/stream` → `ResilienceSupport`/`ModelRouteService`/`PromptTemplateService`/`SemanticCache` → `UsageRecorder`/`PricingCalculator`。
+- 允许文件：`stages/s6-model-governance/design/model-gateway-policy.md`；`src/test/java/com/kbqa/gateway/S6AErrorPolicyProbeTest.java`（故障 stub 探针）；`evidence/s6-a/**`；本台账与 README 锚点。
+- 排除：S6-B/C 的实现改动（错误分类落地、总 deadline、Prompt/缓存修复、配额与对账）、第二网关、未知付费供应商、用户未提交内容、.env、在用库/卷/原件、远端发布。
+- 数据owner与不变量：DB 拥有用量/配置事实；模型输出与上传文档不成为权限或事实来源；重试/备用/降级必须有界且可机器判定；失败、跳过、未测不记为通过。
+- 验收映射：本批只交付 D-07 冻结与失败反例（S6-AC-01/02/03/04 的设计子断言与现状差距），**不在本批把任何 AC 记 PASS**。
+- 风险/退出：探针必须稳定复现差距并保留原始观察；不能复现项如实标注“未复现”，不以推测替代。差距表未落盘前不进入 S6-B。
+
+### 交付与结果
+
+- [D-07 冻结](stages/s6-model-governance/design/model-gateway-policy.md)：允许模型与 **0 元 LIVE 预算**、错误分类表（429/5xx/超时/`TransientAiException` 可重试；401/403/400/404/413/422/上下文超限/未知异常不重试且 401/403 不切备用）、预算（尝试 30 s、总 45 s、流首字节 10 s、流总 90 s、每模型 2 次、总尝试 ≤4、退避 200 ms×2^n+抖动）、流式不重放、熔断半开 2、Prompt 不可变与发布校验、缓存敏感条件与 ≤2% 误命中预算、配额（200k/用户/日、1M/空间/日）、微元与未知成本不写 0、幂等键 `(trace_id, attempt_no)`。
+- 探针 `S6AErrorPolicyProbeTest` **8/8 通过**（[原始输出](evidence/s6-a/probe-run.txt)）：401→4 次、400→2 次、429→2 次、同步超时总耗时 2009 ms（无共享 deadline）、流式 `Flux.never()` 无网关超时、下游截断上游 cancel=1、Spring AI 默认 RetryTemplate maxAttempts=10 且被工厂 ChatModel 复用、callEntity 401→4 次。
+- 受影响回归：`-Dtest="com.kbqa.gateway.*Test,com.kbqa.kb.KbQaServiceTest"` → **108 项 0 失败 0 错误 7 跳过**（跳过为 LIVE-only `SemanticCacheQdrantTest`，不记通过），[输出](evidence/s6-a/affected-regression.txt)。
+- 差距 G1–G10 已登记（[报告第 4 节](evidence/s6-a/report.md)）：G1–G8 由 S6-B 修复，G9–G10 由 S6-C 修复。
+
+### 判定
+
+- 本批只交付设计冻结与失败反例：**S6-AC-01/02/03/04 记“部分（设计+反例）”，S6-AC-05/06 未开始，任何 AC 均不记 PASS。**
+- 现场：分支 `v1-s1-corpus-eval`，base `2ead48d`；本批新增 4 个文件（设计、探针、报告、两份运行输出）+ 修改 ledger/README；`src/main` 未改动；未暂存未提交。
+- 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 核查 staged 清单/`--check`/stat 与敏感内容 → 本地提交并核验 SHA → 进入 S6-B。

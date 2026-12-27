@@ -1,0 +1,299 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -----------------------< com.kbqa:kbqa-platform >-----------------------
+[INFO] Building ��֪ʶ�ռ��ʴ����ĵ��汾����ϵͳ 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ kbqa-platform ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ kbqa-platform ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ kbqa-platform ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ kbqa-platform ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ kbqa-platform ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.kbqa.gateway.ModelGatewayImplResilienceTest
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+00:19:00.752 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:00.771 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:00.892 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ�connection refused
+00:19:00.899 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-fallback ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-fallback ����ʧ�ܣ�connection refused
+00:19:00.899 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:00.899 [main] WARN com.kbqa.gateway.PricingCalculator -- ģ�� none û�����õ��ۣ��ɱ����� 0 �ǡ����� agent.gateway.pricing.models �ﲹ�ϡ�
+00:19:00.937 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:00.937 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:01.942 [main] WARN com.kbqa.gateway.ResilienceSupport -- ���ز㳬ʱ������ 1s δ���أ������жϱ��ε���
+00:19:01.944 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ����ó��� 1s δ���أ����ز㳬ʱ��
+00:19:02.955 [main] WARN com.kbqa.gateway.ResilienceSupport -- ���ز㳬ʱ������ 1s δ���أ������жϱ��ε���
+00:19:02.955 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-fallback ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-fallback ����ʧ�ܣ����ó��� 1s δ���أ����ز㳬ʱ��
+00:19:02.955 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:02.955 [main] WARN com.kbqa.gateway.PricingCalculator -- ģ�� none û�����õ��ۣ��ɱ����� 0 �ǡ����� agent.gateway.pricing.models �ﲹ�ϡ�
+00:19:03.281 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:03.281 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:03.884 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:03.885 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:03.888 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ�upstream down
+00:19:03.889 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-fallback ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-fallback ����ʧ�ܣ�upstream down
+00:19:03.890 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:03.891 [main] WARN com.kbqa.gateway.PricingCalculator -- ģ�� none û�����õ��ۣ��ɱ����� 0 �ǡ����� agent.gateway.pricing.models �ﲹ�ϡ�
+00:19:03.891 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ�upstream down
+00:19:03.892 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-fallback ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-fallback ����ʧ�ܣ�upstream down
+00:19:03.892 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:03.892 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ�upstream down
+00:19:03.893 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-fallback ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-fallback ����ʧ�ܣ�upstream down
+00:19:03.893 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:03.911 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ�upstream down
+00:19:03.912 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-fallback ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-fallback ����ʧ�ܣ�upstream down
+00:19:03.912 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:03.914 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ�CircuitBreaker 'model-primary' is OPEN and does not permit further calls
+00:19:03.914 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-fallback ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-fallback ����ʧ�ܣ�CircuitBreaker 'model-fallback' is OPEN and does not permit further calls
+00:19:03.914 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:03.918 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:03.922 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.129 s -- in com.kbqa.gateway.ModelGatewayImplResilienceTest
+[INFO] Running com.kbqa.gateway.ModelGatewayImplTest
+00:19:03.991 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:03.991 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:03.993 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:03.994 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.032 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.032 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.046 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=false, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.046 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.050 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.050 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.050 [main] WARN com.kbqa.gateway.PricingCalculator -- ģ�� model-default û�����õ��ۣ��ɱ����� 0 �ǡ����� agent.gateway.pricing.models �ﲹ�ϡ�
+00:19:04.054 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.054 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.085 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.086 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.090 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.091 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.094 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ���建�����У�space=space-1, model=model-primary
+00:19:04.097 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.098 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.098 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��java.lang.RuntimeException: boom
+00:19:04.099 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-fallback ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��java.lang.RuntimeException: boom
+00:19:04.099 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:04.099 [main] WARN com.kbqa.gateway.PricingCalculator -- ģ�� none û�����õ��ۣ��ɱ����� 0 �ǡ����� agent.gateway.pricing.models �ﲹ�ϡ�
+00:19:04.104 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.104 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.112 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.112 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.115 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.116 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.118 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.143 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.332 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=true, promptStore=true, cache=true, timeout=30s
+00:19:04.332 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.392 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.392 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.394 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=false, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.394 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.396 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.396 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.396 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��java.lang.RuntimeException: connection refused
+00:19:04.397 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ��ģ�� model-primary �����ã��ѽ����� model-fallback��scene=KB_QA��
+00:19:04.399 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=true, promptStore=true, cache=true, timeout=30s
+00:19:04.399 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.402 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.402 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.405 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=false, metrics=false, promptStore=true, cache=true, timeout=30s
+00:19:04.405 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.453 s -- in com.kbqa.gateway.ModelGatewayImplTest
+[INFO] Running com.kbqa.gateway.ModelRouteServiceTest
+00:19:04.410 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.411 [main] INFO com.kbqa.gateway.ModelRouteService -- ·���Ѹ��£�kb_qa �� primary=new-primary, fallbacks=new-fallback
+00:19:04.414 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.416 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.417 [main] WARN com.kbqa.gateway.ModelRouteService -- ��ȡ·������ʧ�ܣ����� application.yml Ĭ��ֵ��java.lang.RuntimeException: table not ready
+00:19:04.417 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.418 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.419 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:04.420 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.kbqa.gateway.ModelRouteServiceTest
+[INFO] Running com.kbqa.gateway.PricingCalculatorTest
+00:19:04.422 [main] WARN com.kbqa.gateway.PricingCalculator -- ģ�� unknown-model û�����õ��ۣ��ɱ����� 0 �ǡ����� agent.gateway.pricing.models �ﲹ�ϡ�
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.kbqa.gateway.PricingCalculatorTest
+[INFO] Running com.kbqa.gateway.PromptTemplateServiceTest
+00:19:04.474 [main] INFO com.kbqa.gateway.PromptTemplateService -- Prompt ģ�����л���kb_qa_plain �� v2
+00:19:04.480 [main] WARN com.kbqa.gateway.PromptTemplateService -- ģ�� no_such_key �����ݿ���û����Ч�汾�����˵�����ģ��
+00:19:04.480 [main] WARN com.kbqa.gateway.PromptTemplateService -- ��ȡģ�� no_such_key ʧ�ܣ����˵�����ģ�壺java.lang.IllegalArgumentException: δ֪�� Prompt ģ�� key: no_such_key
+00:19:04.482 [main] INFO com.kbqa.gateway.PromptTemplateService -- ���� Prompt ģ��汾��kb_qa_plain v3��δ��Ч��
+00:19:04.489 [main] WARN com.kbqa.gateway.PromptTemplateService -- ��ȡģ�� kb_qa_plain ʧ�ܣ����˵�����ģ�壺java.lang.RuntimeException: table not ready
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.060 s -- in com.kbqa.gateway.PromptTemplateServiceTest
+[INFO] Running com.kbqa.gateway.ResilienceSupportTest
+00:19:05.509 [main] WARN com.kbqa.gateway.ResilienceSupport -- ���ز㳬ʱ������ 1s δ���أ������жϱ��ε���
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.022 s -- in com.kbqa.gateway.ResilienceSupportTest
+[INFO] Running com.kbqa.gateway.S6AErrorPolicyProbeTest
+00:19:05.517 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:05.518 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:05.521 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- �ṹ������ʧ�ܣ�model=model-primary, scene=KB_QA����com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ�401 Unauthorized
+00:19:05.522 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- �ṹ������ʧ�ܣ�model=model-fallback, scene=KB_QA����com.kbqa.gateway.GatewayInvocationException: ģ�� model-fallback ����ʧ�ܣ�401 Unauthorized
+[S6A-PROBE] callEntity 401 upstream attempts=4 (2 candidates x 2), expected 1
+00:19:05.526 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:05.526 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+[S6A-PROBE] stream Flux.never() elapsed=421ms (cut by take(400ms); no first-byte timeout in gateway)
+00:19:05.950 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:05.951 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:05.954 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ�401 Unauthorized: invalid api key
+00:19:05.955 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-fallback ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-fallback ����ʧ�ܣ�401 Unauthorized: invalid api key
+00:19:05.955 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:05.955 [main] WARN com.kbqa.gateway.PricingCalculator -- ģ�� none û�����õ��ۣ��ɱ����� 0 �ǡ����� agent.gateway.pricing.models �ﲹ�ϡ�
+[S6A-PROBE] 401 upstream attempts=4 (2 candidates x 2), expected 1
+[S6A-PROBE] spring-ai default RetryTemplate maxAttempts=10, ChatModelFactory ChatModel reuses same instance=true
+00:19:08.294 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:08.294 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:08.298 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ�429 Too Many Requests
+00:19:08.298 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:08.298 [main] WARN com.kbqa.gateway.PricingCalculator -- ģ�� none û�����õ��ۣ��ɱ����� 0 �ǡ����� agent.gateway.pricing.models �ﲹ�ϡ�
+[S6A-PROBE] 429 upstream attempts=2 (single candidate, matches policy)
+00:19:08.300 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:08.300 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:08.303 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ�400 Bad Request: invalid parameter
+00:19:08.303 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:08.303 [main] WARN com.kbqa.gateway.PricingCalculator -- ģ�� none û�����õ��ۣ��ɱ����� 0 �ǡ����� agent.gateway.pricing.models �ﲹ�ϡ�
+[S6A-PROBE] 400 upstream attempts=2 (single candidate), expected 1
+00:19:08.306 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:08.306 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+[S6A-PROBE] upstream cancel after client cut=1 (baseline capability, must keep)
+00:19:08.316 [main] INFO com.kbqa.gateway.ModelGatewayImpl -- ModelGateway ��ʼ����enabled=true, metering=true, resilience=true, metrics=false, promptStore=true, cache=true, timeout=1s
+00:19:08.316 [main] INFO com.kbqa.gateway.ModelRouteService -- ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+00:19:09.331 [main] WARN com.kbqa.gateway.ResilienceSupport -- ���ز㳬ʱ������ 1s δ���أ������жϱ��ε���
+00:19:10.343 [main] WARN com.kbqa.gateway.ResilienceSupport -- ���ز㳬ʱ������ 1s δ���أ������жϱ��ε���
+00:19:10.343 [main] WARN com.kbqa.gateway.ModelGatewayImpl -- ģ�� model-primary ����ʧ�ܣ�scene=KB_QA����׼��������һ����ѡ��com.kbqa.gateway.GatewayInvocationException: ģ�� model-primary ����ʧ�ܣ����ó��� 1s δ���أ����ز㳬ʱ��
+00:19:10.343 [main] ERROR com.kbqa.gateway.ModelGatewayImpl -- ���к�ѡģ�;������ã�scene=KB_QA�������ؽ�������
+00:19:10.343 [main] WARN com.kbqa.gateway.PricingCalculator -- ģ�� none û�����õ��ۣ��ɱ����� 0 �ǡ����� agent.gateway.pricing.models �ﲹ�ϡ�
+[S6A-PROBE] sync call elapsed=2027ms (timeout=1s, retry=2, no shared deadline)
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.829 s -- in com.kbqa.gateway.S6AErrorPolicyProbeTest
+[INFO] Running com.kbqa.gateway.SemanticCacheQdrantTest
+[WARNING] Tests run: 7, Failures: 0, Errors: 0, Skipped: 7, Time elapsed: 0 s -- in com.kbqa.gateway.SemanticCacheQdrantTest
+[INFO] Running com.kbqa.gateway.SemanticCacheServiceTest
+00:19:10.391 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+00:19:10.411 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�����У�space=space-1, model=model-primary, score=0.95
+00:19:10.412 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+00:19:10.414 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+00:19:10.419 [main] WARN com.kbqa.gateway.SemanticCacheService -- ���建��д��ʧ�ܣ����ԣ���java.lang.RuntimeException: qdrant down
+00:19:10.420 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+00:19:10.420 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+00:19:10.424 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+00:19:10.429 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+00:19:10.430 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+00:19:10.431 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+00:19:10.431 [main] INFO com.kbqa.gateway.SemanticCacheService -- �����֪ʶ�ռ� space-1 �����建��
+00:19:10.432 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+00:19:10.433 [main] INFO com.kbqa.gateway.SemanticCacheService -- ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+00:19:10.433 [main] WARN com.kbqa.gateway.SemanticCacheService -- ���建���ѯʧ�ܣ���δ���д�������java.lang.RuntimeException: qdrant timeout
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.079 s -- in com.kbqa.gateway.SemanticCacheServiceTest
+[INFO] Running com.kbqa.gateway.UsageQueryServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in com.kbqa.gateway.UsageQueryServiceTest
+[INFO] Running com.kbqa.gateway.UsageRecorderTest
+00:19:10.494 [main] ERROR com.kbqa.gateway.UsageRecorder -- д��������¼ʧ�ܣ���Ӱ�챾�λش𣩣�model=m1, scene=KB_QA
+org.springframework.dao.DataAccessResourceFailureException: table renamed
+	at com.kbqa.gateway.UsageRecorder.record(UsageRecorder.java:39)
+	at com.kbqa.gateway.UsageRecorderTest.lambda$swallowsRepositoryFailure$0(UsageRecorderTest.java:50)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:49)
+	at org.junit.jupiter.api.AssertDoesNotThrow.assertDoesNotThrow(AssertDoesNotThrow.java:36)
+	at org.junit.jupiter.api.Assertions.assertDoesNotThrow(Assertions.java:3199)
+	at com.kbqa.gateway.UsageRecorderTest.swallowsRepositoryFailure(UsageRecorderTest.java:50)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:767)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:156)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:147)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:86)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:103)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:92)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:86)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$8(TestMethodTestDescriptor.java:217)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:213)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:138)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:68)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:156)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:198)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:169)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:93)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:141)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:57)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.apache.maven.surefire.junitplatform.LazyLauncher.execute(LazyLauncher.java:56)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.execute(JUnitPlatformProvider.java:184)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invokeAllTests(JUnitPlatformProvider.java:148)
+	at org.apache.maven.surefire.junitplatform.JUnitPlatformProvider.invoke(JUnitPlatformProvider.java:122)
+	at org.apache.maven.surefire.booter.ForkedBooter.runSuitesInProcess(ForkedBooter.java:385)
+	at org.apache.maven.surefire.booter.ForkedBooter.execute(ForkedBooter.java:162)
+	at org.apache.maven.surefire.booter.ForkedBooter.run(ForkedBooter.java:507)
+	at org.apache.maven.surefire.booter.ForkedBooter.main(ForkedBooter.java:495)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.kbqa.gateway.UsageRecorderTest
+[INFO] Running com.kbqa.kb.KbQaServiceTest
+00:19:10.833 [main] INFO com.kbqa.kb.KbQaService -- ���� query ��д��Ч��version=rule-v1 previousMessageId=msg-prior
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.387 s -- in com.kbqa.kb.KbQaServiceTest
+[INFO]
+[INFO] Results:
+[INFO]
+[WARNING] Tests run: 108, Failures: 0, Errors: 0, Skipped: 7
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  29.369 s
+[INFO] Finished at: 2026-12-28T00:19:11+08:00
+[INFO] ------------------------------------------------------------------------
