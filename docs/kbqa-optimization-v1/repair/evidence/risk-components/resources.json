@@ -1,0 +1,50 @@
+{
+  "runId": "s0-20261227-155116",
+  "network": "s0-20261227-155116-internal",
+  "networkId": "104cd6ffd5e95ac2c9a5516c5b2c0f7b282d6c8eac9318decedc94f0ddb98b6d",
+  "internal": true,
+  "resources": [
+    {
+      "component": "qdrant",
+      "id": "6986396f32d989c0c5e0a2337faeb578a8609a749665f0a52c5f6c5652e3b128",
+      "name": "s0-20261227-155116-qdrant",
+      "image": "sha256:688a2aad51c5d5321b475f797ba54d706c712988b80a20d4a56bc70b321f3649",
+      "owner": "s0-20261227-155116",
+      "ports": {
+        "6333/tcp": [],
+        "6334/tcp": []
+      },
+      "mounts": [],
+      "memoryBytes": 536870912,
+      "nanoCpus": 1000000000
+    },
+    {
+      "component": "redis",
+      "id": "4abc3c3218397995995e055b4c71096a7d8777e272101a3df726a60acd6f6f1a",
+      "name": "s0-20261227-155116-redis",
+      "image": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "owner": "s0-20261227-155116",
+      "ports": {
+        "6379/tcp": []
+      },
+      "mounts": [],
+      "memoryBytes": 134217728,
+      "nanoCpus": 500000000
+    },
+    {
+      "component": "mysql",
+      "id": "8b70b4bdcf75f03de9b110cc5b70ff10cd069b74635603647e24952305768d68",
+      "name": "s0-20261227-155116-mysql",
+      "image": "sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378",
+      "owner": "s0-20261227-155116",
+      "ports": {
+        "3306/tcp": []
+      },
+      "mounts": [],
+      "memoryBytes": 1073741824,
+      "nanoCpus": 1000000000
+    }
+  ],
+  "credentials": "synthetic-only; see this script",
+  "destructionScope": "only recorded IDs with matching kbqa.s0.run label; no volumes"
+}

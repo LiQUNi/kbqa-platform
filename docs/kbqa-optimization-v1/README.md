@@ -37,4 +37,4 @@
 
 本轮命名空间为 kbqa-optimization-v1；不覆盖原 docs/eval、网关阶段报告和历史评测。导入与接续时重新扫描重名；发生重名时保留历史并选新命名空间、修正链接，不合并历史状态。源码证据路径以 [baseline](baseline.md) 标注，文件不存在时先确认仓库根。
 
-下一授权动作见 [ledger 检查点 CP-014](ledger.md#cp-014)。
+下一授权动作见 [ledger 检查点 CP-015](ledger.md#cp-015)。

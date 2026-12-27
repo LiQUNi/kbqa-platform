@@ -52,3 +52,17 @@ KI-06/07/08/09及真实embedding阈值仍以设计/静态证据为主，没有�
 复验范围与边界：当前源码在独立副本执行完整H2 verify（40套/295项，283通过、0失败、0错误、12条件跳过）、真实MySQL+Qdrant的19项修复测试与7项Qdrant条件测试、修复后fake三轮231题、真实MySQL/Redis+fake的22项普通流程与Chrome浏览器断言。见 [基线报告复验节](eval/baseline-report.md#post-repair-verification) 与 [ledger CP-013](ledger.md#cp-013)。
 
 仍未关闭：KI-06缓存未按Prompt版本/权限/知识版本校验；KI-07仅有文档行锁+同文档串行，未覆盖多实例/跨文档竞争；KI-08模型失败仍以文本成功返回；KI-09 public/denied语义未冻结；KI-10旧评测字段缺失（已由测试侧观察器旁路）；KI-11旧脚本副作用；KI-12缺单价记0；KI-13缺file返回500。修复前LIVE三轮231题仍是唯一真实模型基线，不能标为修复后质量。
+
+## 残余高风险的本地反例复现（CP-015）
+
+按用户“补 KI-06/07/08/09 本地反例复现”指令，在独立副本、当前源码、真MySQL 8.4.13 + 真Qdrant条件下运行（[counterexamples.jsonl](repair/evidence/risk-counterexamples-2/counterexamples.jsonl)、[surefire.xml](repair/evidence/risk-counterexamples-2/surefire.xml)）。本轮只复现、不修复，也未新增付费调用。
+
+| 风险 | 复现输入 | 实际观察 | 判定 |
+|---|---|---|---|
+| KI-06a | 真Qdrant缓存写入prompt_key=kb_qa_plain、version=1的答案后，以“当前prompt已升到v2”的请求查缓存 | `lookup(spaceId,question,modelId)`参数里没有prompt版本；仍命中并返回v1答案（returnedPromptVersion=1） | 风险成立 |
+| KI-06b | 同一空间缓存命中后上传同名文档新版本（V2） | 缓存仍命中旧答案；`evictSpace`在整个main源码中没有调用点 | 风险成立 |
+| KI-07 | 8个线程并发首次上传同一文件名（文档行尚不存在，行锁无对象可锁） | 1次成功、7次`LockAcquisitionException`（MySQL死锁，原文“try restarting transaction”），最终1个文档/1个活动版本；失败无409/重试语义 | 数据未损坏，但冲突不可机器解释 |
+| KI-08 | fake网关抛异常，真实HTTP提问 | HTTP 200、answer=“回答生成失败，请稍后重试。”、citations=1、confidence=medium，响应无error/degraded/outcome字段 | 风险成立（客户端/UI会误判成功） |
+| KI-09 | public空间加入role=denied成员后读取 | canRead=true，GET search返回200；D-06未冻结，现有语义是public先于denied放行 | 风险成立（需D-06决策） |
+
+由此，S0-AC-06 的“每项高风险有入口、最小反例、影响和建议阶段”已具备运行证据，不再只是静态设计。但复现不等于修复：上述行为未改变，**共享/公开发布门禁继续BLOCKED**，直到S2处理缓存版本/知识失效、S5/D-06处理public/denied与错误语义、S6处理失败可观测性，并按各自验收重新验证。KI-06的缓存相似度阈值在真实embedding下仍未校准。

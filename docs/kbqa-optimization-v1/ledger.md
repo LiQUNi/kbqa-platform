@@ -454,3 +454,38 @@ CP-012暂停尾部核对：8项工作区源码与最后verify的隔离副本输�
 - 检查结果：`git diff --cached --check`退出2，全部为不可改写的原始证据中的空白提示（surefire dumpstream文件末尾空行、mysqldump生成的mysql-schema.sql末尾空行、pause/source-diff.patch行尾空格）；源码与文档无空白问题，未修改原始证据以消除提示。敏感格式扫描（sk-长串、私钥头、长API key）命中0；verify-deliverables对581个链接/锚点、78个JSON/JSONL、189项输入hash及DEEPSEEK_API_KEY值出现检查均通过。
 - 提交后状态：HEAD=b22b487；工作区干净；未push/merge/tag/release/deploy，远端仍为结算前状态。
 - 阶段：S0在CP-013限定范围内通过并已本地提交；S1未授权。下一授权动作对应CP-013/本条；进入S1前需用户明确新授权。
+
+<a id="cp-015"></a>
+## CP-015 S0-C 残余风险KI-06至KI-09本地复现
+
+触发：用户指令“补 KI-06/07/08/09 本地反例复现”。承接CP-013/CP-014已签收并提交的S0，仅补AC-06所需运行证据，不修代码。
+
+### 授权与工作卡
+
+- 授权：仅复现KI-06/07/08/09并更新文档/台账；不含业务修复、pom/期望改动、新LIVE调用、S1+、push/merge/deploy。提交沿用既有“验收满足后本地提交”授权，仅限本轮证据与文档。
+- 批次：S0-C补充（非新阶段）。实际仓库D:/project/ai-agent，分支v1-s0-baseline，HEAD=06dbb9b（CP-014提交后）；开工工作区干净。
+- 允许文件：本命名空间repair/evidence/risk-*、测试侧观察器repair/S0RemainingRiskEvidenceTest.java（只复制进隔离副本，不入src）、known-issues、testing、基线报告、ledger/README。排除src业务类、pom、原测试期望、在用资源与凭据。
+- 入口/链路：SemanticCacheService.lookup/store与Qdrant缓存；KnowledgeBaseService.uploadDocument（首建文档无行锁）；KbQaService.ask（模型异常分支）；PermissionService.canRead（public先于denied）与GET search。
+- 环境：新项目外副本D:/CodexData/kbqa-runs/risk-20261227-155101（源码hash与仓库0差异）；本轮owner=s0-20261227-155116，真MySQL 8.4.13、真Qdrant、Redis均固定镜像/tmpfs/端口绑127.0.0.1；用后按ID/label清理，卷0、既有资源未动。模型为fake/无付费调用。
+
+### 执行结果
+
+| 反例 | 实际观察 | 断言 |
+|---|---|---|
+| KI-06a | 真Qdrant缓存写入prompt v1答案后，lookup仍命中并返回promptVersion=1；lookup参数仅spaceId/question/modelId | 失败（风险成立） |
+| KI-06b | 同名文档升到V2后缓存仍命中旧答案；evictSpace在main无调用点 | 失败（风险成立） |
+| KI-07 | 8线程并发首次上传同一文件名：1成功、7次LockAcquisitionException（MySQL死锁原文），最终1文档/1活动版本 | 失败（冲突不可机器解释，数据未损坏） |
+| KI-08 | 模型异常时HTTP 200、answer=“回答生成失败，请稍后重试。”、citations=1、confidence=medium、无error/outcome字段 | 失败（客户端会误判成功） |
+| KI-09 | public空间role=denied成员canRead=true且search 200（D-06未冻结） | 失败（策略缺口） |
+
+证据：[counterexamples.jsonl](repair/evidence/risk-counterexamples-2/counterexamples.jsonl)、[surefire.xml](repair/evidence/risk-counterexamples-2/surefire.xml)、[资源核验](repair/evidence/risk-components/verified.json)、[清理](repair/evidence/risk-components/cleanup.json)。执行命令退出0表示观察器完成采证，5条反例断言按设计为失败，不据此声称业务通过或缺陷已修。首次尝试把Qdrant REST端口当作gRPC传入，0项测试执行即失败，日志保留在repair/evidence/risk-counterexamples，未计入结果。
+
+### 判定与影响
+
+- S0-AC-06：由“5项授权修复范围内通过”升级为具备全部高风险运行证据的通过；每条风险均有入口、最小输入、实际观察、影响与归属阶段。
+- 阶段：S0仍为在CP-013范围内通过且已提交；本轮仅补证据与文档。
+- 共享/发布门禁继续BLOCKED：KI-06缓存跨版本/知识失效、KI-07并发冲突不可解释、KI-08失败成功语义、KI-09 public/denied未决，须分别在S2/S5/S6处理并复验。本轮不改行为、不改验收口径，也不把复现写成修复。
+
+### Git与提交
+
+本轮新增/修改仅在本命名空间；无src/pom改动。提交前执行链接/锚点、JSON/JSONL、输入hash、敏感格式与diff检查，随后按显式清单本地提交。真实提交SHA在提交后追加检查点。下一动作：用户决定是否授权S2/S5/S6中的相应修复；在此之前不扩大范围。

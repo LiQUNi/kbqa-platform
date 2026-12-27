@@ -1,12 +1,9 @@
 {
-  "at": "2026-12-27T07:20:48.419Z",
+  "at": "2026-12-27T07:57:15.379Z",
   "markdownFiles": 41,
-  "linksChecked": 581,
-  "jsonParsed": 78,
+  "linksChecked": 592,
+  "jsonParsed": 83,
   "sourceHashesVerified": 189,
   "providerCredentialMatches": 0,
-  "errors": [
-    "BROKEN_ANCHOR: ../ledger.md#cp-013",
-    "BROKEN_ANCHOR: ledger.md#cp-013"
-  ]
+  "errors": []
 }

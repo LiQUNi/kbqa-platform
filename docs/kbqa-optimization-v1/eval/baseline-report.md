@@ -132,3 +132,15 @@ heap逐题最大样本分别110271440/150696688/150249200字节；[CPU/工作集
 ### 结论边界
 
 以上证明五项授权修复在当前源码、隔离环境和合成数据下满足断言，并保留修复前后对照。它不证明KI-06至KI-13已修，不证明真实embedding阈值、并发多实例、完整撤权缓存矩阵或生产账单；修复后没有真实模型质量基线，S0-AC-04的真实质量证据仍是修复前LIVE三轮。阶段判定与提交门仅见 [ledger CP-013](../ledger.md#cp-013)。
+
+<a id="remaining-risk-reproduction"></a>
+### 残余风险复现（CP-015）
+
+按用户“补 KI-06/07/08/09 本地反例复现”，在另一独立副本和本轮专属真MySQL 8.4.13 + 真Qdrant（确定性合成embedding）上运行测试侧观察器，仅复现不改代码，未新增付费调用。5条反例断言全部按预期失败：
+
+- KI-06a：缓存`lookup(spaceId,question,modelId)`没有Prompt版本维度，prompt升到v2后仍命中并返回v1答案；KI-06b：知识库同名文档升到V2后缓存仍命中旧答案，`evictSpace`在main源码无调用点。
+- KI-07：8线程并发首次上传同一文件名，1成功、7次MySQL死锁`LockAcquisitionException`；最终1文档/1活动版本，数据未损坏，但失败没有409/重试语义。
+- KI-08：模型异常时HTTP 200、answer为“回答生成失败”、citations=1、confidence=medium，响应无error/outcome字段。
+- KI-09：public空间role=denied成员仍canRead=true、search返回200；D-06未冻结。
+
+逐条输入/观察/判定见 [counterexamples.jsonl](../repair/evidence/risk-counterexamples-2/counterexamples.jsonl)，执行XML见 [surefire.xml](../repair/evidence/risk-counterexamples-2/surefire.xml)，资源owner `s0-20261227-155116` 使用后按ID/label清理（[cleanup](../repair/evidence/risk-components/cleanup.json)）。复现不改变行为，共享/发布门禁继续BLOCKED，修复属S2/S5/S6范围。
