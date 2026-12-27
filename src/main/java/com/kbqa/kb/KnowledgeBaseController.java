@@ -150,7 +150,10 @@ public class KnowledgeBaseController {
             throw new IllegalArgumentException("query 不能为空");
         }
         String effectiveMode = mode == null || mode.isBlank() ? kbService.retrievalMode() : mode;
-        return kbService.retrieve(spaceId, query, topK, effectiveMode).stream()
+        String effectiveRerank = rerank == null || rerank.isBlank() ? kbService.rerankMode() : rerank;
+        String strategy = "local".equalsIgnoreCase(effectiveRerank)
+                ? effectiveMode + "+rerank" : effectiveMode;
+        return kbService.retrieve(spaceId, query, topK, effectiveMode, effectiveRerank).stream()
                 .map(result -> {
                     Map<String, Object> m = new LinkedHashMap<>();
                     var c = result.chunk();
@@ -171,7 +174,7 @@ public class KnowledgeBaseController {
                     m.put("bm25Score", result.bm25Score());
                     m.put("rrfRank", result.rrfRank());
                     m.put("rerankScore", result.rerankScore());
-                    m.put("strategy", effectiveMode);
+                    m.put("strategy", strategy);
                     return m;
                 })
                 .toList();

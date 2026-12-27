@@ -59,6 +59,11 @@ public class KbQaController {
         resp.put("scoreSource", result.scoreSource());
         resp.put("confidenceBasis", result.confidenceBasis());
         resp.put("conversationId", result.conversationId());
+        // 仅当改写生效时出现：调用方由此知道“检索用了改写 query”，回答仍基于原问题
+        if (result.rewrittenQuery() != null) {
+            resp.put("rewrittenQuery", result.rewrittenQuery());
+            resp.put("rewriteVersion", result.rewriteVersion());
+        }
 
         List<Map<String, Object>> citations = new ArrayList<>();
         for (Citation c : result.citations()) {

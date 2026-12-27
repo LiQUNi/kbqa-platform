@@ -1111,3 +1111,50 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 分支 `v1-s1-corpus-eval`，HEAD=`21376e6`；本批修改 15 个已有文件 + 新增 3 个 main 类组（`ChunkEligibility`、`ExtractedText`、`retrieval/*` 9 个）+ 新增 4 个测试 + 设计/证据/ledger/README。
 - `ProtocolBaselineRunTest` 运行后已恢复 `eval/baseline-s1-metrics-*` 到 HEAD（S2 遗留副作用未修）。
 - 状态：READY_TO_COMMIT。下一动作：显式 pathspec 暂存 → 核查 staged 清单/`diff --cached --check`/stat 与敏感内容 → 本地提交并核验 SHA（CP-039 前记录）→ 进入 S3-B。
+
+<a id="cp-039"></a>
+## CP-039 V1-S3-A 本地提交核验
+
+- 真实提交：`abf74714f8b7ef8def737ca77367437d5359dfa8`，父 `21376e66cd2df9ef00cf7193b07005d40353a400`，分支 `v1-s1-corpus-eval`。
+- 文件范围：31 个（15 个修改 + 16 个新增），`+1561 / -68`；`git diff --cached --check` 退出 0；敏感内容扫描（私钥/Bearer/sk-/password=）无命中；未用 `git add .`。
+- 已测源一致性：全量 338 项与 S3-A 专项测试均在本提交内容上执行；`ProtocolBaselineRunTest` 产物已恢复为 HEAD 版本后再提交（S1 证据未被覆盖）。
+- 判定：S3-AC-01 部分覆盖（真实 PDF 分页待 S3-C）、S3-AC-02 部分覆盖（真实 MySQL/Qdrant 待 S3-C）；默认值仍为 legacy/dense。
+- 下一动作：S3-B（RRF 融合、有界 Rerank、条件保持 Rewrite 与 KbQaService 最小接线）；不 push/merge/deploy。
+
+<a id="cp-040"></a>
+## CP-040 V1-S3-B 完成：RRF 融合、有界重排与条件保持改写
+
+触发：S3-B 实现与测试完成（工作卡 + 实现 + 证据 + 判定合并记录）。授权同 CP-037（用户“授权进入s3，完整执行完”，含验收后的本地 commit；不含 push/merge/tag/deploy；不含付费 LIVE）。
+
+### 工作卡
+
+- 入口/调用链：`KnowledgeBaseController.search` → `KnowledgeBaseService.retrieve(space, query, topK, mode, rerank)` → dense（VectorStore+DB 复核）/ `Bm25Retriever` → `RrfFusion` → `LocalLexicalReranker`；`KbQaController.ask` → `KbQaService.ask` → `QueryRewriter`（只替换检索 query）→ `KnowledgeBaseService.retrieve` → `KbQaService` context。
+- 允许文件：`com.kbqa.kb.retrieval` 下新增 `RrfFusion/Reranker/LocalLexicalReranker/QueryRewriter`、`KnowledgeBaseService/KnowledgeBaseController/KbQaService/KbQaController` 最小接线、对应测试、`evidence/s3-b` 与本台账。排除：结构切分改动、评测 runner 改造（S3-C）、权限语义、默认值切换、用户未提交内容、`.env`、在用库/卷、远端发布。
+- 数据 owner 与不变量：DB 仍是 chunk/版本/授权事实；RRF/重排分均为派生名次/打分，不等同答案概率；重排只能对已过 `ChunkEligibility` 的候选重排/截断，不扩 scope；改写只影响检索 query，Prompt 仍用原问题 + 历史。
+
+### 交付与证据
+
+- 实现：`RrfFusion`（k=60、rank 从 1、同 chunk 取首次名次、tie-break denseRank→bm25Rank→chunkId）；`Reranker` 契约 + `LocalLexicalReranker`（候选 ≤20、输出 ≤8、deadline 200ms，权重冻结 0.25/0.70/0.05，超时/异常/非有限分回退原顺序并记 `fallbackReason`，回退不带伪造分）；`QueryRewriter`（`rule-v1`，仅追问、最多上一条用户消息、条件项 + 否定不新增校验）；`KnowledgeBaseService` 5 参检索（hybrid = dense20 + bm2520 → RRF；单路失败只降级该路；重排结果按候选 ID 白名单过滤）；Controller `/search` 的 `rerank` 实际生效、`strategy` 反映 `+rerank`；`KbQaService` 改写接线与 `/ask` 的 `rewrittenQuery/rewriteVersion`。
+- 证据：[S3-B 报告](evidence/s3-b/report.md)。专项 52 项（`RrfFusionTest` 4、`LocalLexicalRerankerTest` 6、`QueryRewriterTest` 8、`KnowledgeBaseServiceTest` 14、`KbQaServiceTest` 20）0 失败；`ProtocolBaselineRunTest`+`S3StructuralMappingTest` 3 项通过。
+- 全量回归：`mvnw -B test` **365 项，0 失败 0 错误，12 条件跳过**（相对 S3-A 的 338 项新增 27 项，跳过项与 S2/S3-A 相同；真实组件 IT 类级跳过不计通过）。
+
+### 失败与修正（未隐藏）
+
+- 测试侧 `UnfinishedStubbingException` 5 项：在 `thenReturn(...)` 参数内再 `when(...)` 构造 mock 命中；改为先构造再 stub，产品代码未改。
+- `RrfFusionTest` 1 项测试期望写错（`b` 的 denseRank 应为 2，不是 1）；按设计口径修正测试，算法未改。
+- `ProtocolBaselineRunTest` 切片未导入新增 `Reranker` 实现导致上下文加载失败；把 `LocalLexicalReranker` 加入该测试 `@Import`，产品语义不变。
+- `ProtocolBaselineRunTest` 仍会重写 `eval/baseline-s1-metrics-*`（S2 遗留副作用）：本轮比对确认质量指标完全一致（仅生成时间与 Holdout P95 4→3ms 抖动），已恢复为 HEAD 版本后再提交。
+
+### 判定（本批）
+
+- **S3-AC-02 部分覆盖，不记 PASS**：RRF 手算/tie/重复与 H2 双路候选通过；真实 MySQL 8.4 + Qdrant 的 dense/bm25 候选与分数待 S3-C。
+- **S3-AC-03 部分覆盖，不记 PASS**：有界（20→8/200ms）、三种降级、每候选分、scope 不变均通过；"获准模型轨迹"以本地确定性 `local-lexical-v1` 实现，语义型 Cross-Encoder 需 D-07 预算，记 N/A。
+- **S3-AC-04 部分覆盖，不记 PASS**：多轮/near-miss 条件 diff、越权会话不进改写、失败回原 query 均通过；`rule-v1` 为字面包含判定，不做同义/指代消解。
+- S3-AC-05/06 未开始（Dev 消融、F 组与 Holdout 终评属 S3-C）。
+- 默认值保持 `chunking=legacy`、`mode=dense`、`rerank=off`、`rewrite.enabled=false`。
+
+### 现场与提交门
+
+- 分支 `v1-s1-corpus-eval`，base/HEAD=`abf74714f8b7ef8def737ca77367437d5359dfa8`（S3-A 提交，父 `21376e6`）。
+- 本批改动：修改 4 个 main 类 + 2 个测试类 + `ProtocolBaselineRunTest`（`@Import`）+ 本台账；新增 4 个 main 类 + 3 个测试类 + 本报告。`ProtocolBaselineRunTest` 产物已恢复为 HEAD。
+- 状态：READY_TO_COMMIT。下一动作：显式 pathspec 暂存 → 核查 staged 清单/`diff --cached --check`/stat 与敏感内容 → 本地提交并核验 SHA（CP-041）→ 进入 S3-C；不 push/merge/deploy。

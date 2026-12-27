@@ -4,6 +4,8 @@ import com.kbqa.gateway.SemanticCache;
 import com.kbqa.kb.entity.*;
 import com.kbqa.kb.repository.*;
 import com.kbqa.kb.retrieval.Bm25Retriever;
+import com.kbqa.kb.retrieval.Reranker;
+import com.kbqa.kb.retrieval.RrfFusion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
@@ -37,6 +39,8 @@ public class KnowledgeBaseService {
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
     private static final double MIN_SEARCH_SCORE = 0.0001;
     private static final int ACTIVATION_ATTEMPTS = 3;
+    /** 融合/重排候选池（D-04 冻结：dense 20、bm25 20）。 */
+    private static final int CANDIDATE_POOL = 20;
 
     private final KnowledgeSpaceRepository spaceRepo;
     private final DocumentRepository docRepo;
@@ -52,7 +56,9 @@ public class KnowledgeBaseService {
     private final ObjectProvider<SemanticCache> cacheProvider;
     private final ChunkEligibility eligibility;
     private final Bm25Retriever bm25Retriever;
+    private final Reranker reranker;
     private final String retrievalMode;
+    private final String rerankMode;
 
     public KnowledgeBaseService(KnowledgeSpaceRepository spaceRepo,
                                 DocumentRepository docRepo,
@@ -68,7 +74,9 @@ public class KnowledgeBaseService {
                                 ObjectProvider<SemanticCache> cacheProvider,
                                 ChunkEligibility eligibility,
                                 Bm25Retriever bm25Retriever,
-                                @Value("${agent.kb.retrieval.mode:dense}") String retrievalMode) {
+                                Reranker reranker,
+                                @Value("${agent.kb.retrieval.mode:dense}") String retrievalMode,
+                                @Value("${agent.kb.retrieval.rerank:off}") String rerankMode) {
         this.spaceRepo = spaceRepo;
         this.docRepo = docRepo;
         this.versionRepo = versionRepo;
@@ -83,10 +91,12 @@ public class KnowledgeBaseService {
         this.cacheProvider = cacheProvider;
         this.eligibility = eligibility;
         this.bm25Retriever = bm25Retriever;
+        this.reranker = reranker;
         this.retrievalMode = normalizeMode(retrievalMode);
+        this.rerankMode = normalizeRerank(rerankMode);
     }
 
-    /** 冻结可选值：dense | bm25（hybrid 在 S3-B 接入）；其它值启动即失败，不静默退化。 */
+    /** 冻结可选值：dense | bm25 | hybrid；其它值启动即失败，不静默退化。 */
     public static String normalizeMode(String mode) {
         String normalized = mode == null ? "dense" : mode.trim().toLowerCase();
         if (!"dense".equals(normalized) && !"bm25".equals(normalized) && !"hybrid".equals(normalized)) {
@@ -95,8 +105,21 @@ public class KnowledgeBaseService {
         return normalized;
     }
 
+    /** 冻结可选值：off | local；其它值启动即失败（不把错误配置悄悄解释成关闭）。 */
+    public static String normalizeRerank(String rerank) {
+        String normalized = rerank == null ? "off" : rerank.trim().toLowerCase();
+        if (!"off".equals(normalized) && !"local".equals(normalized)) {
+            throw new IllegalStateException("未知重排配置 agent.kb.retrieval.rerank=" + rerank + "（可选 off|local）");
+        }
+        return normalized;
+    }
+
     public String retrievalMode() {
         return retrievalMode;
+    }
+
+    public String rerankMode() {
+        return rerankMode;
     }
 
     // ------------------------------------------------------------------ 空间
@@ -337,31 +360,112 @@ public class KnowledgeBaseService {
     }
 
     /**
-     * 检索并保留分数来源：向量命中带原始向量分；BM25 带词项分；DB 回落只有词项分；缺失即 {@code null}。
+     * 检索并保留分数来源：向量命中带原始向量分；BM25 带词项分；DB 回落只有词项分；
+     * hybrid 带 RRF 名次；重排另记 {@code rerankScore}；缺失即 {@code null}。
      */
     public List<RetrievedChunk> retrieve(String spaceId, String query, int topK) {
-        return retrieve(spaceId, query, topK, retrievalMode);
+        return retrieve(spaceId, query, topK, retrievalMode, rerankMode);
+    }
+
+    /** 显式指定检索模式（评测/接口可覆盖配置默认值），重排沿用配置默认值。 */
+    public List<RetrievedChunk> retrieve(String spaceId, String query, int topK, String mode) {
+        return retrieve(spaceId, query, topK, mode, rerankMode);
     }
 
     /**
-     * 显式指定检索模式（评测/接口可覆盖配置默认值）。
-     * BM25 不可用（超规模或异常）时只降级到 dense，并保留原因日志，不返回半成品排序。
+     * 显式指定检索模式与重排（评测/接口可覆盖配置默认值）。
+     *
+     * <p>降级边界（D-04 冻结）：BM25 不可用只降级该路（走 dense）；dense 失败走 DB 词项回落；
+     * 重排超时/异常/空结果回退原顺序。任何降级都不扩大 scope，候选始终过同一道资格门。
      */
-    public List<RetrievedChunk> retrieve(String spaceId, String query, int topK, String mode) {
-        String normalized = normalizeMode(mode);
-        if ("bm25".equals(normalized)) {
-            Bm25Retriever.Result result = bm25Retriever.search(spaceId, query, topK);
+    public List<RetrievedChunk> retrieve(String spaceId, String query, int topK, String mode, String rerank) {
+        String normalizedMode = normalizeMode(mode);
+        String normalizedRerank = normalizeRerank(rerank);
+        int target = Math.max(1, topK);
+        boolean rerankOn = "local".equals(normalizedRerank);
+        // 有重排或融合时需要比 topK 更宽的候选池，否则重排无候选可换
+        int channelK = rerankOn || "hybrid".equals(normalizedMode) ? CANDIDATE_POOL : target;
+
+        List<RetrievedChunk> candidates;
+        if ("bm25".equals(normalizedMode)) {
+            Bm25Retriever.Result result = bm25Retriever.search(spaceId, query, channelK);
             if (Bm25Retriever.STATUS_OK.equals(result.status()) || !result.chunks().isEmpty()) {
-                return result.chunks();
+                candidates = result.chunks();
+            } else {
+                log.warn("BM25 通道不可用（{}），本请求降级到 dense", result.status());
+                candidates = retrieveDense(spaceId, query, channelK);
             }
-            log.warn("BM25 通道不可用（{}），本请求降级到 dense", result.status());
-            return retrieveDense(spaceId, query, topK);
+        } else if ("hybrid".equals(normalizedMode)) {
+            candidates = retrieveHybrid(spaceId, query, channelK);
+        } else {
+            candidates = retrieveDense(spaceId, query, channelK);
         }
-        if ("hybrid".equals(normalized)) {
-            // 融合在 S3-B 接入；未接入前不假装混合结果，按 dense 提供并留日志
-            log.debug("hybrid 模式尚未接入（S3-B），本请求按 dense 执行");
+
+        if (!rerankOn) {
+            return limit(candidates, target);
         }
-        return retrieveDense(spaceId, query, topK);
+        return limit(applyRerank(query, candidates), target);
+    }
+
+    /**
+     * 双路融合：dense 与 bm25 各自取候选池，经 RRF（k=60）合并。
+     * BM25 不可用时只用 dense 候选（不假装融合）；两路都空则返回空。
+     */
+    private List<RetrievedChunk> retrieveHybrid(String spaceId, String query, int candidateK) {
+        List<RetrievedChunk> dense = retrieveDense(spaceId, query, candidateK);
+        Bm25Retriever.Result bm25 = bm25Retriever.search(spaceId, query, candidateK);
+        if (!Bm25Retriever.STATUS_OK.equals(bm25.status()) && bm25.chunks().isEmpty()) {
+            log.warn("融合检索：BM25 通道不可用（{}），本请求只用 dense 候选", bm25.status());
+            return dense;
+        }
+        List<RrfFusion.Fused> fused = RrfFusion.fuse(dense, bm25.chunks(), candidateK);
+        List<RetrievedChunk> merged = new ArrayList<>();
+        int rank = 1;
+        for (RrfFusion.Fused item : fused) {
+            merged.add(new RetrievedChunk(item.chunk(), RetrievedChunk.SOURCE_HYBRID,
+                    item.vectorScore(), item.lexicalScore(), item.bm25Score(), rank++, null));
+        }
+        return merged;
+    }
+
+    /**
+     * 有界重排：只对已通过资格门的候选重排/截断，输出必须是候选子集（不扩 scope）。
+     * 重排器异常或输出为空时回退融合顺序；降级不影响 DB 事实与授权。
+     */
+    private List<RetrievedChunk> applyRerank(String query, List<RetrievedChunk> candidates) {
+        if (candidates.isEmpty()) {
+            return candidates;
+        }
+        Reranker.Result result;
+        try {
+            result = reranker.rerank(query, candidates);
+        } catch (RuntimeException e) {
+            log.warn("重排器异常（{}），回退原顺序", e.getClass().getSimpleName());
+            return candidates;
+        }
+        Set<String> allowed = new HashSet<>();
+        for (RetrievedChunk candidate : candidates) allowed.add(candidate.chunk().getId());
+        List<RetrievedChunk> safe = result.chunks() == null ? List.of() : result.chunks().stream()
+                .filter(item -> item != null && item.chunk() != null && allowed.contains(item.chunk().getId()))
+                .toList();
+        if (safe.isEmpty()) {
+            log.warn("重排结果为空或越界（model={}，fallback={}），回退原顺序",
+                    result.model(), result.fallbackReason());
+            return candidates;
+        }
+        if (result.fallbackReason() != null) {
+            log.warn("重排降级：model={} reason={} elapsedMs={}，顺序回退且 scope 不变",
+                    result.model(), result.fallbackReason(), result.elapsedMs());
+        } else {
+            log.debug("重排完成：model={} candidates={} output={} elapsedMs={} scores={}",
+                    result.model(), candidates.size(), safe.size(), result.elapsedMs(), result.scores());
+        }
+        return safe;
+    }
+
+    private List<RetrievedChunk> limit(List<RetrievedChunk> chunks, int limit) {
+        if (chunks.size() <= limit) return chunks;
+        return List.copyOf(chunks.subList(0, limit));
     }
 
     private List<RetrievedChunk> retrieveDense(String spaceId, String query, int topK) {

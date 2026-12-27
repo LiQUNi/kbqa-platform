@@ -40,6 +40,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         VersionIntentCreator.class, VersionActivationService.class, IndexReconciler.class,
         KnowledgeScopeService.class, com.kbqa.kb.ChunkEligibility.class,
         com.kbqa.kb.retrieval.Bm25Retriever.class,
+        com.kbqa.kb.retrieval.LocalLexicalReranker.class,
         ProtocolBaselineRunTest.InMemoryVectorStoreConfig.class})
 class ProtocolBaselineRunTest {
 

@@ -37,6 +37,10 @@ class KnowledgeBaseServiceTest {
     private VersionIntentCreator intentCreator;
     private VersionActivationService activation;
     private IndexReconciler reconciler;
+    private ChunkEligibility eligibility;
+    private com.kbqa.kb.retrieval.Bm25Retriever bm25Retriever;
+    private com.kbqa.kb.retrieval.Reranker reranker;
+    private ObjectProvider<com.kbqa.gateway.SemanticCache> cacheProvider;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
@@ -51,12 +55,12 @@ class KnowledgeBaseServiceTest {
         intentCreator = mock(VersionIntentCreator.class);
         activation = mock(VersionActivationService.class);
         reconciler = mock(IndexReconciler.class);
-        ObjectProvider<com.kbqa.gateway.SemanticCache> cacheProvider = mock(ObjectProvider.class);
+        cacheProvider = mock(ObjectProvider.class);
+        eligibility = new ChunkEligibility(docRepo, versionRepo);
+        bm25Retriever = mock(com.kbqa.kb.retrieval.Bm25Retriever.class);
+        reranker = new com.kbqa.kb.retrieval.LocalLexicalReranker();
 
-        ChunkEligibility eligibility = new ChunkEligibility(docRepo, versionRepo);
-        kbService = new KnowledgeBaseService(spaceRepo, docRepo, versionRepo, chunkRepo, vectorStore,
-                indexStore, jobs, intentCreator, activation, reconciler, mock(KnowledgeScopeService.class),
-                cacheProvider, eligibility, new com.kbqa.kb.retrieval.Bm25Retriever(chunkRepo, eligibility), "dense");
+        kbService = service("dense", "off");
 
         when(spaceRepo.save(any(KnowledgeSpace.class))).thenAnswer(inv -> {
             KnowledgeSpace space = inv.getArgument(0);
@@ -242,6 +246,159 @@ class KnowledgeBaseServiceTest {
         assertEquals(RetrievedChunk.SOURCE_DATABASE, fallback.get(0).source());
         assertNull(fallback.get(0).vectorScore());
         assertNotNull(fallback.get(0).lexicalScore());
+    }
+
+    // ------------------------------------------------------------------ S3-B：融合与重排
+
+    @Test
+    void hybridFusesDenseAndBm25WithRrfRanks() {
+        Chunk a = chunk("chunk-a", "退款 时限 72 小时");
+        Chunk b = chunk("chunk-b", "退款 需要 申请");
+        Chunk c = chunk("chunk-c", "行李 破损 申报 时限");
+        for (Chunk chunk : List.of(a, b, c)) {
+            current(chunk);
+            when(chunkRepo.findById(chunk.getId())).thenReturn(Optional.of(chunk));
+        }
+        org.springframework.ai.document.Document hitA = vectorHit(a, 0.9);
+        org.springframework.ai.document.Document hitB = vectorHit(b, 0.8);
+        when(vectorStore.similaritySearch(any(org.springframework.ai.vectorstore.SearchRequest.class)))
+                .thenReturn(List.of(hitA, hitB));
+        when(bm25Retriever.search("space-001", "退款 时限", 20))
+                .thenReturn(new com.kbqa.kb.retrieval.Bm25Retriever.Result(
+                        List.of(RetrievedChunk.fromBm25(b, 3.2), RetrievedChunk.fromBm25(c, 2.1)),
+                        com.kbqa.kb.retrieval.Bm25Retriever.STATUS_OK));
+
+        List<RetrievedChunk> hits = kbService.retrieve("space-001", "退款 时限", 3, "hybrid");
+
+        // b 两路都命中 → 1/62+1/61；a 仅 dense 第 1 → 1/61；c 仅 bm25 第 2 → 1/62
+        assertEquals(List.of("chunk-b", "chunk-a", "chunk-c"),
+                hits.stream().map(hit -> hit.chunk().getId()).toList());
+        assertEquals(List.of(1, 2, 3), hits.stream().map(RetrievedChunk::rrfRank).toList());
+        assertTrue(hits.stream().allMatch(hit -> RetrievedChunk.SOURCE_HYBRID.equals(hit.source())));
+        assertEquals(0.8, hits.get(0).vectorScore());
+        assertEquals(3.2, hits.get(0).bm25Score());
+        assertEquals(0.9, hits.get(1).vectorScore());
+        assertNull(hits.get(1).bm25Score());
+        assertNull(hits.get(2).vectorScore());
+        assertEquals(2.1, hits.get(2).bm25Score());
+    }
+
+    @Test
+    void hybridDegradesToDenseWhenBm25Unavailable() {
+        Chunk a = chunk("chunk-a", "退款 时限 72 小时");
+        current(a);
+        when(chunkRepo.findById("chunk-a")).thenReturn(Optional.of(a));
+        org.springframework.ai.document.Document hitA = vectorHit(a, 0.9);
+        when(vectorStore.similaritySearch(any(org.springframework.ai.vectorstore.SearchRequest.class)))
+                .thenReturn(List.of(hitA));
+        when(bm25Retriever.search("space-001", "退款", 20))
+                .thenReturn(new com.kbqa.kb.retrieval.Bm25Retriever.Result(
+                        List.of(), com.kbqa.kb.retrieval.Bm25Retriever.STATUS_UNAVAILABLE));
+
+        List<RetrievedChunk> hits = kbService.retrieve("space-001", "退款", 5, "hybrid");
+
+        assertEquals(1, hits.size());
+        assertEquals(RetrievedChunk.SOURCE_VECTOR, hits.get(0).source());
+        assertNull(hits.get(0).rrfRank());
+    }
+
+    @Test
+    void bm25ModeDegradesToDenseWhenUnavailable() {
+        Chunk a = chunk("chunk-a", "退款 时限 72 小时");
+        current(a);
+        when(chunkRepo.findById("chunk-a")).thenReturn(Optional.of(a));
+        when(bm25Retriever.search("space-001", "退款", 5))
+                .thenReturn(new com.kbqa.kb.retrieval.Bm25Retriever.Result(
+                        List.of(), com.kbqa.kb.retrieval.Bm25Retriever.STATUS_DISABLED_SCALE));
+        org.springframework.ai.document.Document hitA = vectorHit(a, 0.7);
+        when(vectorStore.similaritySearch(any(org.springframework.ai.vectorstore.SearchRequest.class)))
+                .thenReturn(List.of(hitA));
+
+        List<RetrievedChunk> hits = kbService.retrieve("space-001", "退款", 5, "bm25");
+
+        assertEquals(1, hits.size());
+        assertEquals(RetrievedChunk.SOURCE_VECTOR, hits.get(0).source());
+    }
+
+    @Test
+    void rerankLocalReordersAndMarksScore() {
+        Chunk weak = chunk("chunk-weak", "行李 破损 申报");
+        Chunk strong = chunk("chunk-strong", "退款 时限 72 小时");
+        for (Chunk chunk : List.of(weak, strong)) {
+            current(chunk);
+            when(chunkRepo.findById(chunk.getId())).thenReturn(Optional.of(chunk));
+        }
+        org.springframework.ai.document.Document hitWeak = vectorHit(weak, 0.9);
+        org.springframework.ai.document.Document hitStrong = vectorHit(strong, 0.8);
+        when(vectorStore.similaritySearch(any(org.springframework.ai.vectorstore.SearchRequest.class)))
+                .thenReturn(List.of(hitWeak, hitStrong));
+        KnowledgeBaseService withRerank = service("dense", "local");
+
+        List<RetrievedChunk> hits = withRerank.retrieve("space-001", "退款 时限", 1, "dense", "local");
+
+        assertEquals(1, hits.size());
+        assertEquals("chunk-strong", hits.get(0).chunk().getId());
+        assertNotNull(hits.get(0).rerankScore());
+        assertEquals(hits.get(0).rerankScore(), hits.get(0).primaryScore());
+    }
+
+    @Test
+    void rerankCannotAddChunksOutsideCandidates() {
+        Chunk a = chunk("chunk-a", "退款 时限 72 小时");
+        current(a);
+        when(chunkRepo.findById("chunk-a")).thenReturn(Optional.of(a));
+        org.springframework.ai.document.Document hitA = vectorHit(a, 0.9);
+        when(vectorStore.similaritySearch(any(org.springframework.ai.vectorstore.SearchRequest.class)))
+                .thenReturn(List.of(hitA));
+        com.kbqa.kb.retrieval.Reranker expanding = new com.kbqa.kb.retrieval.Reranker() {
+            @Override
+            public String modelId() {
+                return "test-expanding";
+            }
+
+            @Override
+            public Result rerank(String query, List<RetrievedChunk> candidates) {
+                List<RetrievedChunk> out = new java.util.ArrayList<>(candidates);
+                out.add(RetrievedChunk.fromVector(chunk("chunk-evil", "越权内容"), 0.99));
+                return new Result(out, "test-expanding", 0L, null, List.of());
+            }
+        };
+        KnowledgeBaseService guarded = service("dense", "local", expanding);
+
+        List<RetrievedChunk> hits = guarded.retrieve("space-001", "退款", 5, "dense", "local");
+
+        assertEquals(List.of("chunk-a"), hits.stream().map(hit -> hit.chunk().getId()).toList());
+    }
+
+    @Test
+    void unknownRetrievalOrRerankModeFailsFast() {
+        assertThrows(IllegalStateException.class, () -> KnowledgeBaseService.normalizeMode("bogus"));
+        assertThrows(IllegalStateException.class, () -> KnowledgeBaseService.normalizeRerank("bogus"));
+    }
+
+    private KnowledgeBaseService service(String mode, String rerank) {
+        return service(mode, rerank, reranker);
+    }
+
+    private KnowledgeBaseService service(String mode, String rerank, com.kbqa.kb.retrieval.Reranker selected) {
+        return new KnowledgeBaseService(spaceRepo, docRepo, versionRepo, chunkRepo, vectorStore,
+                indexStore, jobs, intentCreator, activation, reconciler, mock(KnowledgeScopeService.class),
+                cacheProvider, eligibility, bm25Retriever, selected, mode, rerank);
+    }
+
+    private Chunk chunk(String id, String content) {
+        Chunk chunk = new Chunk("ver-001", "space-001", "doc-001", content, 0);
+        chunk.setId(id);
+        return chunk;
+    }
+
+    private org.springframework.ai.document.Document vectorHit(Chunk chunk, double score) {
+        org.springframework.ai.document.Document hit = mock(org.springframework.ai.document.Document.class);
+        when(hit.getMetadata()).thenReturn(new java.util.HashMap<>(Map.of(
+                "space_id", chunk.getSpaceId(), "document_id", chunk.getDocumentId(),
+                "version_id", chunk.getVersionId(), "chunk_id", chunk.getId())));
+        when(hit.getScore()).thenReturn(score);
+        return hit;
     }
 
     private void current(Chunk chunk) {

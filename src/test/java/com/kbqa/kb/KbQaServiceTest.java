@@ -30,6 +30,7 @@ class KbQaServiceTest {
     private FeedbackRepository feedbackRepo;
     private KbMessageRepository messageRepo;
     private ModelGateway modelGateway;
+    private PromptTemplateService promptTemplateService;
 
     @BeforeEach
     void setUp() {
@@ -48,10 +49,13 @@ class KbQaServiceTest {
         // Prompt 模板服务用"内置模板"模式，避免单测依赖数据库
         GatewayProperties gatewayProperties = new GatewayProperties();
         gatewayProperties.setPromptStoreEnabled(false);
-        PromptTemplateService promptTemplateService =
-                new PromptTemplateService(mock(PromptTemplateRepository.class), gatewayProperties);
-        qaService = new KbQaService(kbService, citationRepo, feedbackRepo, messageRepo,
-                modelGateway, promptTemplateService);
+        promptTemplateService = new PromptTemplateService(mock(PromptTemplateRepository.class), gatewayProperties);
+        qaService = qa(false);
+    }
+
+    private KbQaService qa(boolean rewriteEnabled) {
+        return new KbQaService(kbService, citationRepo, feedbackRepo, messageRepo, modelGateway,
+                promptTemplateService, new com.kbqa.kb.retrieval.QueryRewriter(rewriteEnabled));
     }
 
     @Test
@@ -286,6 +290,66 @@ class KbQaServiceTest {
         assertEquals("space-001", request.spaceId());
         assertEquals("user-001", request.userId());
         assertEquals("conv-meta", request.conversationId());
+    }
+
+    // ------------------------------------------------------------------ S3-B：改写只影响检索 query
+
+    @Test
+    void rewriteUsesPreviousUserMessageForRetrievalOnly() {
+        KbMessage priorUser = new KbMessage("space-001", "conv-rewrite", "msg-prior", "user-001",
+                "user", "退款申请需要在多少小时内提交", null, null);
+        when(messageRepo.findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc("space-001", "conv-rewrite", "user-001"))
+                .thenReturn(List.of(priorUser));
+        Chunk chunk = new Chunk("ver-001", "space-001", "doc-001", "退款需在 72 小时内提交申请", 0);
+        ReflectionTestUtils.setField(chunk, "id", "chunk-001");
+        String rewritten = "退款申请需要在多少小时内提交\n那超过72小时呢";
+        when(kbService.retrieve("space-001", rewritten, 5)).thenReturn(retrieved(chunk));
+
+        KbQaService.QaResult result = qa(true).ask("space-001", "那超过72小时呢", "conv-rewrite", "user-001");
+
+        assertEquals(rewritten, result.rewrittenQuery());
+        assertEquals("rule-v1", result.rewriteVersion());
+        verify(kbService).retrieve("space-001", rewritten, 5);
+
+        // Prompt 仍用原问题 + 历史：不能把“拼接后的检索串”当成用户问题
+        ArgumentCaptor<GatewayRequest> promptCaptor = ArgumentCaptor.forClass(GatewayRequest.class);
+        verify(modelGateway).call(promptCaptor.capture());
+        String prompt = promptCaptor.getValue().userPrompt();
+        assertTrue(prompt.contains("那超过72小时呢"));
+        assertFalse(prompt.contains(rewritten));
+    }
+
+    @Test
+    void rewriteDisabledByDefaultKeepsOriginalQuery() {
+        KbMessage priorUser = new KbMessage("space-001", "conv-rewrite-off", "msg-prior", "user-001",
+                "user", "退款申请需要在多少小时内提交", null, null);
+        when(messageRepo.findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc(
+                "space-001", "conv-rewrite-off", "user-001")).thenReturn(List.of(priorUser));
+        Chunk chunk = new Chunk("ver-001", "space-001", "doc-001", "退款需在 72 小时内提交申请", 0);
+        ReflectionTestUtils.setField(chunk, "id", "chunk-001");
+        when(kbService.retrieve("space-001", "那超过72小时呢", 5)).thenReturn(retrieved(chunk));
+
+        KbQaService.QaResult result = qaService.ask("space-001", "那超过72小时呢", "conv-rewrite-off", "user-001");
+
+        assertNull(result.rewrittenQuery());
+        assertNull(result.rewriteVersion());
+        verify(kbService).retrieve("space-001", "那超过72小时呢", 5);
+    }
+
+    @Test
+    void foreignConversationRejectedBeforeRewriteAndRetrieval() {
+        when(messageRepo.existsByConversationIdAndUserIdNot("conv-foreign", "user-001")).thenReturn(true);
+        com.kbqa.kb.retrieval.QueryRewriter rewriter = mock(com.kbqa.kb.retrieval.QueryRewriter.class);
+        KbQaService guarded = new KbQaService(kbService, citationRepo, feedbackRepo, messageRepo,
+                modelGateway, promptTemplateService, rewriter);
+
+        org.springframework.web.server.ResponseStatusException error = assertThrows(
+                org.springframework.web.server.ResponseStatusException.class,
+                () -> guarded.ask("space-001", "那超过72小时呢", "conv-foreign", "user-001"));
+
+        assertEquals(org.springframework.http.HttpStatus.FORBIDDEN, error.getStatusCode());
+        verifyNoInteractions(rewriter);
+        verify(kbService, never()).retrieve(any(), any(), anyInt());
     }
 
     private static List<RetrievedChunk> retrieved(Chunk... chunks) {

@@ -4,7 +4,7 @@
 
 ## 1. 范围与设计
 
-按 [retrieval-pipeline-v2.md](../stages/s3-retrieval/design/retrieval-pipeline-v2.md) 冻结 D-04：BM25 采用**进程内实现（DB active chunk 为数据源）**，RRF `k=60`，rerank 候选 20/输出 8/deadline 200ms，rewrite 只处理追问且条件保持；默认值保持 `chunking=legacy`、`mode=dense`、`rerank=off`、`rewrite=off`，全部可配置回退。
+按 [retrieval-pipeline-v2.md](../../stages/s3-retrieval/design/retrieval-pipeline-v2.md) 冻结 D-04：BM25 采用**进程内实现（DB active chunk 为数据源）**，RRF `k=60`，rerank 候选 20/输出 8/deadline 200ms，rewrite 只处理追问且条件保持；默认值保持 `chunking=legacy`、`mode=dense`、`rerank=off`、`rewrite=off`，全部可配置回退。
 
 本批交付：
 

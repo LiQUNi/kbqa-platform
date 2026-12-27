@@ -6,6 +6,7 @@ import com.kbqa.gateway.ModelGateway;
 import com.kbqa.gateway.PromptTemplateService;
 import com.kbqa.kb.entity.*;
 import com.kbqa.kb.repository.*;
+import com.kbqa.kb.retrieval.QueryRewriter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,7 @@ public class KbQaService {
     private final KbMessageRepository messageRepo;
     private final ModelGateway modelGateway;
     private final PromptTemplateService promptTemplateService;
+    private final QueryRewriter queryRewriter;
 
     public KbQaService(
             KnowledgeBaseService kbService,
@@ -38,13 +40,15 @@ public class KbQaService {
             FeedbackRepository feedbackRepo,
             KbMessageRepository messageRepo,
             ModelGateway modelGateway,
-            PromptTemplateService promptTemplateService) {
+            PromptTemplateService promptTemplateService,
+            QueryRewriter queryRewriter) {
         this.kbService = kbService;
         this.citationRepo = citationRepo;
         this.feedbackRepo = feedbackRepo;
         this.messageRepo = messageRepo;
         this.modelGateway = modelGateway;
         this.promptTemplateService = promptTemplateService;
+        this.queryRewriter = queryRewriter;
     }
 
     @Transactional
@@ -101,8 +105,28 @@ public class KbQaService {
                 .filter(m -> !userMessageId.equals(m.getMessageId()))
                 .toList();
 
-        List<RetrievedChunk> retrieved = kbService.retrieve(spaceId, question, SEARCH_TOP_K);
+        // 改写只影响检索 query：历史已按会话+用户过滤（越权会话在上方已 403），最多取上一条用户消息
+        String previousUserMessage = null;
+        String previousMessageId = null;
+        for (KbMessage message : recentHistory) {
+            if ("user".equals(message.getRole()) && message.getContent() != null && !message.getContent().isBlank()) {
+                previousUserMessage = message.getContent();
+                previousMessageId = message.getMessageId();
+            }
+        }
+        QueryRewriter.Result rewrite = queryRewriter.rewrite(question, previousUserMessage,
+                conversationId, previousMessageId);
+        String retrievalQuery = rewrite.applied() ? rewrite.rewrittenQuery() : question;
+        if (rewrite.applied()) {
+            log.info("检索 query 改写生效：version={} previousMessageId={}", rewrite.version(), previousMessageId);
+        } else {
+            log.debug("未改写检索 query：reason={}", rewrite.fallbackReason());
+        }
+
+        List<RetrievedChunk> retrieved = kbService.retrieve(spaceId, retrievalQuery, SEARCH_TOP_K);
         List<Chunk> chunks = retrieved.stream().map(RetrievedChunk::chunk).toList();
+        String rewrittenQuery = rewrite.applied() ? rewrite.rewrittenQuery() : null;
+        String rewriteVersion = rewrite.applied() ? rewrite.version() : null;
 
         if (chunks.isEmpty()) {
             String noContentAnswer = buildNoContentAnswer(question, recentHistory);
@@ -111,7 +135,7 @@ public class KbQaService {
                     "assistant", noContentAnswer, "low", 0.0);
             messageRepo.save(assistantMsg);
             return new QaResult(msgId, noContentAnswer, Collections.emptyList(), "low", null, conversationId,
-                    null, CONFIDENCE_BASIS);
+                    null, CONFIDENCE_BASIS, rewrittenQuery, rewriteVersion);
         }
 
         String context = buildContext(chunks);
@@ -168,7 +192,7 @@ public class KbQaService {
         messageRepo.save(assistantMsg);
 
         return new QaResult(messageId, answer, citations, confidence, retrievalScore, conversationId,
-                scoreSource, CONFIDENCE_BASIS);
+                scoreSource, CONFIDENCE_BASIS, rewrittenQuery, rewriteVersion);
     }
 
     public List<KbMessage> getMessages(String spaceId, String conversationId) {
@@ -238,6 +262,10 @@ public class KbQaService {
         return "low";
     }
 
+    /**
+     * {@code rewrittenQuery}/{@code rewriteVersion} 只在改写生效时非 null：改写仅用于检索，
+     * Prompt 仍使用原问题 + 历史，{@code confidenceBasis} 语义不变。
+     */
     public record QaResult(
             String messageId,
             String answer,
@@ -246,6 +274,8 @@ public class KbQaService {
             Double retrievalScore,
             String conversationId,
             String scoreSource,
-            String confidenceBasis
+            String confidenceBasis,
+            String rewrittenQuery,
+            String rewriteVersion
     ) {}
 }
