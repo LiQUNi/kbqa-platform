@@ -489,3 +489,13 @@ CP-012暂停尾部核对：8项工作区源码与最后verify的隔离副本输�
 ### Git与提交
 
 本轮新增/修改仅在本命名空间；无src/pom改动。提交前执行链接/锚点、JSON/JSONL、输入hash、敏感格式与diff检查，随后按显式清单本地提交。真实提交SHA在提交后追加检查点。下一动作：用户决定是否授权S2/S5/S6中的相应修复；在此之前不扩大范围。
+
+<a id="cp-016"></a>
+## CP-016 S0-C 残余风险证据本地提交完成
+
+触发：CP-015提交后的真实提交核验（同一停点）。
+
+- 实际提交：cf1ca5901b57fce02b57b1783f5382b3e49b6bd0（父06dbb9b…），分支v1-s0-baseline，16个文件、669插入/3565删除；全部位于docs/kbqa-optimization-v1/，无src/pom改动。
+- 暂存与检查：显式16项清单校验0越界后用`git add --pathspec-from-file`暂存；`git diff --cached --check`退出0（修正了本轮台账一处行尾空格）；敏感格式匹配0；verify-deliverables 592个链接/锚点、83个JSON/JSONL、189项输入hash全部通过。
+- 说明：仓库`.gitignore:60`忽略`*.log`，因此各attempt的maven原始控制台日志只保留在本地工作区并由artifact-hashes登记，不进入git；提交内的证据为command-result.json、surefire XML与counterexamples.jsonl。
+- 提交后状态：HEAD=cf1ca59；工作区干净；未push/merge/tag/release/deploy。S0保持CP-013范围内的通过结论，AC-06现具备KI-06至KI-09运行证据；共享/发布门禁仍BLOCKED，下一步需用户决定是否授权S2/S5/S6相应修复。
