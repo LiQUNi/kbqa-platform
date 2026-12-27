@@ -917,3 +917,17 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - S1-AC-02/04 仍为**部分覆盖，不记通过**：人工逐题复核属用户本人（D-02），本批自动化结果不替代人工，也不把“用户已查看 7 条”改写为通过。
 - 现场：分支 v1-s1-corpus-eval，HEAD=02f2ba9；工作区 modified=ledger.md（含 CP-028/CP-029），untracked=上述 13 个新文件（6 main + 3 test + 4 报告）；冻结数据、pom、业务代码未改；未暂存、未提交、未 push。
 - 状态：READY_TO_COMMIT。下一动作：按显式清单暂存 14 个文件（13 新增 + ledger），核查 staged 清单/diff --check/stat 与敏感内容后本地提交并核验 SHA；不 push/merge/tag/deploy。
+
+<a id="cp-030"></a>
+## CP-030 S1-C 本地提交完成
+
+触发：CP-029 提交门执行后的真实提交核验（同一停点）。
+
+- 真实提交：caf1a4d6c0fe90d195aa8973e3544e8efa055821，父 02f2ba9ae6a9eb353e0f3317164530bbdea00803，分支 v1-s1-corpus-eval。
+- 文件范围：14 个（新增 13 + ledger 1），1984 插入 / 0 删除；4 个报告在 `docs/kbqa-optimization-v1/eval/`，6 个 main 与 3 个 test 在 `src/{main,test}/java/com/kbqa/eval/`。
+- 门禁：显式 14 项 pathspec 暂存（未用 git add . / -A）；staged 名称与实际一致、无多余/缺失；`git diff --cached --check` 退出 0；凭据/密钥格式扫描命中 0；提交后 `git status` 干净。
+- 冻结数据：dev/holdout/qrels/protocol/evidence/split-manifest/corpus 未改；manifest 内数据 hash 与 CP-023 冻结值一致。
+- 判定：S1-AC-05 PASS、S1-AC-06 PASS、S1-AC-01/03 维持 PASS；**S1-AC-02/04 仍为部分覆盖、不记通过**（人工逐题复核属用户本人，AI 复核不冒充）。
+- 状态：HEAD=caf1a4d；未 push/merge/tag/release/deploy；成本 0 元、外部调用 0 次。
+- 追记：本 CP-030 为提交后补录，随下一次文档提交入库（不 amend 历史）。
+- 下一动作：S1 剩余工作只有 S1-AC-02/04 的人工逐题复核（D-02=用户本人），其余批次已完成；是否由用户继续复核、以及是否授权 S2，需用户明确。
