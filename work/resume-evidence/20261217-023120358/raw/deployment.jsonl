@@ -1,0 +1,18 @@
+{"step":"Compose service configuration","status":"parsed only","services":["kbqa-mysql","kbqa-qdrant","kbqa-redis","kbqa-app"],"vectorStoreType":"memory","evidence":"raw/compose-services.txt"}
+{"step":"MySQL readiness","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"Redis readiness","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"Qdrant readiness","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"application readiness","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"login","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"upload V1","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"publish V2","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"retrieve","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"ask","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"citation","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"rollback","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"read after restart","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"generic chat Redis memory","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"KB JPA messages across container restart","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"first successful business call time","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"Qdrant version matrix","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}
+{"step":"semantic cache warm/update/rollback","status":"not measured","reason":"Docker Desktop Linux engine endpoint unavailable","durationMs":null,"evidence":"raw/docker-engine.txt"}

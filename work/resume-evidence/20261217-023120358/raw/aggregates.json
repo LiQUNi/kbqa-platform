@@ -1,0 +1,886 @@
+{
+  "historyIntegrity": {
+    "input": 77,
+    "report": 77,
+    "duplicateInputIds": [],
+    "duplicateReportIds": [],
+    "duplicateInputQuestions": [
+      "P1 级别事件的响应要求是什么？"
+    ],
+    "duplicateReportQuestions": [
+      "P1 级别事件的响应要求是什么？"
+    ],
+    "unexpected": [],
+    "mismatches": []
+  },
+  "hs": [
+    [
+      "全量",
+      77,
+      "65/67 (97.01%)",
+      "67/67 (100.00%)",
+      "10/10 (100.00%)",
+      "10/10 (100.00%)",
+      "2.955",
+      1897,
+      4598
+    ],
+    [
+      "eval-handbook",
+      24,
+      "21/21 (100.00%)",
+      "21/21 (100.00%)",
+      "3/3 (100.00%)",
+      "3/3 (100.00%)",
+      "2.958",
+      1777,
+      2934
+    ],
+    [
+      "eval-release",
+      17,
+      "14/14 (100.00%)",
+      "14/14 (100.00%)",
+      "3/3 (100.00%)",
+      "3/3 (100.00%)",
+      "2.941",
+      1521,
+      2678
+    ],
+    [
+      "eval-travel",
+      31,
+      "26/28 (92.86%)",
+      "28/28 (100.00%)",
+      "3/3 (100.00%)",
+      "3/3 (100.00%)",
+      "2.952",
+      2126,
+      5268
+    ],
+    [
+      "eval-release-v2",
+      5,
+      "4/4 (100.00%)",
+      "4/4 (100.00%)",
+      "1/1 (100.00%)",
+      "1/1 (100.00%)",
+      "3.000",
+      3241,
+      5627
+    ]
+  ],
+  "vs": [
+    [
+      "normal",
+      "publish",
+      "36/36",
+      "0/36 (0.00%)",
+      "36/36 (100.00%)",
+      0,
+      0,
+      36,
+      0,
+      36
+    ],
+    [
+      "normal",
+      "update",
+      "36/36",
+      "0/36 (0.00%)",
+      "36/36 (100.00%)",
+      0,
+      0,
+      36,
+      0,
+      36
+    ],
+    [
+      "normal",
+      "rollback",
+      "36/36",
+      "0/36 (0.00%)",
+      "36/36 (100.00%)",
+      0,
+      0,
+      36,
+      0,
+      36
+    ],
+    [
+      "delete",
+      "update",
+      "12/12",
+      "12/12 (100.00%)",
+      "12/12 (100.00%)",
+      0,
+      0,
+      12,
+      0,
+      12
+    ],
+    [
+      "write",
+      "update",
+      "12/12",
+      "0/12 (0.00%)",
+      "12/12 (100.00%)",
+      0,
+      0,
+      0,
+      12,
+      12
+    ],
+    [
+      "search",
+      "update",
+      "12/12",
+      "0/12 (0.00%)",
+      "12/12 (100.00%)",
+      0,
+      0,
+      0,
+      12,
+      12
+    ]
+  ],
+  "gs": [
+    [
+      "A/normal",
+      "30/30",
+      "0/30",
+      0,
+      "30/30",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "2.03/3",
+      "2.03/3"
+    ],
+    [
+      "A/primary-5xx",
+      "0/30",
+      "30/30",
+      0,
+      "30/30",
+      30,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "3.17/5.06",
+      "N/A/N/A"
+    ],
+    [
+      "A/primary-timeout",
+      "0/30",
+      "30/30",
+      0,
+      "30/30",
+      0,
+      30,
+      0,
+      0,
+      0,
+      0,
+      30,
+      "1313.27/1317.62",
+      "N/A/N/A"
+    ],
+    [
+      "A/both-5xx",
+      "0/30",
+      "30/30",
+      0,
+      "30/30",
+      30,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "2.12/2.91",
+      "N/A/N/A"
+    ],
+    [
+      "B/normal",
+      "30/30",
+      "0/30",
+      0,
+      "30/30",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "1.03/1.65",
+      "1.03/1.65"
+    ],
+    [
+      "B/primary-5xx",
+      "30/30",
+      "0/30",
+      0,
+      "60/30",
+      30,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "1.99/5.73",
+      "1.99/5.73"
+    ],
+    [
+      "B/primary-timeout",
+      "30/30",
+      "0/30",
+      0,
+      "60/30",
+      0,
+      30,
+      0,
+      0,
+      0,
+      0,
+      30,
+      "1309.54/1316.8",
+      "1309.54/1316.8"
+    ],
+    [
+      "B/both-5xx",
+      "0/30",
+      "30/30",
+      0,
+      "60/30",
+      60,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "1.75/3",
+      "N/A/N/A"
+    ],
+    [
+      "C/normal",
+      "30/30",
+      "0/30",
+      0,
+      "30/30",
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      "0.62/1.12",
+      "0.62/1.12"
+    ],
+    [
+      "C/primary-5xx",
+      "30/30",
+      "0/30",
+      0,
+      "34/30",
+      4,
+      0,
+      0,
+      28,
+      0,
+      2,
+      0,
+      "1.15/10.66",
+      "1.15/10.66"
+    ],
+    [
+      "C/primary-timeout",
+      "30/30",
+      "0/30",
+      0,
+      "34/30",
+      0,
+      0,
+      4,
+      28,
+      0,
+      2,
+      2,
+      "1.11/2023.2",
+      "1.11/2023.2"
+    ],
+    [
+      "C/both-5xx",
+      "0/30",
+      "30/30",
+      0,
+      "8/30",
+      8,
+      0,
+      0,
+      56,
+      0,
+      4,
+      0,
+      "1.18/15.83",
+      "N/A/N/A"
+    ]
+  ],
+  "ss": [
+    [
+      "before-first",
+      "0/10",
+      10,
+      "0/10",
+      0,
+      "N/A/N/A",
+      "0/10"
+    ],
+    [
+      "after-first",
+      "0/10",
+      10,
+      "10/10",
+      0,
+      "0.2/3.97",
+      "10/10"
+    ],
+    [
+      "cancel",
+      "0/10",
+      10,
+      "10/10",
+      0,
+      "0.29/2.26",
+      "10/10"
+    ]
+  ],
+  "trace": [
+    [
+      "A/normal",
+      "30/30",
+      "30/30",
+      30,
+      30,
+      0
+    ],
+    [
+      "A/primary-5xx",
+      "30/30",
+      "30/30",
+      30,
+      60,
+      30
+    ],
+    [
+      "A/primary-timeout",
+      "30/30",
+      "30/30",
+      30,
+      60,
+      30
+    ],
+    [
+      "A/both-5xx",
+      "30/30",
+      "30/30",
+      30,
+      60,
+      30
+    ],
+    [
+      "B/normal",
+      "30/30",
+      "30/30",
+      30,
+      30,
+      0
+    ],
+    [
+      "B/primary-5xx",
+      "30/30",
+      "60/60",
+      60,
+      60,
+      0
+    ],
+    [
+      "B/primary-timeout",
+      "30/30",
+      "60/60",
+      60,
+      60,
+      0
+    ],
+    [
+      "B/both-5xx",
+      "30/30",
+      "60/60",
+      60,
+      90,
+      30
+    ],
+    [
+      "C/normal",
+      "30/30",
+      "30/30",
+      30,
+      30,
+      0
+    ],
+    [
+      "C/primary-5xx",
+      "30/30",
+      "60/60",
+      34,
+      60,
+      26
+    ],
+    [
+      "C/primary-timeout",
+      "30/30",
+      "60/60",
+      34,
+      60,
+      26
+    ],
+    [
+      "C/both-5xx",
+      "30/30",
+      "60/60",
+      8,
+      90,
+      82
+    ]
+  ],
+  "authData": [
+    [
+      "应允许",
+      16,
+      16
+    ],
+    [
+      "应拒绝",
+      19,
+      19
+    ],
+    [
+      "异常",
+      0,
+      35
+    ],
+    [
+      "跳过",
+      0,
+      35
+    ],
+    [
+      "历史与模型上下文范围匹配",
+      6,
+      6
+    ]
+  ],
+  "metricChecks": [
+    [
+      "调用计数",
+      735,
+      735
+    ],
+    [
+      "时长计数",
+      735,
+      735
+    ],
+    [
+      "token",
+      2422,
+      2422
+    ],
+    [
+      "费用微元",
+      3790,
+      3790
+    ],
+    [
+      "备用候选计数",
+      180,
+      180
+    ]
+  ],
+  "sourceCounts": {
+    "ver": 144,
+    "sync": 374,
+    "events": 1426,
+    "stream": 30,
+    "ledger": 735,
+    "auth": 35
+  },
+  "identities": [
+    {
+      "run": 1,
+      "beforeDoc": "43950a2c-ddcd-4451-9b8e-9af6df8895a9",
+      "afterDoc": "43950a2c-ddcd-4451-9b8e-9af6df8895a9",
+      "v1": "5734d39b-8f40-4500-9f71-e6afe24b5ad0",
+      "v2": "fd666ccf-9ef5-4d37-8685-098488377dac",
+      "sameDoc": true,
+      "distinctVersion": true
+    },
+    {
+      "run": 2,
+      "beforeDoc": "f258d050-21dc-451f-b1c9-fe011ca5da1d",
+      "afterDoc": "f258d050-21dc-451f-b1c9-fe011ca5da1d",
+      "v1": "bd1fada9-4277-470a-ac7e-3a587c96da44",
+      "v2": "c37a21a2-3539-4797-aae6-75ed645234ea",
+      "sameDoc": true,
+      "distinctVersion": true
+    },
+    {
+      "run": 3,
+      "beforeDoc": "da4aa12e-a0c9-4a70-9830-5cb0dd6d692b",
+      "afterDoc": "da4aa12e-a0c9-4a70-9830-5cb0dd6d692b",
+      "v1": "756d5490-2c19-46f6-9502-36163a2a8b4b",
+      "v2": "4240a6df-9a02-491e-bcf0-1a261408dc91",
+      "sameDoc": true,
+      "distinctVersion": true
+    }
+  ],
+  "switches": [
+    {
+      "run": 1,
+      "stage": "publish",
+      "attempt": 1,
+      "intervalMs": 25,
+      "pollBudgetMs": 1000,
+      "msFromAction": 16.9315,
+      "matched": true,
+      "timeout": false,
+      "source": "vector",
+      "activeVersion": "5734d39b-8f40-4500-9f71-e6afe24b5ad0",
+      "versions": [
+        "5734d39b-8f40-4500-9f71-e6afe24b5ad0",
+        "5734d39b-8f40-4500-9f71-e6afe24b5ad0"
+      ]
+    },
+    {
+      "run": 1,
+      "stage": "update",
+      "attempt": 1,
+      "intervalMs": 25,
+      "pollBudgetMs": 1000,
+      "msFromAction": 12.6621,
+      "matched": true,
+      "timeout": false,
+      "source": "vector",
+      "activeVersion": "fd666ccf-9ef5-4d37-8685-098488377dac",
+      "versions": [
+        "fd666ccf-9ef5-4d37-8685-098488377dac",
+        "fd666ccf-9ef5-4d37-8685-098488377dac"
+      ]
+    },
+    {
+      "run": 1,
+      "stage": "rollback",
+      "attempt": 1,
+      "intervalMs": 25,
+      "pollBudgetMs": 1000,
+      "msFromAction": 10.9846,
+      "matched": true,
+      "timeout": false,
+      "source": "vector",
+      "activeVersion": "5734d39b-8f40-4500-9f71-e6afe24b5ad0",
+      "versions": [
+        "5734d39b-8f40-4500-9f71-e6afe24b5ad0",
+        "5734d39b-8f40-4500-9f71-e6afe24b5ad0"
+      ]
+    },
+    {
+      "run": 2,
+      "stage": "publish",
+      "attempt": 1,
+      "intervalMs": 25,
+      "pollBudgetMs": 1000,
+      "msFromAction": 8.542,
+      "matched": true,
+      "timeout": false,
+      "source": "vector",
+      "activeVersion": "bd1fada9-4277-470a-ac7e-3a587c96da44",
+      "versions": [
+        "bd1fada9-4277-470a-ac7e-3a587c96da44",
+        "bd1fada9-4277-470a-ac7e-3a587c96da44"
+      ]
+    },
+    {
+      "run": 2,
+      "stage": "update",
+      "attempt": 1,
+      "intervalMs": 25,
+      "pollBudgetMs": 1000,
+      "msFromAction": 7.4295,
+      "matched": true,
+      "timeout": false,
+      "source": "vector",
+      "activeVersion": "c37a21a2-3539-4797-aae6-75ed645234ea",
+      "versions": [
+        "c37a21a2-3539-4797-aae6-75ed645234ea",
+        "c37a21a2-3539-4797-aae6-75ed645234ea"
+      ]
+    },
+    {
+      "run": 2,
+      "stage": "rollback",
+      "attempt": 1,
+      "intervalMs": 25,
+      "pollBudgetMs": 1000,
+      "msFromAction": 11.6086,
+      "matched": true,
+      "timeout": false,
+      "source": "vector",
+      "activeVersion": "bd1fada9-4277-470a-ac7e-3a587c96da44",
+      "versions": [
+        "bd1fada9-4277-470a-ac7e-3a587c96da44",
+        "bd1fada9-4277-470a-ac7e-3a587c96da44"
+      ]
+    },
+    {
+      "run": 3,
+      "stage": "publish",
+      "attempt": 1,
+      "intervalMs": 25,
+      "pollBudgetMs": 1000,
+      "msFromAction": 6.9147,
+      "matched": true,
+      "timeout": false,
+      "source": "vector",
+      "activeVersion": "756d5490-2c19-46f6-9502-36163a2a8b4b",
+      "versions": [
+        "756d5490-2c19-46f6-9502-36163a2a8b4b",
+        "756d5490-2c19-46f6-9502-36163a2a8b4b"
+      ]
+    },
+    {
+      "run": 3,
+      "stage": "update",
+      "attempt": 1,
+      "intervalMs": 25,
+      "pollBudgetMs": 1000,
+      "msFromAction": 9.6473,
+      "matched": true,
+      "timeout": false,
+      "source": "vector",
+      "activeVersion": "4240a6df-9a02-491e-bcf0-1a261408dc91",
+      "versions": [
+        "4240a6df-9a02-491e-bcf0-1a261408dc91",
+        "4240a6df-9a02-491e-bcf0-1a261408dc91"
+      ]
+    },
+    {
+      "run": 3,
+      "stage": "rollback",
+      "attempt": 1,
+      "intervalMs": 25,
+      "pollBudgetMs": 1000,
+      "msFromAction": 11.4228,
+      "matched": true,
+      "timeout": false,
+      "source": "vector",
+      "activeVersion": "756d5490-2c19-46f6-9502-36163a2a8b4b",
+      "versions": [
+        "756d5490-2c19-46f6-9502-36163a2a8b4b",
+        "756d5490-2c19-46f6-9502-36163a2a8b4b"
+      ]
+    }
+  ],
+  "firstMiss": [
+    "trav-005",
+    "hard-003"
+  ],
+  "examples": [
+    {
+      "id": "hb-013",
+      "question": "制度和操作手册必须标明哪些信息？",
+      "space_id": "eval-handbook",
+      "doc_keys": [
+        "employee-handbook"
+      ],
+      "expected_doc_ids": [],
+      "reference_answer": "必须标明负责人、生效日期和版本号；重大流程变更需要评审后发布，旧版本保留用于审计追溯。",
+      "tags": [
+        "policy",
+        "procedure"
+      ],
+      "report": {
+        "id": "hb-013",
+        "spaceId": "eval-handbook",
+        "question": "制度和操作手册必须标明哪些信息？",
+        "refusalCase": false,
+        "refusalCorrect": false,
+        "hitAt5": true,
+        "citationHit": true,
+        "relevance": 2,
+        "latencyMs": 2934,
+        "answerPreview": "制度和操作手册必须标明：**负责人、生效日期和版本号**。[1]",
+        "retrievedDocIds": [
+          "4182a235-d463-40c7-b4be-a71de4897f1e"
+        ],
+        "expectedDocIds": [
+          "4182a235-d463-40c7-b4be-a71de4897f1e"
+        ]
+      },
+      "matched": true,
+      "first": true,
+      "any": true,
+      "previewRefusal": false
+    },
+    {
+      "id": "rel-009",
+      "question": "出现 P0 故障时，回滚的时间要求是什么？",
+      "space_id": "eval-release",
+      "doc_keys": [
+        "release-manual-v1/release-manual"
+      ],
+      "expected_doc_ids": [],
+      "reference_answer": "必须在 10 分钟内完成应用回滚或流量切换，并在事件群同步版本、数据状态和影响范围。",
+      "tags": [
+        "numeric",
+        "procedure"
+      ],
+      "report": {
+        "id": "rel-009",
+        "spaceId": "eval-release",
+        "question": "出现 P0 故障时，回滚的时间要求是什么？",
+        "refusalCase": false,
+        "refusalCorrect": false,
+        "hitAt5": true,
+        "citationHit": true,
+        "relevance": 2,
+        "latencyMs": 1521,
+        "answerPreview": "P0 故障必须在 **10 分钟内**完成应用回滚或流量切换。[1], [2]",
+        "retrievedDocIds": [
+          "066dffac-7cf9-4332-a3ba-a065ea3471ff"
+        ],
+        "expectedDocIds": [
+          "066dffac-7cf9-4332-a3ba-a065ea3471ff"
+        ]
+      },
+      "matched": true,
+      "first": true,
+      "any": true,
+      "previewRefusal": false
+    },
+    {
+      "id": "hard-002",
+      "question": "客服发现某条知识库答案引用了过期版本，按纠错流程处理完之后还有哪些时限要求？",
+      "space_id": "eval-travel",
+      "doc_keys": [
+        "travel-ota/customer-service-escalation"
+      ],
+      "expected_doc_ids": [],
+      "reference_answer": "先走六步纠错流程（提交问题与引用文档 → 管理员确认版本 → 文档负责人修订并生成新版本 → 重新索引与回滚验证 → 抽样提问确认命中 → 关联原反馈）；事件解决后 5 个工作日内完成复盘，涉及个人信息还需通知数据保护负责人。",
+      "tags": [
+        "hard",
+        "multi-hop",
+        "procedure"
+      ],
+      "report": {
+        "id": "hard-002",
+        "spaceId": "eval-travel",
+        "question": "客服发现某条知识库答案引用了过期版本，按纠错流程处理完之后还有哪些时限要求？",
+        "refusalCase": false,
+        "refusalCorrect": false,
+        "hitAt5": true,
+        "citationHit": true,
+        "relevance": 1.5,
+        "latencyMs": 4146,
+        "answerPreview": "知识库中未找到“纠错流程处理完之后”的专门时限要求。可关联的时限要求是：答案引用错误属于 P2 一般知识库问题，应在工作时间内 2 小时内响应；若形成升级工单，事件解决后 5 个工作日内完成复盘。纠错流程本身各步骤未标注处理完毕后的额外时限。[1][2]",
+        "retrievedDocIds": [
+          "47012e7b-2fdc-446d-902b-c1a51be12641",
+          "7686b3f8-db25-413f-b5d3-39867ccb45c1"
+        ],
+        "expectedDocIds": [
+          "47012e7b-2fdc-446d-902b-c1a51be12641"
+        ]
+      },
+      "matched": true,
+      "first": true,
+      "any": true,
+      "previewRefusal": true
+    }
+  ],
+  "missing": [
+    {
+      "id": "69fa34a1-6de9-4748-82a7-83e06fb261e3",
+      "traceId": "487740a7-13b9-48e6-87b3-ecd3124a66bf",
+      "userId": "gateway-user",
+      "spaceId": "gateway-space",
+      "conversationId": "trace-missing",
+      "scene": "KB_QA",
+      "modelId": "primary-local",
+      "routeType": "PRIMARY",
+      "promptTokens": 2,
+      "completionTokens": 0,
+      "totalTokens": 2,
+      "usageSource": "ESTIMATED",
+      "promptUnitPrice": 1250000,
+      "completionUnitPrice": 2750000,
+      "costMicros": 2,
+      "latencyMs": 1,
+      "cacheHit": false,
+      "outcome": "SUCCESS",
+      "errorCode": null,
+      "promptKey": null,
+      "promptVersion": null,
+      "createdAt": 1797476014.054732
+    }
+  ],
+  "missingGood": 1,
+  "priced": 223,
+  "provider": 223,
+  "unknown": [
+    {
+      "id": "6dc73c56-3fe3-4efd-9406-e3a55cda5f83",
+      "traceId": "0616f2f6-5424-4751-88c9-558b60083ff8",
+      "userId": "gateway-user",
+      "spaceId": "gateway-space",
+      "conversationId": "trace-unknown",
+      "scene": "KB_QA",
+      "modelId": "unknown-local",
+      "routeType": "PRIMARY",
+      "promptTokens": 7,
+      "completionTokens": 3,
+      "totalTokens": 10,
+      "usageSource": "PROVIDER",
+      "promptUnitPrice": 0,
+      "completionUnitPrice": 0,
+      "costMicros": 0,
+      "latencyMs": 0,
+      "cacheHit": false,
+      "outcome": "SUCCESS",
+      "errorCode": null,
+      "promptKey": null,
+      "promptVersion": null,
+      "createdAt": 1797476014.055735
+    }
+  ],
+  "transaction": [
+    {
+      "id": "trace-rollback",
+      "outerMessagesBeforeRollback": 2,
+      "outerMessagesAfterRollback": 0,
+      "usageRowsAfterRollbackDelta": 1,
+      "recorderSpringProxy": true,
+      "answer": "ok:primary-local"
+    }
+  ]
+}

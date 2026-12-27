@@ -1,0 +1,35 @@
+{
+  "historical": {
+    "total": 77,
+    "answerable": 67,
+    "refusal": 10,
+    "first_doc": 65,
+    "any_doc_at_5": 67
+  },
+  "gateway": {
+    "B/primary-5xx": {
+      "logical_requests": 30,
+      "upstream_attempts": 60
+    },
+    "B/primary-timeout": {
+      "logical_requests": 30,
+      "upstream_attempts": 60
+    },
+    "C/primary-5xx": {
+      "logical_requests": 30,
+      "upstream_attempts": 34
+    },
+    "C/primary-timeout": {
+      "logical_requests": 30,
+      "upstream_attempts": 34
+    }
+  },
+  "transaction": {
+    "id": "trace-rollback",
+    "outerMessagesBeforeRollback": 2,
+    "outerMessagesAfterRollback": 0,
+    "usageRowsAfterRollbackDelta": 1,
+    "recorderSpringProxy": true,
+    "answer": "ok:primary-local"
+  }
+}

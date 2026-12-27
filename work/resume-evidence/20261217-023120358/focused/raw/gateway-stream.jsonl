@@ -1,0 +1,3 @@
+{"id":"stream-before-first-1","scenario":"before-first","pieces":[],"firstMs":null,"latencyMs":417.3346,"signal":"ON_ERROR","exception":"reactor.core.Exceptions$RetryExhaustedException: Retries exhausted: 1/1","duplicateCount":0,"valid":false}
+{"id":"stream-before-first-2","scenario":"before-first","pieces":[],"firstMs":null,"latencyMs":203.388901,"signal":"ON_ERROR","exception":"reactor.core.Exceptions$RetryExhaustedException: Retries exhausted: 1/1","duplicateCount":0,"valid":false}
+{"id":"stream-before-first-3","scenario":"before-first","pieces":[],"firstMs":null,"latencyMs":208.9535,"signal":"ON_ERROR","exception":"reactor.core.Exceptions$RetryExhaustedException: Retries exhausted: 1/1","duplicateCount":0,"valid":false}

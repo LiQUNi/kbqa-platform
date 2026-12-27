@@ -1,0 +1,19 @@
+Baseline commit
+334a1b6ef099c4722961ef287bc28df4fb99905b
+Working tree
+?? KBQA-代码审计.md
+Runtime
+Access is denied.
+Apache Maven 3.9.16 (2bdd9fddda4b155ebf8000e807eb73fd829a51d5)
+Maven home: D:\app\Maven\apache-maven-3.9.16
+Java version: 21.0.11, vendor: Oracle Corporation, runtime: D:\app\JDK
+Default locale: zh_CN, platform encoding: UTF-8
+OS name: "windows 11", version: "10.0", arch: "amd64", family: "windows"
+OS Microsoft Windows NT 10.0.26200.0
+Logical CPU 16
+AMD Ryzen 7 8845HS w/ Radeon 780M Graphics
+Docker engine
+
+failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.
+16405549056
+2026-12-17T02:52:30.7661856Z
