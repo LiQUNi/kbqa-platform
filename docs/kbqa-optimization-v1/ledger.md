@@ -750,3 +750,25 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 措辞更正（依用户要求）：复核状态登记为“用户已查看 7 条 / 未查看 172 条”，明确未查看不等于不通过；AI 自查覆盖单列，不冒充人工复核。
 - 状态：HEAD=8d0f692；未 push/merge/tag/release/deploy。S1-B 数据与记录已入库，S1-AC-02/04 仍为部分覆盖、不记通过。
 - 下一动作：等待用户决定是否启动 S1-C（涉及指标实现与 10 元预算内的对照重跑）。
+
+<a id="cp-025"></a>
+## CP-025 S1-C 授权与工作卡（指标实现与未改造对照）
+
+触发：S1-B 提交后询问“是否现在开始 S1-C”，用户答复“开始 S1-C”。
+
+### 授权与已知偏离
+
+- 用户原文：“开始 S1-C”。范围为 [plan](stages/s1-corpus-eval/plan.md) 的 S1-C 批次：指标实现、手算单测、同协议未改造对照重跑；付费调用沿用 S1 预算上限 10 元（CP-019），提交仅本地。
+- 已知偏离（如实登记）：plan 要求 S1-C 前置为“S1-B 验收及证据已复核”，当前用户已查看 7/179、其余未查看；用户已明确要求开始 S1-C。因此本批**不把 S1-AC-02/04 视为通过**，S1-C 也不得据此宣称数据已全面复核。
+
+### 工作卡
+
+- 入口/调用链：`com.kbqa.eval`（EvalCase/EvalSetLoader/EvalRunner）→ `KnowledgeBaseService.searchChunks` → 检索结果；新协议数据 `docs/kbqa-optimization-v1/data/eval/{dev,holdout,qrels,protocol,split-manifest}.json(l)`。新入口只读这些文件，不替换既有 `eval/eval_set.jsonl` 读取路径。
+- 允许文件（初始范围，首个动作前用实际类名收敛并在本卡补全）：`src/main/java/com/kbqa/eval/` 下新增指标类与协议常量、EvalCase/EvalSetLoader 的兼容增量、EvalRunner 的检索评测与多轮支持、EvalReport 的指标字段；`src/test/java/com/kbqa/eval/` 对应单测与手算对照；`docs/kbqa-optimization-v1/eval/` 下对照报告与逐题轨迹。排除：其他业务模块、pom 依赖变更、Prompt/检索策略调参、Holdout 调参、.env、在用库/卷。
+- 输入/输出：输入为冻结的 Dev/Holdout 与 qrels、协议 K=5；输出为逐题命中轨迹（JSONL）、聚合指标（Recall/Precision/MRR/nDCG、多跳完整覆盖、旧 Hit@5 另报）、P95 延迟与零分母/IDCG=0 计数。
+- 验收映射：S1-AC-05（手算可反证：零分母、重复 chunk、多跳缺一证据）与 S1-AC-06（同协议未改造对照可复跑、保存代码/数据/模型/Prompt 配置与逐题轨迹）；S1-AC-03/04 只补运行证据，不因本批改判。
+- 数据 owner 与不变量：语料/标注为冻结输入（hash 已记录），本批不得改动 dev/holdout/qrels；如必须改数据须回到 S1-B 并重新冻结。
+- 环境与隔离：默认 memory 词法检索（0 成本）先跑通；LIVE 调用仅在同协议对照需要时按 10 元上限执行，超 8 元停止新增调用并记录。
+- 风险与退出：chunk 与证据的映射口径若不成立会导致 Recall 失真——先做映射验证样例再跑全量；无法可靠映射时写阻塞检查点，不用近似相似度冒充命中。
+
+下一动作：读取 `KnowledgeBaseService.searchChunks` 与 EvalRunner 实际返回结构，收敛为具体文件清单，补全本工作卡后开始实现。
