@@ -1,5 +1,6 @@
 package com.kbqa.kb;
 
+import com.kbqa.audit.SecurityAuditService;
 import com.kbqa.kb.entity.*;
 import com.kbqa.user.JwtAuthFilter;
 import org.springframework.http.HttpStatus;
@@ -16,10 +17,13 @@ public class KnowledgeBaseController {
 
     private final KnowledgeBaseService kbService;
     private final PermissionService permissionService;
+    private final SecurityAuditService audit;
 
-    public KnowledgeBaseController(KnowledgeBaseService kbService, PermissionService permissionService) {
+    public KnowledgeBaseController(KnowledgeBaseService kbService, PermissionService permissionService,
+                                   SecurityAuditService audit) {
         this.kbService = kbService;
         this.permissionService = permissionService;
+        this.audit = audit;
     }
 
     @PostMapping("/spaces")
@@ -92,9 +96,12 @@ public class KnowledgeBaseController {
                                          @RequestParam(defaultValue = "true") boolean dryRun) {
         String userId = currentUserId();
         if (!permissionService.canAdmin(spaceId, userId)) {
+            audit.record("RECONCILE_DOCUMENTS", "SPACE", spaceId, SecurityAuditService.OUTCOME_DENIED, null);
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "需要管理员权限");
         }
         IndexReconciler.Report report = kbService.reconcile(spaceId, dryRun);
+        audit.record("RECONCILE_DOCUMENTS", "SPACE", spaceId, SecurityAuditService.OUTCOME_SUCCESS,
+                "dryRun=" + dryRun + ", anomalies=" + report.anomalies().size());
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("spaceId", report.spaceId());
         body.put("dryRun", report.dryRun());
@@ -126,9 +133,14 @@ public class KnowledgeBaseController {
         String spaceId = kbService.findDocumentSpaceId(documentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "无权访问该文档"));
         if (!permissionService.canWrite(spaceId, userId)) {
+            audit.record("ROLLBACK_VERSION", "DOCUMENT", documentId, SecurityAuditService.OUTCOME_DENIED,
+                    "versionNo=" + versionNo + ", spaceId=" + spaceId);
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权回滚文档");
         }
-        return toVersionMap(kbService.rollbackToVersion(documentId, versionNo));
+        DocumentVersion rolledBack = kbService.rollbackToVersion(documentId, versionNo);
+        audit.record("ROLLBACK_VERSION", "DOCUMENT", documentId, SecurityAuditService.OUTCOME_SUCCESS,
+                "versionNo=" + versionNo + ", spaceId=" + spaceId);
+        return toVersionMap(rolledBack);
     }
 
     /**
@@ -192,6 +204,8 @@ public class KnowledgeBaseController {
                                          @RequestBody Map<String, String> request) {
         String userId = currentUserId();
         if (!permissionService.canAdmin(spaceId, userId)) {
+            audit.record("ADD_MEMBER", "SPACE", spaceId, SecurityAuditService.OUTCOME_DENIED,
+                    "target=" + request.get("userId"));
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "需要管理员权限");
         }
         String newUserId = request.get("userId");
@@ -200,6 +214,8 @@ public class KnowledgeBaseController {
             throw new IllegalArgumentException("userId 不能为空");
         }
         var member = permissionService.addMember(spaceId, newUserId, role);
+        audit.record("ADD_MEMBER", "SPACE", spaceId, SecurityAuditService.OUTCOME_SUCCESS,
+                "target=" + newUserId + ", role=" + role);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", member.getId());
         m.put("spaceId", member.getSpaceId());
@@ -213,9 +229,13 @@ public class KnowledgeBaseController {
                                             @PathVariable String userId) {
         String currentUserId = currentUserId();
         if (!permissionService.canAdmin(spaceId, currentUserId)) {
+            audit.record("REMOVE_MEMBER", "SPACE", spaceId, SecurityAuditService.OUTCOME_DENIED,
+                    "target=" + userId);
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "需要管理员权限");
         }
         permissionService.removeMember(spaceId, userId);
+        audit.record("REMOVE_MEMBER", "SPACE", spaceId, SecurityAuditService.OUTCOME_SUCCESS,
+                "target=" + userId);
         return Map.of("status", "removed");
     }
 

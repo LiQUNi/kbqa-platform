@@ -57,7 +57,8 @@ class S5PermissionMatrixTest {
         kbService = mock(KnowledgeBaseService.class);
         qaService = mock(KbQaService.class);
         messageRepo = mock(KbMessageRepository.class);
-        kbController = new KnowledgeBaseController(kbService, permissions);
+        kbController = new KnowledgeBaseController(kbService, permissions,
+                mock(com.kbqa.audit.SecurityAuditService.class));
         qaController = new KbQaController(qaService, permissions, mock(DocumentRepository.class),
                 mock(DocumentVersionRepository.class), mock(ChunkRepository.class), messageRepo);
         authenticate(USER_A);

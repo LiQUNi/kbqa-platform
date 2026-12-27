@@ -1,5 +1,6 @@
 package com.kbqa.api;
 
+import com.kbqa.audit.SecurityAuditService;
 import com.kbqa.config.ModelRegistry;
 import com.kbqa.gateway.GatewayProperties;
 import com.kbqa.gateway.ModelRouteService;
@@ -31,15 +32,18 @@ public class AdminModelController {
     private final ModelRegistry modelRegistry;
     private final PricingCalculator pricing;
     private final GatewayProperties properties;
+    private final SecurityAuditService audit;
 
     public AdminModelController(ModelRouteService routeService,
                                 ModelRegistry modelRegistry,
                                 PricingCalculator pricing,
-                                GatewayProperties properties) {
+                                GatewayProperties properties,
+                                SecurityAuditService audit) {
         this.routeService = routeService;
         this.modelRegistry = modelRegistry;
         this.pricing = pricing;
         this.properties = properties;
+        this.audit = audit;
     }
 
     @GetMapping("/models")
@@ -55,12 +59,17 @@ public class AdminModelController {
     @PutMapping("/models/{routeKey}")
     public ModelRouteService.RouteView update(@PathVariable String routeKey,
                                               @RequestBody Map<String, String> body) {
-        return routeService.update(routeKey, body.get("primary"), body.get("fallbacks"));
+        ModelRouteService.RouteView view = routeService.update(routeKey, body.get("primary"), body.get("fallbacks"));
+        audit.record("UPDATE_MODEL_ROUTE", "MODEL_ROUTE", routeKey,
+                SecurityAuditService.OUTCOME_SUCCESS,
+                "primary=" + body.get("primary") + ", fallbacks=" + body.get("fallbacks"));
+        return view;
     }
 
     @PostMapping("/models/reload")
     public Map<String, Object> reload() {
         routeService.reload();
+        audit.record("RELOAD_MODEL_ROUTES", "MODEL_ROUTE", "all", SecurityAuditService.OUTCOME_SUCCESS, null);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("status", "reloaded");
         result.put("routes", routeService.listRoutes());

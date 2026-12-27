@@ -1,5 +1,6 @@
 package com.kbqa.api;
 
+import com.kbqa.audit.SecurityAuditService;
 import com.kbqa.gateway.PromptTemplateService;
 import com.kbqa.gateway.entity.PromptTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,9 +24,11 @@ import java.util.Map;
 public class AdminPromptController {
 
     private final PromptTemplateService promptTemplateService;
+    private final SecurityAuditService audit;
 
-    public AdminPromptController(PromptTemplateService promptTemplateService) {
+    public AdminPromptController(PromptTemplateService promptTemplateService, SecurityAuditService audit) {
         this.promptTemplateService = promptTemplateService;
+        this.audit = audit;
     }
 
     @GetMapping("/prompts")
@@ -40,12 +43,17 @@ public class AdminPromptController {
     public Map<String, Object> create(@RequestBody Map<String, String> body) {
         PromptTemplate created = promptTemplateService.createVersion(
                 body.get("key"), body.get("content"), body.get("description"));
+        audit.record("CREATE_PROMPT_VERSION", "PROMPT", body.get("key"),
+                SecurityAuditService.OUTCOME_SUCCESS, "version=" + created.getVersion());
         return view(created);
     }
 
     @PostMapping("/prompts/{key}/activate")
     public Map<String, Object> activate(@PathVariable String key, @RequestParam Integer version) {
-        return view(promptTemplateService.activate(key, version));
+        PromptTemplate activated = promptTemplateService.activate(key, version);
+        audit.record("ACTIVATE_PROMPT", "PROMPT", key, SecurityAuditService.OUTCOME_SUCCESS,
+                "version=" + version);
+        return view(activated);
     }
 
     private Map<String, Object> view(PromptTemplate template) {

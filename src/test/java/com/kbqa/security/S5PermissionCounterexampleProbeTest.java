@@ -98,7 +98,8 @@ class S5PermissionCounterexampleProbeTest {
                 new UsernamePasswordAuthenticationToken("user-1", "n/a", List.of()));
         KnowledgeBaseService kbService = mock(KnowledgeBaseService.class);
         when(kbService.findDocumentSpaceId("doc-missing")).thenReturn(Optional.empty());
-        KnowledgeBaseController controller = new KnowledgeBaseController(kbService, mock(PermissionService.class));
+        KnowledgeBaseController controller = new KnowledgeBaseController(kbService,
+                mock(PermissionService.class), mock(com.kbqa.audit.SecurityAuditService.class));
 
         assertThatThrownBy(() -> controller.getVersions("doc-missing"))
                 .isInstanceOf(ResponseStatusException.class)

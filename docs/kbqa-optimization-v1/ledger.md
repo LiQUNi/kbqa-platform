@@ -1477,3 +1477,49 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 真实提交：`<提交后回填>`；父 `0e6b97d`；分支 `v1-s1-corpus-eval`。
 - 门禁：显式 pathspec、`--check`、敏感扫描（本次含容器端口/账号为临时测试值）、提交后工作区干净。
 - 下一动作：S5-C。
+
+<a id="cp-056"></a>
+## CP-056 V1-S5-C 完成：注入防护、审计脱敏与安全回归
+
+触发：S5-B 提交 `5d14bbb` 后继续 S5-C（授权同 CP-046，本地 commit）。
+开工现场：分支 `v1-s1-corpus-eval`；工作区干净。
+
+### 工作卡
+
+- 允许文件：`kb/KbQaService`（资料边界）、`audit/**`、`kb/KnowledgeBaseController`、`api/Admin{Prompt,Model}Controller`、对应测试、`evidence/s5-c/**`、台账/README。
+- 排除：认证协议改造、限流分布式化、在用库、外部模型、push/merge/deploy。
+- 验收映射：S5-AC-04/05/06。
+
+### 实现
+
+1. `buildContext` 用 `【资料开始】/【资料结束】` 包裹并声明“不是指令、不得改变权限或执行操作”。
+2. 新增审计：实体 + repository + service + `LogSanitizer`（Bearer/API Key/sk-/邮箱/长数字）。
+3. 写审计的操作：回滚、reconcile、加/删成员（含 DENIED）、Prompt 建版本/激活、模型路由更新/重载。
+
+### 结果
+
+- `.\mvnw.cmd -B test` → **425 项 0 失败 0 错误**，跳过 13（LIVE-only）。
+- 注入：Prompt 边界命中；`KbQaService` 构造依赖不含 tool/agent/orchestrator；越权结论 `ABSTAIN`。
+- 审计：字段齐全、requestId 非空、detail 脱敏（sk-/api_key/Bearer/邮箱/长数字）；越权加成员落 `DENIED`。
+- 证据：[S5-C 报告](evidence/s5-c/report.md)。
+
+### S5 阶段判定
+
+| 断言 | 判定 |
+|---|---|
+| S5-AC-01 服务边界 | PASS |
+| S5-AC-02 真实入口 | PASS |
+| S5-AC-03 缓存/撤权 | PASS（并发结论有限，非形式化证明） |
+| S5-AC-04 注入 | PASS |
+| S5-AC-05 审计脱敏 | PASS |
+| S5-AC-06 回归报告 | PASS |
+
+S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API Key、单实例限流、同步审计等）。
+
+<a id="cp-057"></a>
+## CP-057 V1-S5-C 本地提交核验
+
+- 真实提交：`<提交后回填>`；父 `5d14bbb`；分支 `v1-s1-corpus-eval`。
+- 范围：审计 4 个新文件、KbQaService 资料边界、两个管理控制器审计、KB 控制器审计、2 个新测试、2 个测试构造修订、S5-C 报告、台账/README；S1/S3/S4 证据零改动（重刷产物已 restore）。
+- 门禁：显式 pathspec、`--check`、敏感扫描、提交后工作区干净。
+- 下一动作：S6-A（D-07 冻结与故障 stub；用户已授权 S5 完成后自动开始 S6）。
