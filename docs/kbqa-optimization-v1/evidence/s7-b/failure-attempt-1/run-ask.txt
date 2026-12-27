@@ -1,0 +1,20 @@
+[INFO] Building ��֪ʶ�ռ��ʴ����ĵ��汾����ϵͳ 1.0.0-SNAPSHOT
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+[S7-B] scenario=ask tier=1 round=1 n=763 err=0.0000 p50=17.9 p95=33.9 p99=45.8 gate=true
+[S7-B] scenario=ask tier=1 round=2 n=706 err=0.0000 p50=28.6 p95=34.1 p99=36.2 gate=true
+[S7-B] scenario=ask tier=1 round=3 n=594 err=0.0000 p50=31.1 p95=35.5 p99=38.8 gate=true
+[S7-B] scenario=ask tier=5 round=1 n=2513 err=0.0000 p50=38.6 p95=52.4 p99=59.3 gate=true
+[S7-B] scenario=ask tier=5 round=2 n=1748 err=0.0000 p50=53.9 p95=74.6 p99=89.6 gate=true
+[S7-B] scenario=ask tier=5 round=3 n=1365 err=0.0000 p50=68.0 p95=96.0 p99=110.3 gate=true
+[S7-B] scenario=ask tier=10 round=1 n=696 err=0.0000 p50=165.4 p95=307.4 p99=30158.1 gate=false
+[S7-B] scenario=ask tier=10 round=2 n=850 err=0.0000 p50=177.4 p95=280.1 p99=30097.5 gate=false
+[S7-B] scenario=ask tier=10 round=3 n=1010 err=0.0000 p50=194.3 p95=300.1 p99=332.7 gate=true
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 297.1 s <<< FAILURE! -- in com.kbqa.perf.S7BLoadTest
+[ERROR] com.kbqa.perf.S7BLoadTest.runFrozenLoadProtocol -- Time elapsed: 254.7 s <<< FAILURE!
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+[ERROR] Failures:
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.2:test (default-test) on project kbqa-platform: There are test failures.
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

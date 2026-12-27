@@ -1,0 +1,14 @@
+[INFO] Building ��֪ʶ�ռ��ʴ����ĵ��汾����ϵͳ 1.0.0-SNAPSHOT
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+[S7-B] scenario=ask tier=1 round=1 n=646 err=0.0000 p50=26.2 p95=41.7 p99=57.5 gate=true
+[S7-B] scenario=ask tier=1 round=2 n=696 err=0.0000 p50=28.3 p95=35.5 p99=44.0 gate=true
+[S7-B] scenario=ask tier=1 round=3 n=577 err=0.0000 p50=31.0 p95=39.1 p99=50.0 gate=true
+[S7-B] scenario=ask tier=5 round=1 n=2424 err=0.0000 p50=40.1 p95=55.0 p99=69.5 gate=true
+[S7-B] scenario=ask tier=5 round=2 n=1744 err=0.0000 p50=53.1 p95=76.9 p99=90.1 gate=true
+[S7-B] scenario=ask tier=5 round=3 n=1334 err=0.0000 p50=71.0 p95=98.6 p99=111.8 gate=true
+[S7-B] scenario=ask tier=10 round=1 n=1137 err=0.0000 p50=172.9 p95=284.1 p99=313.5 gate=true
+[S7-B] scenario=ask tier=10 round=2 n=998 err=0.0000 p50=199.2 p95=326.8 p99=355.7 gate=true
+[S7-B] scenario=ask tier=10 round=3 n=877 err=0.0000 p50=225.1 p95=369.2 p99=409.7 gate=true
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 256.0 s -- in com.kbqa.perf.S7BLoadTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

@@ -33,6 +33,10 @@ spring:
     driver-class-name: ${SPRING_DATASOURCE_DRIVER_CLASS_NAME:org.h2.Driver}
     username: ${SPRING_DATASOURCE_USERNAME:${H2_USERNAME:sa}}
     password: ${SPRING_DATASOURCE_PASSWORD:${H2_PASSWORD:}}
+    hikari:
+      # S7-B 压测发现：问答外层事务持连接期间，用量落库 REQUIRES_NEW 需第二条连接；
+      # 默认池 10 在并发 10 时两倍需求=20 会耗尽并等待 30s。池按 >= 2×目标并发+余量配置。
+      maximum-pool-size: ${DB_MAX_POOL_SIZE:24}
   h2:
     console:
       enabled: ${H2_CONSOLE:false}

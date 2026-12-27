@@ -1,0 +1,48 @@
+{
+  "runId" : "s7-ask-f6f82554",
+  "scenario" : "ask",
+  "gitSha" : "c91164d93b0d66429a76b3c35b1630e40e2deb09",
+  "gitDiffHash" : "0ee9659c93bbd8895bd4903b157e5f5b880246db0275b39d32c691245d24ccf7",
+  "corpusManifestSha256" : "aa9c6782172ae1d4634576ad8f69781a44f16b2be3f7acdb2f6f8efbb5d6fb5b",
+  "corpusDocs" : 16,
+  "documentsInSpace" : 14,
+  "chunkRowsInSpace" : 37,
+  "spaceMasked" : "m-d0fdf91f32ff",
+  "questionIds" : [ "bag-001", "bag-002", "bag-003", "bag-004", "bag-005", "bag-006", "bag-007", "bag-008", "bag-009", "bag-010" ],
+  "questionFileSha256" : "8cfd6d7f1e8d359bceaba9419e3fcf0f42e23e2c37c11f5de848f02b488674d2",
+  "retrievalMode" : "hybrid",
+  "rerankMode" : "off",
+  "chunking" : "legacy",
+  "topK" : 5,
+  "promptStoreEnabled" : false,
+  "modelMode" : "stub",
+  "models" : [ "deepseek-v4-flash" ],
+  "cacheEnabled" : false,
+  "warmup" : "2s",
+  "steady" : "20s",
+  "rounds" : 3,
+  "tiers" : [ 1, 5, 10 ],
+  "k6Version" : "v0.54.0",
+  "k6BinarySha256" : "f732b5b9234d6daabe6e9f0d51908056e0da21a4e68892b0347daebd1cc0c13e",
+  "stubImplSha256" : "29f723c474a5e6d1705bdbc1e5d5cc3f056add19ed61e8b311f7fc39362576a8",
+  "observabilityLogLevel" : "WARN",
+  "rawSampleFormat" : "compact-per-request-jsonl.gz",
+  "appPort" : 65259,
+  "dbName" : "jdbc:h2:mem:s7perf",
+  "jvmArgs" : [ ],
+  "javaVersion" : "21.0.11",
+  "thresholds" : {
+    "errorRateMax" : 0.01,
+    "search" : {
+      "10" : [ 1200, 2400 ],
+      "5" : [ 600, 1200 ],
+      "1" : [ 300, 600 ]
+    },
+    "ask" : {
+      "10" : [ 4000, 8000 ],
+      "5" : [ 2000, 4000 ],
+      "1" : [ 1000, 2000 ]
+    },
+    "note" : "P95/P99 单位 ms，按 D-08 冻结；任一轮超限即该档 gate 失败"
+  }
+}

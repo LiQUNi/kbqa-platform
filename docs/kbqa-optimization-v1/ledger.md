@@ -1772,3 +1772,38 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 
 - 现场：分支 `v1-s1-corpus-eval`，base `60eb0e6`；LIVE 调用 0 次/费用 0 元；未 push/merge/tag/deploy。
 - 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 核查 → 本地提交并核验 SHA → 进入 S7-B（编写 k6/seed/stub 脚本，按 D-08 跑 stub 全档位与 LIVE 小样本，生成 manifest、原始样本与性能报告）；若任一必选失败或外部依赖不满足，停在该阶段登记阻塞，不进入 S8。
+
+<a id="cp-069"></a>
+## CP-069 V1-S7-B 完成：固定负载全档位（含瓶颈修复）与 LIVE 小样本
+
+触发：CP-068（S7-A `c91164d`）后执行 S7-B；严格按 D-08 冻结协议（`stages/s7-performance-ci/performance/load-test-plan.md`）与 S7 授权，不改阈值。
+
+### 工作卡
+
+- 允许文件：`scripts/performance/{k6-load.js,questions-s7.json}`、`kbqa/perf/S7BLoadTest`、`kbqa/perf/S7BLiveSampleTest`、`evidence/s7-b/**`、`load-test-plan.md` §7 变更登记、`application.yml` 连接池必要修复、台账与 README 锚点。
+- 排除：改 S4/S5/S6 业务规则、改事务传播/计费不变量、放宽 D-08 阈值、启用缓存、调用未知供应商、push/merge/tag/deploy、在用库/卷。
+- 白名单外必要修复：`spring.datasource.hikari.maximum-pool-size: ${DB_MAX_POOL_SIZE:24}`（根因见下）；S7-B 测试上下文同值并写入 manifest。
+
+### 执行与结果
+
+- 环境/数据：Ryzen 7 8845HS 8C/16T、15.28GB、Win11、JDK21、Boot 3.4.4；16 篇模拟 corpus 入单一私有空间=14 文档（同名 v1/v2 合并为版本）+37 chunk 行；固定 10 题（`bag-001..010`）；`hybrid/off/legacy/topK5`、cache 关闭、temperature=0、stub max-tokens=256；压测期观测日志 WARN；k6 v0.54.0（zip sha256 B1B1…0A2DAC，二进制不入库）；原始 k6 JSON 仅在 target，逐请求紧凑样本 `.jsonl.gz` 入库（18 个文件）。
+- 检索 only（stub 无 LLM）：c=1/5/10 合并 P50/P95/P99 = 4.23/6.91/12.79、3.78/5.89/7.47、5.57/8.03/10.29 ms；错误率全 0；3/3 轮全过（阈值 300/600、600/1200、1200/2400）。
+- 问答 stub（端到端）：修复后 c=1/5/10 合并 P50/P95/P99 = 29.17/38.15/49.71、49.36/88.64/100.89、194.80/338.17/382.51 ms；错误率全 0；3/3 轮全过（阈值 1000/2000、2000/4000、4000/8000）。冷启动探针见报告（search 首请求 ~1.07s、ask ~1.82s，后续收敛）。
+- **首轮失败（保留 `failure-attempt-1/`）**：ask c=10 r1/r2 P99≈30.1s 超 8000ms；复现捕获 `HikariPool-1 - Connection is not available, request timed out after 30014ms (total=10, active=10, idle=0, waiting=0)`；根因：问答外层事务持 1 连接，`UsageRecorder.record`（REQUIRES_NEW）需第 2 连接，默认池 10 在并发 10 时 20 条需求耗尽并等 30s，超时被吞仍返回 200；修复：池上限 24（2×并发+余量），不改事务/计费/阈值；重测全过。
+- LIVE 小样本（单独报告）：5 题 + 1 预热丢弃、1 VU 串行、主 `deepseek-v4-pro`（未触发备用）、`temperature=0/max-tokens=512`；5/5 HTTP 200 且 ANSWERED，错误率 0，P50 2150ms/P95 3490ms（n=5，无硬 SLO）；tokens prompt 6762/completion 737；测量 80 757 + 预热 13 311 = **94 068 微元（0.094068 元）**，单请求最高 18 252 微元；≤1.00 元/安全线 0.80 元，`costUnknown=false`。
+- 预算账：S6 新预算已用 0.655591 元 + 本次 0.094068 元 = **0.749659 元**（新增 5 元余额约 4.25 元；旧账 13.505881/15 元独立不混）。
+- 残余：37 chunk 小语料、单实例 H2、外部模型 stub 注入在测试进程；ask 写库扩展性有限（c10 吞吐递减），池/2 并发上限与把用量落库移出外层事务列入后续；不将本轮数字外推生产容量。
+- 全量回归（默认条件跳过负载项，不记通过）：**469 项 0 失败 0 错误 16 跳过**；`eval/**` 零改动。
+
+### 判定与现场
+
+| 断言 | 本批判定 |
+|---|---|
+| S7-AC-01 Trace 可关联 | PASS（承 S7-A） |
+| S7-AC-02 指标看板可解释 | 部分（Prometheus 抓取已实测；Grafana 查询/故障演示待 S7-C） |
+| S7-AC-03 协议与隔离可重跑 | PASS |
+| S7-AC-04 性能报告完整 | PASS |
+| S7-AC-05/06 | 未开始（S7-C 执行；AC-05 外部分支保护无远端授权，仅能交步骤并保持未完成；AC-06 依赖 S0–S7 全通过且 S4-AC-05 人工抽检待用户确认） |
+
+- 现场：分支 `v1-s1-corpus-eval`，base `c91164d`；LIVE 费 0.094068 元；未 push/merge/tag/deploy。
+- 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 核查 → 本地提交并核验 SHA → S7-C（CI 门禁与故意失败记录、Grafana/故障演示、核心证据索引）；若 S7 末尾存在未满足必选（AC-05 外部/AC-06 前置），停在该阶段登记阻塞，不进入 S8。

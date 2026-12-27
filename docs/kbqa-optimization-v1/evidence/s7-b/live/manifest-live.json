@@ -1,0 +1,22 @@
+{
+  "runId" : "s7-live-a4b88972",
+  "scenario" : "live-small",
+  "gitSha" : "c91164d+worktree",
+  "corpusDocs" : 16,
+  "spaceMasked" : "m-d3ea2368",
+  "questionIds" : [ "bag-001", "bag-002", "bag-003", "bag-004", "bag-005" ],
+  "retrievalMode" : "hybrid",
+  "rerankMode" : "off",
+  "chunking" : "legacy",
+  "models" : [ "deepseek-v4-pro", "deepseek-v4-flash" ],
+  "route" : "kb_qa primary=deepseek-v4-pro fallbacks=deepseek-v4-flash",
+  "temperature" : 0,
+  "maxTokens" : 512,
+  "concurrency" : 1,
+  "warmupRequests" : 1,
+  "measuredRequests" : 5,
+  "budgetMicros" : 1000000,
+  "safetyStopMicros" : 800000,
+  "singleRequestMaxMicros" : 200000,
+  "endedAt" : "2026-12-27T19:07:49.284217400Z"
+}

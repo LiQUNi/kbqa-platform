@@ -17,6 +17,7 @@
 | 语料 | 冻结的 S1 模拟语料：`docs/kbqa-optimization-v1/data/corpus-manifest.json` 所列 16 个模拟文档（含 v1/v2 发布手册与 OTA 退改/行李/会员等，全部为模拟/脱敏数据，无真实企业或个人数据）；入库后实际 chunk 数、文档 hash、manifest hash 写入每轮 manifest，跨轮不一致即作废该轮 |
 | 数据归属与清理 | 全部为合成/模拟语料；仅存在于进程内 H2 与内存向量库；每轮结束停止进程即销毁；不写用户仓库外目录；如产生临时文件仅限 `target/` 与 `docs/kbqa-optimization-v1/evidence/`，清理只针对本轮已核验资源 |
 | 负载工具 | k6 v0.54.0（Windows amd64 官方 release zip，下载到 `target/tools/k6/`，不提交二进制；sha256 写入 manifest）。选 k6 而非 JMeter：单二进制、脚本即代码、可输出 JSON 原始样本。若 S7-B 无法取得该二进制，追加阻塞检查点，不临时换成未冻结工具 |
+| 压测期日志与样本格式（S7-B 正式测量前补充） | 压测期间 `logging.level.com.kbqa.observability.http/qa=WARN`，避免同步控制台日志 I/O 扭曲系统开销（trace 能力由 S7-A 单独证明）；k6 `--out json` 全量文件仅临时写入 `target/s7b-tmp/`，解析为逐请求紧凑样本 `raw/*.jsonl`（timeMs/durationMs/status，含全部失败请求；入库为 `.jsonl.gz` 以控制体积）后保存为证据；分位用该逐请求样本重算 |
 
 ## 2. 工作负载与场景（冻结）
 
@@ -24,7 +25,7 @@
 |---|---|---|---|---|---|---|
 | R（检索 only） | 检索/上下文开销 | 检索接口（不触发模型调用；使用固定 10 题、`topK=5`） | 1 / 5 / 10 | 2 s | 20 s | 3 轮/档位 |
 | S（问答 stub，端到端） | 系统开销（含安全过滤、DB、检索、Prompt、网关、引用/信任校验、stub LLM） | `POST /api/kb/spaces/{spaceId}/ask`，固定 10 题循环，`conversationId` 每 VU 独立、每轮新建空间避免历史串扰 | 1 / 5 / 10 | 2 s | 20 s | 3 轮/档位 |
-| L（LIVE 小样本） | 单列真实外部模型延迟/成本/成功率，不作系统能力外推 | 同 S 接口，5 道固定可答题 | 1 | 1 个请求（丢弃） | 5 个请求/轮 | 1 轮（不重复调参） |
+| L（LIVE 小样本） | 单列真实外部模型延迟/成本/成功率，不作系统能力外推 | 同 S 接口，5 道固定可答题（S7-B 执行前明确生成参数：production 路由主 `deepseek-v4-pro` 备 `deepseek-v4-flash`、`temperature=0`、`max-tokens=512`、内置 Prompt） | 1 | 1 个请求（丢弃延迟，但费用计入预算） | 5 个请求/轮 | 1 轮（不重复调参） |
 
 - 固定 10 题（dev.jsonl 中可答、全部合成/模拟政策）：`bag-001, bag-002, bag-003, bag-004, bag-005, bag-006, bag-007, bag-008, bag-009, bag-010`（S7-B 可改为固定 10 题集合，但须在运行前写入 manifest，已冻结后不得按结果更换）。
 - 固定 5 题（LIVE）：上述列表前 5 题。
@@ -81,3 +82,10 @@ S7-B 脚本在每轮前后写入 `evidence/s7-b/manifests/<runId>.json`，至少
   3. 保存 stub/live 证据、应用日志片段（脱敏）与 manifest；
   4. 汇总为 `evidence/s7-b/report.md`；S7-C 再汇总核心验收索引。
 - 不在正式协议外挑轮次/挑样本；失败轮次仍纳入报告。
+
+## 7. S7-B 执行期变更登记（阈值未改）
+
+- **首轮失败（保留）**：ask 场景 c=10 第 1/2 轮出现 P99≈30.1s 超 8000ms 阈值（P95≈300ms、错误率 0），结果与原始样本保留在 `evidence/s7-b/failure-attempt-1/`。
+- **根因**：问答外层 `@Transactional` 持有 1 条 Hikari 连接；`UsageRecorder.record` 为 `REQUIRES_NEW` 需第 2 条连接。默认 `maximum-pool-size=10` 在并发 10 时需要 20 条连接，池耗尽后等待 `connectionTimeout=30000ms` 超时，异常被 UsageRecorder 吞掉故仍 HTTP 200，但尾延迟 30s。
+- **修复**：仅调整连接池上限 `spring.datasource.hikari.maximum-pool-size=${DB_MAX_POOL_SIZE:24}`（满足 2×并发上限 10 + 余量），不改事务传播/S6 计费不变量、不改负载、不改阈值；测试上下文同值并写入 manifest `hikariMaximumPoolSize`。
+- **残余**：若并发继续增大超过池/2 仍可能复现嵌套连接等待；后续如需更高并发，需评估把用量落库移出外层事务或在生产库按 2×并发配置连接池。修复后按原协议重跑全部档位并覆盖 `results-ask.json`，失败首轮仍保留。
