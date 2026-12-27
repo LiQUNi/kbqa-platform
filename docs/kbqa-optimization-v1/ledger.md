@@ -627,3 +627,114 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 
 - 分支 v1-s1-corpus-eval，HEAD=12d9cd2；2 个 modified（ledger、README）+ 21 个新增文件，共 23 项，全部位于 docs/kbqa-optimization-v1/；src/pom 零改动；无 stash/reset/clean。
 - 状态：READY_TO_COMMIT。下一动作：按 23 项显式清单暂存、核查 staged diff/check/stat 与敏感内容后本地提交（不 push），提交后追加 SHA 检查点并进入 S1-B。
+
+<a id="cp-021"></a>
+## CP-021 S1-A 本地提交完成
+
+触发：CP-020 提交门执行后的真实提交核验（同一停点）。
+
+- 实际提交：04581b89fe6d9235689e71bf282fc6d9b1ac95a6（父12d9cd2），分支 v1-s1-corpus-eval，23 个文件、1390 插入/1 删除；全部位于 docs/kbqa-optimization-v1/，src/pom 零改动。
+- 暂存与检查：由显式 23 项清单生成 pathspec 文件，校验 actual/missing/extra 全为 0 后 `git add --pathspec-from-file`；`git diff --cached --check` 退出 0；敏感格式扫描命中 0；提交后工作区干净。
+- 状态：HEAD=04581b8；未 push/merge/tag/release/deploy；未 stash/reset/clean。
+
+<a id="cp-022"></a>
+## CP-022 S1-B 数据构建、拆分冻结与人工复核待办
+
+触发：S1-B 语料补齐、标注、拆分与冻结完成；提交门之前的人工复核阻塞（同一停点）。
+
+### 产出
+
+| 文件 | 职责 |
+|---|---|
+| data/corpus/*.md（9 份） | S1-B 新增纯合成政策文档，正文首行含虚构声明：行李超售、酒店取消、发票结算、会员优惠券、个人信息请求、特殊旅客、保险签证、改签更名、质检录音 |
+| data/corpus-manifest.json | 扩展到 16 份文档 / 14 个家族，逐份 hash、来源类型、模拟声明位置、unknown 日期 |
+| data/eval/evidence-sections.json | 人工选定 73 个章节→事实映射（14 份入库文档） |
+| eval/tools/build-section-evidence.mjs | 机械生成 evidence.jsonl（行号、标题链、摘录、hash），避免手写错位 |
+| data/eval/evidence.jsonl | 73 条证据，行号与 hash 与语料逐条一致 |
+| data/eval/dev.jsonl / holdout.jsonl | 179 条标注用例（Dev 133 / Holdout 46） |
+| data/eval/qrels.jsonl | 179 条 qrels（每条被引证据 grade=3） |
+| data/eval/split-manifest.json | 14 个家族左右两侧归属；Dev/Holdout 文件 hash 冻结，frozenAt=2026-12-27 |
+| data/eval/protocol.json | 6 个评分空间映射与 seedDocKeys 顺序 |
+| eval/review-checklist.html、eval/review-checklist.md | 179 条人工复核材料：HTML 可点选判定并导出 JSON，Markdown 为纵向排版（无表格、原文字块保留换行） |
+| eval/annotation-guideline.md、eval/dataset-card.md | 协议补充（证据生成规则、grade 规则）与真实规模/覆盖/缺口/冻结状态 |
+
+### 校验结果
+
+- `validate-dataset.mjs --root .`：16 文档 / 73 证据 / 179 用例（dev 133、holdout 46）/ 179 qrels，**errors 0**；冻结后逐字节比对 dev/holdout 文件 hash 通过。
+- `--self-test`：基线零错误，23 个负例全部命中预期错误码。
+- 近重复检查：Dev 与 Holdout 交叉 3-gram Jaccard ≥0.8 命中 0。
+- 标签覆盖：fact 6、policy 66、procedure 27、numeric 100、table 17、multi-hop 15、version-conflict 11、paraphrase 6、trap 8、no-answer 15、multi-turn 6，全部达到 annotation-guideline 第 6.1 节下限。
+- `verify-deliverables.mjs`：614 链接/锚点、113 JSON/JSONL、189 项源输入 hash 通过，凭据命中 0。
+
+### 验收判定
+
+- S1-AC-01（来源完整）：16 份登记、hash 一致、模拟/公开分标，**PASS（限定于本演示语料）**；缺口为文档数低于建议 20–40、公开来源仅 1 份摘要且无快照，已登记 dataset-card。
+- S1-AC-02（标注可追溯）：schema、证据定位、qrels 与引用完整性可机器校验；**逐题人工审阅未完成（复核数 0），不记 PASS**。
+- S1-AC-03（拆分无泄漏）：按家族拆分、近重复 0、hash 冻结与访问规则齐备，**PASS**。
+- S1-AC-04（覆盖与复核）：类别覆盖达标、可答比例 164/179；人工复核数量与一致率未产生，**不记 PASS**。
+- S1-AC-05/06 未开始（S1-C）。
+
+### Git 与现场
+
+- 分支 v1-s1-corpus-eval，HEAD=04581b8；本轮 9 项修改 + 12 项新增，共 21 项，全部位于 docs/kbqa-optimization-v1/；src/pom 零改动；未暂存、未提交。
+- 当前状态 **BLOCKED**：S1-AC-02/04 依赖用户逐条独立复核（D-02）。按 AGENTS 批次完成门禁，未复核前不做本地提交，也不进入 S1-C（S1-C 前置为「S1-B 验收及证据已复核」）。
+
+下一动作：用户按 review-checklist.md 复核 179 条并回填判定；实施者登记复核数量/一致率、按修改项修订（递增 annotationRevision）、重新冻结 hash，再复核门禁后本地提交并进入 S1-C。
+
+复核方式决定（同一停点）：用户选择“全量逐条复核 179 条”，并明确**不允许**在复核完成前并行推进 S1-C 代码与测试。因此在收到复核结果前本批次保持 BLOCKED，不新增代码、不跑对照、不提交。
+
+<a id="cp-023"></a>
+## CP-023 S1-B 复核结果登记与 8 条修订
+
+触发：用户给出 trav-001 至 trav-007 的复核结论，并要求实施者对 trav-007 之后逐条自查；已完成自查、修订、重新冻结与重新校验（同一停点）。
+
+### 复核口径与结果
+
+| 项 | 结果 |
+|---|---|
+| 用户已查看 | 7 条：trav-001 至 trav-006 通过；trav-007 修改（结论正确但参考事实未列 48–72 小时区间 10% 收费） |
+| 用户未查看 | 172 条：状态为“未查看”，不是“不通过”；不得据此推断质量 |
+| 实施者自查（AI 审阅） | 179 条（其中 165 通过、7 修改）；**计入 AI 审阅，不计入人工复核**（annotation-guideline 第 9 节） |
+| 修订条数 | 8 条，均递增 annotationRevision 并写 revisionNote |
+
+### 修订清单
+
+| ID | 触发 | 修订 |
+|---|---|---|
+| trav-007 | 人工 | 参考事实补全 72 小时免收、48–72 小时 10% 两档并加入版本依据 ev-refund-001；revision 2 |
+| trav-009 | AI | 补入 ev-refund-001，使“现行 V2.0”有原文支持；revision 2 |
+| htl-013 | AI | 首问与 htl-002 重复，改写首问；revision 2 |
+| inv-013 | AI | 首问与 inv-005 重复，改写首问；revision 2 |
+| mbr-015 | AI | 原“白金卡是否 4 次免费改期”语料可答（金卡及以上每年 2 次），不属错误前提，替换为语料未覆盖的“积分能否转让”；revision 2 |
+| spx-009 | AI | 首问与 spx-002 完全相同，改写首问；revision 2 |
+| ins-009 | AI | 9 小时不能整除 4 小时导致档位歧义，改为 8 小时并写明赔付 400 元；revision 2 |
+| tkt-009 | AI | 追问答案改为显式区间映射（3 天属 24 小时至 7 天）；revision 2 |
+
+### 复核方法（可复查）
+
+- 数字一致性：脚本逐条比对参考事实数字与证据行区间原文，164 条可答题全部覆盖；剩余 5 条命中均为题面/追问取值（60、12、3）或算术推导（400＝200×2、250＝100+150），已逐条人工确认无原文冲突。
+- 语义一致性：逐条比对参考事实与证据章节事实摘要，并对 handbook §4、regulatory §2、escalation §3/§4、refund §1 等 12 处回读原文确认。
+- 拒答题：逐条确认所问内容不在对应空间语料内，或仅有历史版本、或前提错误。
+- 重复检查：跨拆分近重复 0；同拆分内 3 组首问重复已改写。
+
+### 重新冻结与校验
+
+- dev.jsonl sha256=30b657b5…c40c43；holdout.jsonl sha256=acc307b7…e6fd55；split-manifest 已更新 frozenAt=2026-12-27。
+- `validate-dataset.mjs`：16 文档 / 73 证据 / 179 用例（dev 133、holdout 46）/ 181 qrels，**errors 0**。
+- 复核材料已按修订结果重新生成：review-checklist.html、review-checklist.md；新增 review-record.md。
+
+### 自测覆盖（全量，可复跑）
+
+- 结构/字段/枚举/引用完整性：179 用例、73 证据、16 文档，errors 0；schema 负例 23 个全部命中，基线零错误。
+- hash 一致性：16/16 语料文件、73/73 证据行区间逐字节重算一致；dev/holdout 冻结 hash 与文件一致。
+- 数字一致性：164/164 可答题脚本比对；5 处差异均为题面取值（60、12、3）或算术推导（400=200×2、250=100+150），无原文冲突。
+- 语义一致性：179 条逐条比对，12 处措辞敏感条款回读原文；拒答题 15/15 逐条确认。
+- 拆分：跨拆分近重复 0；同拆分首问重复 3 组已改写。
+
+### 验收判定（不掩饰缺口）
+
+- S1-AC-02/04 要求“逐题人工审阅”并登记复核数量与一致率；当前用户已查看 7 条、剩余 172 条未查看，**只登记为部分覆盖，不记通过**。AI 审阅单独登记，不冒充人工。
+- S1-AC-01、S1-AC-03 维持 PASS（见 CP-022）。
+- 依用户要求：如实登记“已查看 7 条 / 未查看 172 条”与自测覆盖后继续推进，不把未查看写成通过、不把 AI 审阅写成人工复核。
+
+下一动作：按显式清单暂存并本地提交 S1-B；S1-C 是否启动仍需用户确认（此前要求复核完成前不并行）。

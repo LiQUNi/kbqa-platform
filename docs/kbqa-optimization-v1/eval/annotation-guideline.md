@@ -20,11 +20,14 @@
 | 文件 | 内容 | 生产批次 |
 |---|---|---|
 | `data/corpus-manifest.json` | 语料来源登记：docKey、路径、hash、来源类型、日期、版本、适用范围 | S1-A 建骨架，S1-B 补齐 |
-| `data/eval/evidence.jsonl` | 证据条目：原文位置与内容 hash | S1-A 样例，S1-B 全量 |
+| `data/corpus/*.md` | S1-B 新增的纯合成政策文档（模拟） | S1-B |
+| `data/eval/evidence-sections.json` | 人工选定“哪个章节支持哪条事实”（证据来源） | S1-B |
+| `data/eval/evidence.jsonl` | 证据条目：原文位置与内容 hash，由 `tools/build-section-evidence.mjs` 生成，不手改 | S1-A 样例，S1-B 全量 |
 | `data/eval/dev.jsonl` / `holdout.jsonl` | 标注用例，按拆分分文件 | S1-A 样例，S1-B 全量 |
 | `data/eval/qrels.jsonl` | 用例→证据的相关等级 0–3 | S1-A 样例，S1-B 全量 |
 | `data/eval/split-manifest.json` | 文档家族与拆分归属、冻结 hash | S1-B |
 | `data/eval/protocol.json` | 指标协议、空间映射、K 值与冻结版本 | S1-A 建，S1-C 使用 |
+| `eval/review-checklist.md` | 人工复核清单（按家族分组，供复核人逐条判定） | S1-B |
 
 JSONL 为 UTF-8（无 BOM）、一行一对象、行尾 LF；空行不计入行数。文件 hash 以文件字节计算 sha256。
 
@@ -87,7 +90,9 @@ qrels 等级（整数）：
 | 1 | 相关但不足以支撑（背景、原则性表述） |
 | 0 | 已判定不相关但被标注者显式排除的候选（用于反例记录，不参与 Recall 分子） |
 
-可答题至少一条 `grade>=2`；多跳题按“全部必需证据至少各一条 `grade>=3` 或 `2`”登记，缺一条即标注不完整。不可答题 `evidenceIds` 必须为空数组，并填写 `expectedRefusalReason`。
+本数据集（s1.0）的 164 条可答题中，每条被引用证据都直接支撑其对应的参考事实，因此 qrels 统一为 `grade=3`；`grade=0–2` 尚未使用，若后续引入“相关但不充分”的证据必须逐条标注并说明原因。可答题至少一条 `grade>=2`；多跳题按“全部必需证据至少各一条 `grade>=3` 或 `2`”登记，缺一条即标注不完整。不可答题 `evidenceIds` 必须为空数组，并填写 `expectedRefusalReason`。
+
+`evidence.jsonl` 的行号、标题链、摘录与 hash 由 `tools/build-section-evidence.mjs` 从 `evidence-sections.json` 机械生成；语料变更后必须重新生成并跑校验器，不允许手改生成结果。
 
 ## 6. 用例字段与标注规则
 
@@ -144,7 +149,7 @@ qrels 等级（整数）：
 
 ## 9. 人工复核流程
 
-1. 标注完成后由 AI 生成复核清单（每条含问题、参考事实、证据原文与行号、qrels、建议判定）。
+1. 标注完成后由 AI 生成复核清单（[review-checklist.md](review-checklist.md)，每条含问题、参考事实、证据原文与行号、qrels、判定列）。
 2. 用户逐条确认“通过 / 需修改 / 拒绝”，修改项须写原因。
 3. 记录：复核人、复核时间、复核题数、通过数、修改数、拒绝数、一致率（首轮通过率 = 通过数 / 复核题数）。
 4. 未复核的条目在 dataset-card 记为“未复核”，不得在验收中声明已人工复核。

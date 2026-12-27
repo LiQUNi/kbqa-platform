@@ -1,94 +1,107 @@
 # S1 数据集卡片（dataset-card）
 
-本卡片记录 S1 数据集的事实性说明：来源构成、规模、覆盖、标注与复核状态、已知缺口和使用限制。状态更新只反映实际完成情况，未完成的部分明确写“未完成”，不以计划代替事实。协议规则见 [annotation-guideline](annotation-guideline.md)。
+本卡片记录 S1 数据集的事实性说明：来源构成、规模、覆盖、标注与复核状态、已知缺口和使用限制。状态只反映实际完成情况，未完成的部分明确写“未完成”。协议规则见 [annotation-guideline](annotation-guideline.md)。
 
 ## 1. 定位与免责
 
 - 业务定位：OTA 退改政策演示（D-01，ledger CP-019）。**所有制度性数字均为虚构测试数据或公开法规摘要，不代表任何企业真实政策，也不构成法律意见。**
 - 不含真实客户数据、真实订单、真实个人信息；不声称真实企业接入。
 
-## 2. 来源构成（S1-A 已登记）
+## 2. 来源构成
 
-| docKey | 文件 | 类型 | 版本 | 生命周期 | 说明 |
-|---|---|---|---|---|---|
-| employee-handbook | docs/demo-data/employee-handbook.md | simulated | unknown | current | 脱敏演示手册；账号权限、事件、文档管理 |
-| release-manual-v1/release-manual | docs/demo-data/release-manual-v1/release-manual.md | simulated | 1.0 | historical | 发布冻结期 16:00 的历史版本 |
-| release-manual-v2/release-manual | docs/demo-data/release-manual-v2/release-manual.md | simulated | 2.0 | current | 同名文档新版本（冻结期 18:00） |
-| travel-ota/refund-change-policy-v1/refund-change-policy | docs/demo-data/travel-ota/refund-change-policy-v1/refund-change-policy.md | simulated | V1.0 | historical | 免服务费时限 48 小时 |
-| travel-ota/refund-change-policy-v2/refund-change-policy | docs/demo-data/travel-ota/refund-change-policy-v2/refund-change-policy.md | simulated | V2.0 | current | 免服务费时限 72 小时 |
-| travel-ota/customer-service-escalation | docs/demo-data/travel-ota/customer-service-escalation.md | simulated | unknown | current | P0/P1/P2 分级与纠错流程 |
-| travel-ota/regulatory-baseline | docs/demo-data/travel-ota/regulatory-baseline.md | public-summary | unknown | current | 旅游法与在线旅游经营规定的摘要，保留 4 条公开链接，访问日期 2026-09-10 |
+| docKey | 类型 | 版本 | 生命周期 | 说明 |
+|---|---|---|---|---|
+| employee-handbook | simulated | unknown | current | 脱敏演示手册；账号权限、事件、文档管理 |
+| release-manual-v1/release-manual | simulated | 1.0 | historical | 发布冻结期 16:00 的历史版本 |
+| release-manual-v2/release-manual | simulated | 2.0 | current | 同家族现行版（冻结期 18:00） |
+| travel-ota/refund-change-policy-v1/refund-change-policy | simulated | V1.0 | historical | 免服务费时限 48 小时 |
+| travel-ota/refund-change-policy-v2/refund-change-policy | simulated | V2.0 | current | 免服务费时限 72 小时 |
+| travel-ota/customer-service-escalation | simulated | unknown | current | P0/P1/P2 分级与纠错流程 |
+| travel-ota/regulatory-baseline | public-summary | unknown | current | 旅游法与在线旅游经营规定摘要，4 条公开链接，访问日期 2026-09-10 |
+| ops/baggage-and-oversale | simulated | V1.0 | current | 行李额、超重费、超售与延误赔付 |
+| ops/hotel-cancellation-guarantee | simulated | V1.2 | current | 取消违约金、担保预付、到店无房 |
+| ops/invoice-and-settlement | simulated | V2.1 | current | 发票时限、退款到账、对账 |
+| ops/loyalty-and-coupon | simulated | V3.0 | current | 会员等级、积分、优惠券叠加 |
+| ops/privacy-data-request | simulated | V1.1 | current | 个人信息请求时限与例外 |
+| ops/special-passenger-service | simulated | V1.0 | current | 特殊旅客申请时限与承运限制 |
+| ops/insurance-and-visa-assist | simulated | V1.0 | current | 保险生效、理赔协助、签证时限 |
+| ops/ticket-change-and-name-correction | simulated | V2.0 | current | 改签费用、更名与误机 |
+| ops/quality-audit-and-recording | simulated | V1.0 | current | 录音留存、质检抽样与导出 |
 
-目录中的 `docs/demo-data/README.md` 与 `docs/demo-data/travel-ota/README.md` 是说明文件，不进入语料清单。同一文档家族的两个版本（release-manual、refund-change-policy）各自单独登记，用于版本冲突题。
+9 份 `ops/*` 文档为 S1-B 新增的纯合成政策文档（D-01 补充授权），每份正文首行含虚构声明。逐份 hash、来源 URL、日期与 unknown 字段见 [corpus-manifest](../data/corpus-manifest.json)。
 
-逐份 hash、来源 URL、采集日期与 unknown 字段见 [corpus-manifest](../data/corpus-manifest.json)。
+## 3. 规模（S1-B 冻结）
 
-## 3. 规模
-
-| 项 | 当前 | 目标 | 状态 |
+| 项 | 实际值 | 建议/要求 | 状态 |
 |---|---|---|---|
-| 文档数 | 7（其中 2 组是同家族的版本对） | 建议 20–40 | 低于建议值，缺口见第 5 节 |
-| 文档家族 | 5 | — | — |
-| 题目总数 | 6 条样例（S1-A），全量待 S1-B | 150–180（D-02） | 未完成（S1-B） |
-| Dev / Holdout | 样例 4 / 2 | Holdout 25%–30% | 未完成（S1-B） |
-| 可答 / 不可答 | 样例 5 / 1 | 不可答 ≥15 | 未完成（S1-B） |
-| 证据条目 | 5 | — | 样例（S1-A） |
+| 文档数 | 16 | 建议 20–40 | 低于建议值，缺口见第 5 节 |
+| 文档家族 | 14 | — | 两个家族各有历史/现行版本对 |
+| 题目总数 | 179 | 150–180（D-02） | 达标 |
+| Dev / Holdout | 133 / 46（Holdout 25.7%） | 25%–30% | 达标 |
+| 可答 / 不可答 | 164 / 15 | 不可答 ≥15 | 达标 |
+| 证据条目 | 73 | — | 覆盖 14 份入库文档 |
+| qrels | 179 条（1 条/证据引用） | 可答题至少 1 条 grade≥2 | 达标 |
 
-旧 `eval/eval_set.jsonl` 的 77 条题目作为复用来源（`source=existing-eval`），迁移时必须补齐证据定位与 qrels 后才能计入新协议；未补齐前不计入上表总量。
+旧 `eval/eval_set.jsonl` 的 77 条题目未迁移进新协议（缺证据定位与 qrels），未计入上表；迁移须逐题补证据后再入册。
 
-## 4. 覆盖矩阵（题型标签）
+## 4. 覆盖矩阵（题型标签，多标签允许重复计数）
 
-| 标签 | 要求 | 当前（样例） | 状态 |
+| 标签 | 要求 | 实际 | 状态 |
 |---|---|---|---|
-| fact | ≥6 | 1 | 未完成 |
-| policy | ≥6 | 3 | 未完成 |
-| procedure | ≥6 | 1 | 未完成 |
-| numeric | ≥6 | 5 | 未完成 |
-| table | ≥6 | 0 | 未完成 |
-| multi-hop | ≥10 | 0 | 未完成 |
-| version-conflict | ≥10 | 0 | 未完成 |
-| paraphrase | ≥6 | 0 | 未完成 |
-| trap | ≥6 | 0 | 未完成 |
-| no-answer | ≥15 | 1 | 未完成 |
-| multi-turn | ≥6 | 0 | 未完成 |
+| fact | ≥6 | 6 | 达标 |
+| policy | ≥6 | 66 | 达标 |
+| procedure | ≥6 | 27 | 达标 |
+| numeric | ≥6 | 100 | 达标 |
+| table | ≥6 | 17 | 达标 |
+| multi-hop | ≥10 | 15 | 达标 |
+| version-conflict | ≥10 | 11 | 达标 |
+| paraphrase | ≥6 | 6 | 达标 |
+| trap | ≥6 | 8 | 达标 |
+| no-answer | ≥15 | 15 | 达标 |
+| multi-turn | ≥6 | 6 | 达标（执行需 S1-C 的 runner 多轮支持） |
 
 ## 5. 已知缺口
 
-1. 文档数 7 份（5 个家族），低于建议 20–40；S1-B 将在模拟标志下新增纯合成政策文档以承载独立证据（D-01 补充），新增文档不会包含真实企业资料。
-2. 题量尚未达到 150–180；不得用批量生成未核验题目填补。
-3. 表格类与多轮类题目当前为零，需要新的语料片段（表格、上下文依赖提问）支撑。
-4. 公开来源仅 1 份摘要（4 条链接），第三方政策页未做快照；如需扩充公开语料，必须保留采集日期与链接，未核验部分标 unknown。
-5. 历史版本语料仅 2 个家族；版本冲突题的上限受此约束。
+1. 文档 16 份，低于建议 20–40；补文档会引入新的模拟内容，是否继续扩语料需用户决定，不擅自扩。
+2. 公开来源仅 1 份摘要（4 条链接），无第三方页面快照；摘要与法规原文的逐条比对未做，标 unknown 的字段不猜测。
+3. 历史版本家族只有 2 个（release-manual、refund-change-policy），版本冲突题上限受此约束。
+4. 多轮题 6 条已标注 `turns`，但现有 EvalRunner 只支持单轮；S1-C 需补多轮执行能力，否则该题型只有标注、没有运行证据。
+5. 独立人工复核尚未完成（见第 6 节）；未复核前 S1-AC-02/04 不记通过。
+6. 指标实现与对照重跑未开始（S1-C）。
 
 ## 6. 人工复核状态
 
 | 项 | 值 |
 |---|---|
 | 独立人工复核人 | 用户本人（D-02，CP-019） |
-| 已复核题数 | 0 |
-| 首轮通过率 | 未计算（无复核样本） |
-| AI 审阅 | 与人工复核分开统计，不计入上表 |
+| 用户已查看 | 7 / 179（trav-001 至 trav-006 通过，trav-007 修改） |
+| 用户未查看 | 172 / 179（状态为“未查看”，不是“不通过”） |
+| 实施者自查（AI 审阅） | 179 条（其中 165 通过、7 修订），**不计入人工复核** |
+| 修订条数 | 8（人工触发 1、AI 触发 7），`annotationRevision` 递增并写原因 |
+| 已查看部分通过率 | 6/7（85.7%）；全量人工通过率尚未产生 |
 
-在用户完成逐条确认前，任何验收都不得声明“已人工复核”。复核清单在 S1-B 产出后生成。
+明细与自测覆盖见 [review-record](review-record.md)，逐条清单见 [review-checklist.html](review-checklist.html)。在用户看完 179 条之前，任何验收不得声明“已人工复核”。
 
 ## 7. 拆分与泄漏控制
 
-- 拆分单位：文档家族 + 相似问题簇（3-gram Jaccard ≥ 0.8 视为同簇）。
-- Holdout 冻结后只用于最终评估；调参只读 Dev。
-- 冻结 hash 记录在 `data/eval/split-manifest.json`（S1-B 生成）。
-- 当前仅有 2 条 Holdout 样例且未冻结（`holdoutAccess.frozen=false`），因此尚无冻结后的泄漏面；S1-B 冻结时同时登记访问规则与文件 hash。
+- 拆分单位：文档家族 + 相似问题簇；同家族的历史版与现行版同侧。
+- 近重复检查：问题文本去标点后 3-gram Jaccard ≥ 0.8 判为同簇，脚本跨 Dev/Holdout 校验，当前 0 命中。
+- 冻结：`holdoutAccess.frozen=true`，`frozenAt=2026-12-27`；dev.jsonl 与 holdout.jsonl 的文件 hash 记录在 `split-manifest.json`，校验器逐字节比对。
+- 访问规则：调参、Prompt 与检索策略调整只读 Dev；Holdout 仅用于最终评估。若发生泄漏，登记事实并另建未见集。
 
 ## 8. 使用限制
 
-1. 数据集只用于本项目评测与演示，不用于对外宣称企业能力或生产质量。
+1. 仅用于本项目评测与演示，不用于对外宣称企业能力或生产质量。
 2. 旧 77 题历史 Hit@5 与新协议 Chunk 级 Recall@5 不可直接比较。
-3. 模拟语料的数字不得写入任何对外材料作为真实政策。
+3. 模拟语料数字不得写入对外材料作为真实政策。
 4. 评测运行需隔离环境与独立账号；LIVE 调用受预算限制（S1 上限 10 元）。
 
 ## 9. 版本
 
 | 字段 | 值 |
 |---|---|
-| datasetVersion | s1.0（未冻结，S1-B 冻结） |
-| protocolVersion | s1-annotation-v1 / s1-metrics-v1 |
-| 更新日期 | 2026-12-27（S1-A） |
+| datasetVersion | s1.0（2026-12-27 冻结） |
+| protocolVersion | s1-annotation-v1 / s1-metrics-v1（K=5） |
+| 语料快照 | corpusVersion s1.0（16 份文档） |
+| 生成方式 | `evidence.jsonl` 由 [build-section-evidence.mjs](tools/build-section-evidence.mjs) 从 `evidence-sections.json` 机械生成，不手改 |
+| 校验 | `validate-dataset.mjs`（0 错误）与 `--self-test`（23 个负例全部命中） |

@@ -17,7 +17,31 @@
       "seedDocKeys": [
         "travel-ota/refund-change-policy-v2/refund-change-policy",
         "travel-ota/customer-service-escalation",
-        "travel-ota/regulatory-baseline"
+        "travel-ota/regulatory-baseline",
+        "ops/ticket-change-and-name-correction",
+        "ops/hotel-cancellation-guarantee"
+      ]
+    },
+    "ops": {
+      "spaceName": "eval-ops",
+      "seedDocKeys": [
+        "ops/baggage-and-oversale",
+        "ops/invoice-and-settlement",
+        "ops/quality-audit-and-recording",
+        "ops/privacy-data-request"
+      ]
+    },
+    "member": {
+      "spaceName": "eval-member",
+      "seedDocKeys": [
+        "ops/loyalty-and-coupon"
+      ]
+    },
+    "service": {
+      "spaceName": "eval-service",
+      "seedDocKeys": [
+        "ops/special-passenger-service",
+        "ops/insurance-and-visa-assist"
       ]
     },
     "release": {

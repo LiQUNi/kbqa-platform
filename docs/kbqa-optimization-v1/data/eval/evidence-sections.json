@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0",
+  "items": [
+    { "evidenceId": "ev-refund-001", "docKey": "travel-ota/refund-change-policy-v2/refund-change-policy", "heading": "## 1. 文档信息", "factSummary": "退改规范 V2.0 编号 CS-REFUND-001，2026-09-01 生效" },
+    { "evidenceId": "ev-refund-002", "docKey": "travel-ota/refund-change-policy-v2/refund-change-policy", "heading": "## 2. 本次变更", "factSummary": "V2 将免平台服务费时限从 48 小时调整为 72 小时，并保留旧版本用于审计" },
+    { "evidenceId": "ev-refund-003", "docKey": "travel-ota/refund-change-policy-v2/refund-change-policy", "heading": "## 3. 基本原则", "factSummary": "退款以订单页与合同为准，服务费与不可退费用分开，客服不得承诺系统无法确认的金额" },
+    { "evidenceId": "ev-refund-004", "docKey": "travel-ota/refund-change-policy-v2/refund-change-policy", "heading": "## 4. 平台服务费规则", "factSummary": "72 小时以上免服务费；48–72 小时 10%；24–48 小时 15%；不足 24 小时 20%" },
+    { "evidenceId": "ev-refund-005", "docKey": "travel-ota/refund-change-policy-v2/refund-change-policy", "heading": "## 5. 台风和重大突发事件响应", "factSummary": "台风红色预警时 15 分钟内标记高优先级、12 小时内联系用户、24 小时内给出方案" },
+    { "evidenceId": "ev-refund-006", "docKey": "travel-ota/refund-change-policy-v2/refund-change-policy", "heading": "## 6. 改期与更换", "factSummary": "72 小时以上可免费改期一次；不足 72 小时按供应商规则；改期后再次取消按新日期计算" },
+    { "evidenceId": "ev-refund-007", "docKey": "travel-ota/refund-change-policy-v2/refund-change-policy", "heading": "## 7. 证据与留痕", "factSummary": "退改须记录申请时间、渠道、订单号、诉求、供应商反馈、费用明细、处理人与审批" },
+
+    { "evidenceId": "ev-release-001", "docKey": "release-manual-v2/release-manual", "heading": "## 1. 发布窗口", "factSummary": "周二/周四 20:00–23:00 发布；每周五 18:00 后进入变更冻结期" },
+    { "evidenceId": "ev-release-002", "docKey": "release-manual-v2/release-manual", "heading": "## 2. 发布前检查", "factSummary": "发布申请需变更内容/影响范围/回滚方案/验证清单/负责人，并完成容量检查与 7 天内恢复演练" },
+    { "evidenceId": "ev-release-003", "docKey": "release-manual-v2/release-manual", "heading": "## 3. 发布过程", "factSummary": "灰度 2% 观察 15 分钟、20% 观察 20 分钟；错误率 3 分钟超 0.5% 或 P95 超 1.5 秒即暂停" },
+    { "evidenceId": "ev-release-004", "docKey": "release-manual-v2/release-manual", "heading": "## 4. 回滚规则", "factSummary": "P0 故障 5 分钟内启动回滚决策、15 分钟内完成回滚；补偿脚本需预生产验证" },
+    { "evidenceId": "ev-release-005", "docKey": "release-manual-v2/release-manual", "heading": "## 5. 备份策略", "factSummary": "每天 03:00 全量备份、保留 45 天；每周日恢复演练由数据库与安全负责人共同确认" },
+
+    { "evidenceId": "ev-handbook-001", "docKey": "employee-handbook", "heading": "## 1. 账号与权限", "factSummary": "最小权限；权限默认 90 天、到期前 7 天提醒、转岗 3 个工作日内回收、离职当天全部回收" },
+    { "evidenceId": "ev-handbook-002", "docKey": "employee-handbook", "heading": "## 2. 数据分级", "factSummary": "公开/内部/机密三级；机密数据禁止上传公共网盘、个人邮箱或未经批准的外部大模型服务" },
+    { "evidenceId": "ev-handbook-003", "docKey": "employee-handbook", "heading": "## 3. 信息安全事件", "factSummary": "15 分钟内报告安全团队；P1 及以上 30 分钟内建群；事件结束后 5 个工作日内复盘" },
+    { "evidenceId": "ev-handbook-004", "docKey": "employee-handbook", "heading": "## 4. 文档与知识管理", "factSummary": "制度须标明负责人、生效日期、版本号；重大变更评审后发布，旧版本保留审计" },
+    { "evidenceId": "ev-handbook-005", "docKey": "employee-handbook", "heading": "## 5. 审批时限", "factSummary": "普通权限 1 个工作日内审批，生产写入 2 个工作日内；超时只提醒，不默认通过" },
+
+    { "evidenceId": "ev-cs-001", "docKey": "travel-ota/customer-service-escalation", "heading": "### P0 重大安全事件", "factSummary": "P0 需电话与值班群同时通知客服、研发、法务和公关" },
+    { "evidenceId": "ev-cs-002", "docKey": "travel-ota/customer-service-escalation", "heading": "### P1 大规模订单或系统异常", "factSummary": "P1 指影响超过 50 笔订单等，值班负责人 15 分钟内响应" },
+    { "evidenceId": "ev-cs-003", "docKey": "travel-ota/customer-service-escalation", "heading": "### P2 一般知识库或客诉问题", "factSummary": "P2 问题在工作时间 2 小时内响应" },
+    { "evidenceId": "ev-cs-004", "docKey": "travel-ota/customer-service-escalation", "heading": "## 2. 知识库答案纠错流程", "factSummary": "纠错流程六步：提交、确认版本、修订、重新索引并回滚验证、抽样提问、关联反馈" },
+    { "evidenceId": "ev-cs-005", "docKey": "travel-ota/customer-service-escalation", "heading": "## 3. 权限要求", "factSummary": "各角色最小可见范围；任何角色不得通过对话接口绕过空间权限读取文档" },
+    { "evidenceId": "ev-cs-006", "docKey": "travel-ota/customer-service-escalation", "heading": "## 4. 升级记录", "factSummary": "升级工单记录事件等级、时间、影响、负责人等；解决后 5 个工作日内复盘" },
+
+    { "evidenceId": "ev-reg-001", "docKey": "travel-ota/regulatory-baseline", "heading": "## 2. 合同与行程信息", "factSummary": "包价旅游合同应书面载明行程、服务标准费用与违约责任；版本不一致时提示人工核对" },
+    { "evidenceId": "ev-reg-002", "docKey": "travel-ota/regulatory-baseline", "heading": "## 3. 不可抗力与行程受影响", "factSummary": "不可抗力解除合同应扣除不可退费用后退还余款；不得直接解释为一定全额退或一定不退" },
+    { "evidenceId": "ev-reg-003", "docKey": "travel-ota/regulatory-baseline", "heading": "## 4. 信息展示与预订履行", "factSummary": "经营者应提供真实准确信息、区分自营与平台内经营者业务" },
+    { "evidenceId": "ev-reg-004", "docKey": "travel-ota/regulatory-baseline", "heading": "## 5. 评价、算法和个人信息", "factSummary": "保障正当评价权；收集个人信息应告知目的方式范围并取得同意；不得滥用大数据分析设置不公平交易条件" },
+    { "evidenceId": "ev-reg-005", "docKey": "travel-ota/regulatory-baseline", "heading": "## 6. 安全提示与救助", "factSummary": "应尽安全提示与保障义务；不可抗力或第三人致损害时应及时救助" },
+
+    { "evidenceId": "ev-bag-001", "docKey": "ops/baggage-and-oversale", "heading": "## 2. 免费行李额", "factSummary": "经济舱 20 千克、超级经济舱 25 千克、公务舱 32 千克；婴儿票可托运 10 千克" },
+    { "evidenceId": "ev-bag-002", "docKey": "ops/baggage-and-oversale", "heading": "## 3. 超重与超件收费", "factSummary": "超重 5 千克内 60 元、5–10 千克 120 元、超 10 千克每千克 20 元单件最高 600 元；第二件起每件 150 元" },
+    { "evidenceId": "ev-bag-003", "docKey": "ops/baggage-and-oversale", "heading": "## 4. 超售处置顺序", "factSummary": "先征集自愿改签（300 元现金或 500 元券）；无人自愿按到柜台先后；特殊旅客优先保障；强制改签 2 小时内安排并承担住宿" },
+    { "evidenceId": "ev-bag-004", "docKey": "ops/baggage-and-oversale", "heading": "## 5. 行李延误与破损", "factSummary": "延误超 6 小时可申请 200 元补贴；超 24 小时每天 100 元最高 500 元；破损须 7 天内申报" },
+    { "evidenceId": "ev-bag-005", "docKey": "ops/baggage-and-oversale", "heading": "## 6. 特殊行李", "factSummary": "乐器 100 厘米内可进客舱；宠物仅货舱且起飞前 4 小时停止收运；滑雪板自行车按 2 件计费" },
+
+    { "evidenceId": "ev-hotel-001", "docKey": "ops/hotel-cancellation-guarantee", "heading": "## 2. 取消时限与违约金", "factSummary": "7 天以上免费取消；3–7 天收首晚 50%；24 小时–3 天收首晚 100%；不足 24 小时或未入住收全额" },
+    { "evidenceId": "ev-hotel-002", "docKey": "ops/hotel-cancellation-guarantee", "heading": "## 3. 担保与预付", "factSummary": "担保订单 30 分钟内完成预授权；预付订单入住前 48 小时可免费改期一次；No-show 收全额" },
+    { "evidenceId": "ev-hotel-003", "docKey": "ops/hotel-cancellation-guarantee", "heading": "## 4. 到店无房处理", "factSummary": "优先安排同等级或更高替代酒店并承担差价；无法安排全额退款并补偿首晚房费 100%；3 个工作日内完成" },
+    { "evidenceId": "ev-hotel-004", "docKey": "ops/hotel-cancellation-guarantee", "heading": "## 5. 超售与升级", "factSummary": "超售按先到店先安排；金卡及以上可优先升级，不额外收费但不保证房型" },
+    { "evidenceId": "ev-hotel-005", "docKey": "ops/hotel-cancellation-guarantee", "heading": "## 6. 争议与留痕", "factSummary": "争议须退房后 15 天内提交；记录预订号等信息并留存 3 年" },
+
+    { "evidenceId": "ev-invoice-001", "docKey": "ops/invoice-and-settlement", "heading": "## 2. 发票开具时限", "factSummary": "电子发票行程结束后 48 小时内；纸质 10 个工作日内寄出；跨年发票次年 1 月 31 日前申请" },
+    { "evidenceId": "ev-invoice-002", "docKey": "ops/invoice-and-settlement", "heading": "## 3. 退款路径与到账时限", "factSummary": "平台余额实时；银行卡 1–3 工作日；信用卡 3–7 工作日；第三方 1–5 工作日；超 5000 元二次复核顺延 2 个工作日" },
+    { "evidenceId": "ev-invoice-003", "docKey": "ops/invoice-and-settlement", "heading": "## 4. 部分退款与优惠券退回", "factSummary": "优惠券退款后 24 小时内退回，过期券按剩余有效期折算；部分退款按比例扣减券面额不退现金" },
+    { "evidenceId": "ev-invoice-004", "docKey": "ops/invoice-and-settlement", "heading": "## 5. 退款失败处理", "factSummary": "失败自动重试 3 次；仍失败转人工，2 个工作日内联系用户" },
+    { "evidenceId": "ev-invoice-005", "docKey": "ops/invoice-and-settlement", "heading": "## 6. 对账与凭证", "factSummary": "每月 5 日前完成上月对账；差异超 100 元须书面说明" },
+
+    { "evidenceId": "ev-loyalty-001", "docKey": "ops/loyalty-and-coupon", "heading": "## 2. 会员等级与保级条件", "factSummary": "银卡 5 间夜/5000 元，金卡 15 间夜/20000 元，白金卡 30 间夜/50000 元；未达标降一级，次年 1 月 31 日生效" },
+    { "evidenceId": "ev-loyalty-002", "docKey": "ops/loyalty-and-coupon", "heading": "## 3. 积分获取与有效期", "factSummary": "消费 1 元 1 积分，机票 0.5 积分每元；有效期 24 个月滚动过期；500 积分起兑" },
+    { "evidenceId": "ev-loyalty-003", "docKey": "ops/loyalty-and-coupon", "heading": "## 4. 优惠券类型与叠加规则", "factSummary": "满减券与折扣券不可叠加，系统取优惠更高者；会员折扣可与会话券叠加但与促销券互斥" },
+    { "evidenceId": "ev-loyalty-004", "docKey": "ops/loyalty-and-coupon", "heading": "## 5. 会员权益", "factSummary": "金卡及以上优先客服接入等待不超过 60 秒，每年 2 次免费改期" },
+    { "evidenceId": "ev-loyalty-005", "docKey": "ops/loyalty-and-coupon", "heading": "## 6. 违规与风控", "factSummary": "同一设备 24 小时领券超 10 张或虚拟号批量注册，冻结 30 天并回收异常积分" },
+
+    { "evidenceId": "ev-privacy-001", "docKey": "ops/privacy-data-request", "heading": "## 2. 请求类型与响应时限", "factSummary": "查阅复制 15 个工作日、更正 10 个工作日、删除 30 个自然日、撤回同意 5 个工作日" },
+    { "evidenceId": "ev-privacy-002", "docKey": "ops/privacy-data-request", "heading": "## 3. 身份核验", "factSummary": "双因素核验：注册手机号验证码 + 最近订单号后四位；无法核验转人工视频核验" },
+    { "evidenceId": "ev-privacy-003", "docKey": "ops/privacy-data-request", "heading": "## 4. 数据范围与例外", "factSummary": "删除请求不适用于须留存 5 年的交易凭证；涉及第三方权利或投诉处理可延长 20 个自然日并书面告知" },
+    { "evidenceId": "ev-privacy-004", "docKey": "ops/privacy-data-request", "heading": "## 5. 第三方共享与告知", "factSummary": "向供应商共享订单必要信息须在隐私政策列明类别，不得共享支付卡号" },
+    { "evidenceId": "ev-privacy-005", "docKey": "ops/privacy-data-request", "heading": "## 6. 留痕与审计", "factSummary": "每次请求记录编号、核验方式、处理人、完成时间与拒绝理由，审计日志保留 3 年" },
+
+    { "evidenceId": "ev-special-001", "docKey": "ops/special-passenger-service", "heading": "## 2. 适用对象", "factSummary": "适用孕妇、轮椅旅客、无成人陪伴儿童、患病旅客、视听障碍旅客" },
+    { "evidenceId": "ev-special-002", "docKey": "ops/special-passenger-service", "heading": "## 3. 申请时限", "factSummary": "轮椅 48 小时、无陪儿童 24 小时、孕妇 32 周以上 72 小时、导盲犬 48 小时" },
+    { "evidenceId": "ev-special-003", "docKey": "ops/special-passenger-service", "heading": "## 4. 承运限制", "factSummary": "32 周内正常承运，32–36 周需 7 天内适航证明，36 周以上不承运；无陪儿童 5–12 岁每班最多 3 名；氧气担架提前 72 小时医疗审核" },
+    { "evidenceId": "ev-special-004", "docKey": "ops/special-passenger-service", "heading": "## 5. 现场保障与交接", "factSummary": "轮椅旅客优先登机、落地后 15 分钟内交付轮椅；无陪儿童须核对身份并签字" },
+    { "evidenceId": "ev-special-005", "docKey": "ops/special-passenger-service", "heading": "## 6. 拒绝运输与改签", "factSummary": "因承运限制被拒运时免费改签一次或全额退款，不收退票费" },
+
+    { "evidenceId": "ev-insurance-001", "docKey": "ops/insurance-and-visa-assist", "heading": "## 2. 保险产品与生效", "factSummary": "旅行意外险支付后次日 0 时生效至行程结束次日 24 时；延误险 4 小时起赔每满 4 小时 200 元单次最高 600 元" },
+    { "evidenceId": "ev-insurance-002", "docKey": "ops/insurance-and-visa-assist", "heading": "## 3. 理赔协助流程", "factSummary": "48 小时内报案；提交保单号等材料；保险公司 5 个工作日内初步结论，复杂案件不超 30 天" },
+    { "evidenceId": "ev-insurance-003", "docKey": "ops/insurance-and-visa-assist", "heading": "## 4. 签证材料与时限", "factSummary": "常规审核 10 个工作日、加急 3 个工作日；拒签凭拒签信可退签证服务费，使馆费用不退" },
+    { "evidenceId": "ev-insurance-004", "docKey": "ops/insurance-and-visa-assist", "heading": "## 5. 拒签退改规则", "factSummary": "因拒签取消行程，出发前 7 天以上免收平台服务费，不足 7 天按退改规范执行" },
+    { "evidenceId": "ev-insurance-005", "docKey": "ops/insurance-and-visa-assist", "heading": "## 6. 免责与边界", "factSummary": "平台只提供投保与材料协助，不承担保险责任，不得承诺理赔结果" },
+
+    { "evidenceId": "ev-ticket-001", "docKey": "ops/ticket-change-and-name-correction", "heading": "## 2. 改签时限与费用", "factSummary": "7 天以上免费；24 小时至 7 天 100 元；不足 24 小时 200 元；起飞后按误机处理" },
+    { "evidenceId": "ev-ticket-002", "docKey": "ops/ticket-change-and-name-correction", "heading": "## 3. 更名规则", "factSummary": "每航段可更名 1 次、修改不超 3 个字符、150 元每次、起飞前 4 小时提交；已值机不支持更名" },
+    { "evidenceId": "ev-ticket-003", "docKey": "ops/ticket-change-and-name-correction", "heading": "## 4. 联程与缺口程", "factSummary": "联程改签须整段同时改期；缺口程按两段独立规则计费" },
+    { "evidenceId": "ev-ticket-004", "docKey": "ops/ticket-change-and-name-correction", "heading": "## 5. 误机与 No-show", "factSummary": "误机后 2 小时内可候补，收 300 元误机费；超 2 小时按自愿退票" },
+    { "evidenceId": "ev-ticket-005", "docKey": "ops/ticket-change-and-name-correction", "heading": "## 6. 留痕", "factSummary": "改签与更名记录操作时间、费用明细、审批人与旅客确认" },
+
+    { "evidenceId": "ev-quality-001", "docKey": "ops/quality-audit-and-recording", "heading": "## 2. 录音留存期限", "factSummary": "音频 90 天、转写文本 2 年；投诉或赔付录音延长至 3 年" },
+    { "evidenceId": "ev-quality-002", "docKey": "ops/quality-audit-and-recording", "heading": "## 3. 质检抽样比例", "factSummary": "每月抽取 5%，入职 3 个月内新人抽取 20%" },
+    { "evidenceId": "ev-quality-003", "docKey": "ops/quality-audit-and-recording", "heading": "## 4. 评分维度与申诉", "factSummary": "准确性/合规性/同理心/效率各 25 分；7 个工作日内可申诉一次" },
+    { "evidenceId": "ev-quality-004", "docKey": "ops/quality-audit-and-recording", "heading": "## 5. 敏感信息脱敏", "factSummary": "导出须脱敏手机号、证件号、银行卡号；禁止外发到个人设备" },
+    { "evidenceId": "ev-quality-005", "docKey": "ops/quality-audit-and-recording", "heading": "## 6. 审计与导出", "factSummary": "导出须部门负责人审批，单次不超 200 条，记录保留 2 年" }
+  ]
+}
