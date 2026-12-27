@@ -1281,3 +1281,49 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 
 - 未执行 push/merge/tag/release/deploy；未做付费 LIVE；未改 S1 数据/qrels；未动在用库/卷/既有容器。
 - S3 阶段按 spec/plan 收尾完成；S4 及后续阶段需用户新授权。README 的“下一授权动作”不再引用 S3-B 检查点。
+
+<a id="cp-046"></a>
+## CP-046 V1-S4-A 开工与完成：D-05 冻结、claim 事实集与失败反例
+
+触发：用户“授权完整执行s4，s5，按照计划完全完成后自动开始s6”。本检查点合并 S4-A 工作卡、交付与判定。
+授权含义：按 S4/S5 plan 完成 A→B→C 全部强制断言，并在每批验收通过后做**本地 commit**；S5 完成后自动开始 S6；不含 push/merge/tag/release/deploy，不含付费 LIVE（S4/S5/S6 均可用本地确定性实现）。
+
+### 现场（开工重核）
+
+- 仓库 d:/project/ai-agent；分支 `v1-s1-corpus-eval`；HEAD=`d45b1b8`（S3-C 文档检查点）；`git status` 干净。
+- 已知偏离（如实保留）：S1-AC-02/04 人工逐题复核仍为部分覆盖、不记通过。本轮授权是用户在已知偏离下进入 S4 的显式决定。
+
+### 工作卡（S4-A）
+
+- 入口/调用链：`KbQaController.ask` → `KbQaService.ask`（检索 → Prompt → `ModelGateway` → `Citation` 落库）→ 响应 DTO。
+- 允许文件：`stages/s4-answer-trust/design/citation-validation.md`、`eval/claim-annotation-guideline.md`、`eval/s4-claim-fact-set.jsonl`、`stages/s4-answer-trust/data/synthetic-conflict-policy.md`、对应测试、`evidence/s4-a/**`、本台账与 README 锚点。
+- 排除：校验器实现、业务源码改动、S1 冻结数据/qrels/证据、`.env`、在用库/卷、付费调用、push/merge/deploy。
+- 验收映射：S4-AC-01～04 只交付设计子断言与反例；S4-AC-05/06 未开始；本批不把整 ID 记 PASS。
+
+### 交付与结果
+
+| 文件 | 职责 |
+|---|---|
+| design/citation-validation.md | D-05 冻结：来源权威/适用范围/生效时间/冲突转人工/拒答分类；claim 边结构；L0–L4 校验层次；状态与 reason 枚举；有界重生成（最多 1 次）与 P95 ≤ 50ms 目标 |
+| eval/claim-annotation-guideline.md | claim 级标注字段、SUPPORTED/UNSUPPORTED/PARTIAL/NOT_LOCATED 口径、状态汇总规则 |
+| eval/s4-claim-fact-set.jsonl | 19 个样本 / 18 条 claim，覆盖 numeric/condition/derived/unsupported/condition-expanded/version/conflict/no-evidence/clarify/generation-failure/invalid-citation，全部 AI 标注（不冒充人工） |
+| data/synthetic-conflict-policy.md | 同权威互斥的合成材料（周五 18:00 vs 20:00），首行声明非真实政策，不并入语料 |
+| src/test/.../S4ClaimFactSetTest | 19 样本自校验：ID/枚举/引用完整性、SUPPORTED 数字与条件逐字命中原文、冲突材料隔离、五状态覆盖 |
+| src/test/.../S4CounterexampleProbeTest | 4 个改造前反例：引用不按 claim 过滤、失败仍写引用与 confidence、旧版本直接引用、无 status 契约 |
+
+- 命令：`.\mvnw.cmd -B -Dtest="S4ClaimFactSetTest,S4CounterexampleProbeTest" "-Ds4.evidence=docs/kbqa-optimization-v1/evidence/s4-a" test` → **6 项 0 失败 0 错误**，BUILD SUCCESS。
+- 证据：[S4-A 报告](evidence/s4-a/report.md)、[counterexamples-before.json](evidence/s4-a/counterexamples-before.json)。
+- 成本/外部调用：0 元 / 0 次；冻结数据未改。
+
+### 判定
+
+- S4-AC-01～04：设计子断言与反例具备，**不记 PASS**；S4-AC-05/06 未开始。
+- 下一动作：按显式清单暂存并本地提交 S4-A → 进入 S4-B（校验器与安全输出接线）。
+
+<a id="cp-047"></a>
+## CP-047 V1-S4-A 本地提交核验
+
+- 真实提交：`<见提交后回填>`，父 `d45b1b8`，分支 `v1-s1-corpus-eval`。
+- 文件范围：9 个新增 + 2 个修改（ledger、README），全部位于 `docs/kbqa-optimization-v1/` 与 `src/test/java/com/kbqa/`；业务源码零改动。
+- 门禁：显式 pathspec 暂存（未用 `git add .`）；`git diff --cached --check`；敏感扫描；提交后工作区干净。
+- 下一动作：S4-B。

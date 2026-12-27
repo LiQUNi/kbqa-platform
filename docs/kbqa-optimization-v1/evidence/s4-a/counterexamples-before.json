@@ -1,0 +1,25 @@
+{
+  "kind" : "s4-counterexamples-before",
+  "revision" : "d45b1b8",
+  "observations" : [ {
+    "case" : "missing-status-contract",
+    "resultFields" : [ "messageId", "answer", "citations", "confidence", "retrievalScore", "conversationId", "scoreSource", "confidenceBasis", "rewrittenQuery", "rewriteVersion" ]
+  }, {
+    "case" : "unsupported-claim",
+    "answer" : "到店无房时全额退款，补偿首晚房费 100%，并另行赔付全部住宿费。[1]",
+    "citationCount" : 1,
+    "confidence" : "high",
+    "resultFields" : [ "messageId", "answer", "citations", "confidence", "retrievalScore", "conversationId", "scoreSource", "confidenceBasis", "rewrittenQuery", "rewriteVersion" ],
+    "claimLevelValidation" : false
+  }, {
+    "case" : "model-failure",
+    "answer" : "回答生成失败，请稍后重试。",
+    "citationCount" : 1,
+    "confidence" : "high",
+    "machineReadableStatus" : false
+  }, {
+    "case" : "stale-version",
+    "citedVersionIds" : [ "ver-old" ],
+    "versionRevalidatedAfterRetrieval" : false
+  } ]
+}
