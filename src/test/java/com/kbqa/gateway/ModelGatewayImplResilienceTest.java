@@ -93,7 +93,7 @@ class ModelGatewayImplResilienceTest {
     private ModelGatewayImpl gateway(ChatClient client, ResilienceSupport support) {
         ChatModelFactory chatModelFactory = mock(ChatModelFactory.class);
         return new ModelGatewayImpl(client, chatModelFactory, modelRegistry, routeService, properties,
-                pricing, usageRecorder, support, provider(null), provider(null), false);
+                pricing, usageRecorder, support, provider(null), provider(null), provider(null), false);
     }
 
     private static GatewayRequest kbRequest() {

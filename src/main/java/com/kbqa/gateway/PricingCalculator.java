@@ -26,16 +26,17 @@ public class PricingCalculator {
         this.properties = properties;
     }
 
-    /** 单价快照。未配置单价的模型返回 0，并按模型名只告警一次，避免日志刷屏。 */
+    /** 单价快照。未配置单价的模型返回 known=false，不再用 0 冒充"已知成本"。 */
     public UnitPrice priceOf(String modelId) {
         GatewayProperties.Price price = properties.getPricing().getModels().get(modelId);
         if (price == null) {
             if (modelId != null && warnedModels.add(modelId)) {
-                log.warn("模型 {} 没有配置单价，成本将按 0 记。请在 agent.gateway.pricing.models 里补上。", modelId);
+                log.warn("模型 {} 没有配置单价：成本将记为 unknown（不写 0）。"
+                        + "请在 agent.gateway.pricing.models 里补上。", modelId);
             }
-            return new UnitPrice(0L, 0L);
+            return new UnitPrice(0L, 0L, false);
         }
-        return new UnitPrice(price.getPromptPerMillion(), price.getCompletionPerMillion());
+        return new UnitPrice(price.getPromptPerMillion(), price.getCompletionPerMillion(), true);
     }
 
     public long costMicros(String modelId, int promptTokens, int completionTokens) {
@@ -48,6 +49,15 @@ public class PricingCalculator {
         return promptCost + completionCost;
     }
 
-    public record UnitPrice(long promptPerMillion, long completionPerMillion) {
+    /** 成本估计：金额 + 是否已知单价。未知单价必须由调用方标记 cost_unknown，而不是写 0。 */
+    public CostEstimate estimate(String modelId, int promptTokens, int completionTokens) {
+        UnitPrice price = priceOf(modelId);
+        return new CostEstimate(costMicros(price, promptTokens, completionTokens), price.known());
+    }
+
+    public record UnitPrice(long promptPerMillion, long completionPerMillion, boolean known) {
+    }
+
+    public record CostEstimate(long micros, boolean known) {
     }
 }

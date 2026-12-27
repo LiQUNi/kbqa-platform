@@ -81,7 +81,7 @@ class WeatherFunctionCallingTest {
         ModelRouteService routes = mock(ModelRouteService.class);
         when(routes.candidates(anyString(), anyString())).thenReturn(List.of("test-model"));
         ModelGateway gateway = new ModelGatewayImpl(client, null, null, routes, properties,
-                new PricingCalculator(properties), null, null, null, null, false);
+                new PricingCalculator(properties), null, null, null, null, null, false);
         FunctionCallingService service = new FunctionCallingService(gateway, new ToolRegistry(List.of(weather)));
         assertEquals("长沙明天（2026-12-15）有小雨，气温 4～11°C。",
                 service.executeDefaultChat("长沙", "test-model", List.of(

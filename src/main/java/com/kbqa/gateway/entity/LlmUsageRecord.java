@@ -27,6 +27,10 @@ import java.time.Instant;
         @Index(name = "idx_usage_created", columnList = "created_at"),
         @Index(name = "idx_usage_space", columnList = "space_id,created_at"),
         @Index(name = "idx_usage_model", columnList = "model_id,created_at")
+}, uniqueConstraints = {
+        // 幂等键：同一次请求的同一个 attempt 只能有一条记录（重复持久化不新增，真实多次尝试各自 attempt_no 不同）
+        @jakarta.persistence.UniqueConstraint(name = "uk_usage_trace_attempt",
+                columnNames = {"trace_id", "attempt_no"})
 })
 public class LlmUsageRecord {
 
@@ -99,6 +103,18 @@ public class LlmUsageRecord {
 
     @Column(name = "prompt_version")
     private Integer promptVersion;
+
+    /** 同一次请求内的第几次真实尝试（0 起）。与 trace_id 组成幂等键。 */
+    @Column(name = "attempt_no")
+    private Integer attemptNo;
+
+    /** 单价未知时为 true：此时 cost_micros=0 只是"未定价"，不是"免费"。 */
+    @Column(name = "cost_unknown")
+    private Boolean costUnknown;
+
+    /** 币种（当前固定 CN¥）。 */
+    @Column(name = "currency", length = 8)
+    private String currency;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -280,5 +296,29 @@ public class LlmUsageRecord {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Integer getAttemptNo() {
+        return attemptNo;
+    }
+
+    public void setAttemptNo(Integer attemptNo) {
+        this.attemptNo = attemptNo;
+    }
+
+    public Boolean getCostUnknown() {
+        return costUnknown;
+    }
+
+    public void setCostUnknown(Boolean costUnknown) {
+        this.costUnknown = costUnknown;
+    }
+
+    public String getCurrency() {
+        return currency;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
     }
 }

@@ -1599,3 +1599,41 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 有意调整的旧断言（记录理由，不是放宽）：`ModelGatewayImplTest` 不可重试错误不再产生备用尝试（3 条记录→2 条）、流式取消期望 `CANCELLED`；`PromptTemplateServiceTest` 两处模板补必需占位符。
 - 现场：分支 `v1-s1-corpus-eval`，base `eace754`；LIVE 调用 0 次、费用 0 元；未 push/merge/deploy。
 - 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 核查 staged 清单/`--check`/stat 与敏感内容 → 本地提交并核验 SHA → 进入 S6-C。
+
+<a id="cp-062"></a>
+## CP-062 V1-S6-C 完成与阶段复核：配额、对账、成本闭环
+
+触发：CP-060/CP-061（S6-B 提交 `12d90b1`）后按固定顺序进入 S6-C（授权同 CP-058，含验收后本地 commit）。
+
+### 工作卡
+
+- 允许文件：`gateway/{UsageRecorder,PricingCalculator}`、必要 quota 持久化（新增 `LlmQuotaReservation`/repository/`QuotaService`/`QuotaExceededException`）、`UsageReconciliationService`、`ModelGatewayImpl` 的 attempt/成本/配额接线、`LlmUsageRecord` 增量、对应测试。
+- 排除：S6-A/B 已交付能力的重写、第二网关、新供应商、LIVE 调用、在用库/卷、远端发布。
+- 验收映射：S6-AC-05、S6-AC-06，并全量复核 S6-AC-01~04。
+
+### 实现与结果
+
+- 配额：`llm_quota_reservation`（RESERVED→SETTLED/RELEASED）；用户 200k/日、空间 1M/日；`reserve` 串行化；`settle` 按实际 token；`releaseExpired` 回收崩溃残留；`call`/`callEntity`/`stream` 均接入。
+- 计量：`attempt_no`、`cost_unknown`、`currency=CNY`；唯一键 `(trace_id, attempt_no)` + `UsageRecorder` 先查后写、唯一键冲突按幂等忽略；未知单价不写 0。
+- 对账：`UsageReconciliationService` 分 route/outcome/usage_source 汇总，已知成本与 unknown 分开。
+- 测试 `S6CQuotaAndCostTest` **9/9**：预占/结算、10 并发 × 50 / 上限 200 → **4 成功 6 拒绝**、过期回收、配额拒绝不打上游、幂等（1 条 / attempt=1 另记）、未知成本、对账分组、降级成本对比。
+- 全量回归：**456 项 0 失败 0 错误 13 跳过**（LIVE-only 跳过不记通过；`eval/**` 已恢复）；首轮曾因测试传 `null` 配额 Bean 触发 NPE，已修复并保留说明。
+
+### 阶段复核（S6-AC-01 ~ 06）
+
+| 断言 | 判定 |
+|---|---|
+| S6-AC-01 错误与重试有界 | PASS（CP-060） |
+| S6-AC-02 熔断降级可恢复 | PASS（CP-060） |
+| S6-AC-03 Prompt 版本与缓存一致 | PASS（CP-060） |
+| S6-AC-04 语义缓存校准 | PASS（关闭路径；真实阈值校准仍缺） |
+| S6-AC-05 限流与计费可对账 | PASS |
+| S6-AC-06 降级质量成本报告 | **部分（stub）**：成功率/P95/Token/费用可比；降级质量与引用未在可复现数据集重测 |
+
+**阶段结论：S6 未全通过**，唯一缺口是 S6-AC-06 的"降级质量/引用"。原因：LIVE 预算冻结 0 元、无可复现真实答案质量数据集。不以 stub 结果冒充真实质量，也不以关闭缓存冒充缓存收益已验证。
+
+### 判定与现场
+
+- 残余风险已登记于 [S6-C 报告](evidence/s6-c/report.md) §7：单实例配额、未跑 MySQL 并发、内部重试成本不可观测、AC-06 质量缺测、价格表完整性。
+- 现场：分支 `v1-s1-corpus-eval`，base `12d90b1`；LIVE 调用 0 次、费用 0 元；未 push/merge/deploy。
+- 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 核查 staged 清单/`--check`/stat 与敏感内容 → 本地提交并核验 SHA → 停止，等待用户决定 S6-AC-06 补齐（需 LIVE 或质量数据集授权）与后续阶段授权。

@@ -120,7 +120,7 @@ class S6BResiliencePolicyTest {
         return new ModelGatewayImpl(client, mock(ChatModelFactory.class),
                 new ModelRegistry("model-default", "model-pro", "model-fast", "model-vision"),
                 routeService, properties, pricing, usageRecorder, resilienceSupport(),
-                cache, provider(null), false);
+                cache, provider(null), provider(null), false);
     }
 
     private static GatewayRequest kbRequest() {

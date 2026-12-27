@@ -85,7 +85,7 @@ class ModelGatewayImplTest {
     private ModelGatewayImpl gateway(ChatClient client, boolean allowClientModelKey,
                                      ObjectProvider<SemanticCache> cache, ObjectProvider<MeterRegistry> meters) {
         return new ModelGatewayImpl(client, chatModelFactory, modelRegistry, routeService, properties, pricing,
-                usageRecorder, null, cache, meters, allowClientModelKey);
+                usageRecorder, null, cache, meters, provider(null), allowClientModelKey);
     }
 
     private static GatewayRequest kbRequest(String question) {

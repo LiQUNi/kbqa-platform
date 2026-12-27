@@ -51,6 +51,50 @@ public class GatewayProperties {
 
     private Pricing pricing = new Pricing();
 
+    private Quota quota = new Quota();
+
+    /** Token 配额：预占 → 结算 → 释放；单位 token。 */
+    public static class Quota {
+
+        private boolean enabled = true;
+        private long userDailyTokens = 200_000L;
+        private long spaceDailyTokens = 1_000_000L;
+        /** 预占保留时长 = 总 deadline + 该余量，超过即视为崩溃残留并可释放。 */
+        private int reservationGraceSeconds = 60;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public long getUserDailyTokens() {
+            return userDailyTokens;
+        }
+
+        public void setUserDailyTokens(long userDailyTokens) {
+            this.userDailyTokens = userDailyTokens;
+        }
+
+        public long getSpaceDailyTokens() {
+            return spaceDailyTokens;
+        }
+
+        public void setSpaceDailyTokens(long spaceDailyTokens) {
+            this.spaceDailyTokens = spaceDailyTokens;
+        }
+
+        public int getReservationGraceSeconds() {
+            return reservationGraceSeconds;
+        }
+
+        public void setReservationGraceSeconds(int reservationGraceSeconds) {
+            this.reservationGraceSeconds = reservationGraceSeconds;
+        }
+    }
+
     public static class Cache {
 
         private boolean enabled = true;
@@ -260,5 +304,13 @@ public class GatewayProperties {
 
     public void setPricing(Pricing pricing) {
         this.pricing = pricing;
+    }
+
+    public Quota getQuota() {
+        return quota;
+    }
+
+    public void setQuota(Quota quota) {
+        this.quota = quota;
     }
 }

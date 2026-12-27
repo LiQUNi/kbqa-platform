@@ -15,4 +15,7 @@ public interface LlmUsageRecordRepository extends JpaRepository<LlmUsageRecord, 
     long countByOutcome(String outcome);
 
     long countByScene(String scene);
+
+    /** 幂等判定：同一 trace + attempt 是否已经落库。 */
+    boolean existsByTraceIdAndAttemptNo(String traceId, Integer attemptNo);
 }

@@ -103,7 +103,7 @@ class S6AErrorPolicyProbeTest {
         return new ModelGatewayImpl(client, mock(ChatModelFactory.class),
                 new ModelRegistry("model-default", "model-pro", "model-fast", "model-vision"),
                 routeService, properties, pricing, mock(UsageRecorder.class), resilienceSupport(),
-                provider(null), provider(null), false);
+                provider(null), provider(null), provider(null), false);
     }
 
     private static GatewayRequest kbRequest() {
