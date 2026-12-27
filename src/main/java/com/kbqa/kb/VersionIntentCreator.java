@@ -6,6 +6,8 @@ import com.kbqa.kb.entity.DocumentVersion;
 import com.kbqa.kb.repository.ChunkRepository;
 import com.kbqa.kb.repository.DocumentRepository;
 import com.kbqa.kb.repository.DocumentVersionRepository;
+import com.kbqa.kb.retrieval.ChunkDraft;
+import com.kbqa.kb.retrieval.ChunkingStrategy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -30,19 +32,20 @@ import java.util.List;
 public class VersionIntentCreator {
 
     private static final Logger log = LoggerFactory.getLogger(VersionIntentCreator.class);
-    static final int CHUNK_SIZE = 500;
-    static final int CHUNK_OVERLAP = 100;
 
     private final DocumentRepository docRepo;
     private final DocumentVersionRepository versionRepo;
     private final ChunkRepository chunkRepo;
+    private final ChunkingStrategy chunking;
 
     public VersionIntentCreator(DocumentRepository docRepo,
                                 DocumentVersionRepository versionRepo,
-                                ChunkRepository chunkRepo) {
+                                ChunkRepository chunkRepo,
+                                ChunkingStrategy chunking) {
         this.docRepo = docRepo;
         this.versionRepo = versionRepo;
         this.chunkRepo = chunkRepo;
+        this.chunking = chunking;
     }
 
     public record Prepared(Document document, DocumentVersion version, List<Chunk> chunks,
@@ -52,6 +55,13 @@ public class VersionIntentCreator {
     @Transactional
     public Prepared prepare(String spaceId, String filename, String mimeType, String content,
                             String contentHash, String jobId) {
+        return prepare(spaceId, filename, mimeType, ExtractedText.of(content), contentHash, jobId);
+    }
+
+    @Transactional
+    public Prepared prepare(String spaceId, String filename, String mimeType, ExtractedText extracted,
+                            String contentHash, String jobId) {
+        String content = extracted.text();
         Document document = docRepo.findBySpaceIdAndFilename(spaceId, filename)
                 .orElseGet(() -> new Document(spaceId, filename, mimeType));
         if (document.getMimeType() == null) document.setMimeType(mimeType);
@@ -71,7 +81,7 @@ public class VersionIntentCreator {
         version.setIndexJobId(jobId);
         version = versionRepo.save(version);
 
-        List<Chunk> chunks = splitIntoChunks(content, version.getId(), spaceId, document.getId());
+        List<Chunk> chunks = chunksOf(extracted, version.getId(), spaceId, document.getId());
         chunks.forEach(chunk -> chunk.setEnabled(false));
         chunkRepo.saveAll(chunks);
 
@@ -79,7 +89,8 @@ public class VersionIntentCreator {
         version.setIndexHash(indexHash(chunks));
         version.setParseStatus(VersionStatus.EMBEDDING);
         version = versionRepo.save(version);
-        log.info("索引意图已提交：document={} version={} chunks={}", document.getId(), versionNo, chunks.size());
+        log.info("索引意图已提交：document={} version={} chunks={} chunking={}",
+                document.getId(), versionNo, chunks.size(), chunking.name());
         return new Prepared(document, version, chunks, expectedGeneration, previousActiveNo);
     }
 
@@ -128,19 +139,19 @@ public class VersionIntentCreator {
         return versionRepo.save(version);
     }
 
-    static List<Chunk> splitIntoChunks(String text, String versionId, String spaceId, String docId) {
+    /** 按已冻结的切分策略生成 chunk，并把定位信息（区间/页/标题路径/hash）一并写入。 */
+    List<Chunk> chunksOf(ExtractedText extracted, String versionId, String spaceId, String docId) {
         List<Chunk> chunks = new ArrayList<>();
-        if (text.length() <= CHUNK_SIZE) {
-            chunks.add(new Chunk(versionId, spaceId, docId, text, 0));
-            return chunks;
-        }
-        int start = 0;
-        int index = 0;
-        while (start < text.length()) {
-            int end = Math.min(start + CHUNK_SIZE, text.length());
-            chunks.add(new Chunk(versionId, spaceId, docId, text.substring(start, end), index));
-            start += CHUNK_SIZE - CHUNK_OVERLAP;
-            index++;
+        List<ChunkDraft> drafts = chunking.split(extracted.text(), extracted.pages());
+        for (int index = 0; index < drafts.size(); index++) {
+            ChunkDraft draft = drafts.get(index);
+            Chunk chunk = new Chunk(versionId, spaceId, docId, draft.content(), index);
+            chunk.setHeading(draft.headingPath());
+            chunk.setPageNumber(draft.pageNumber());
+            chunk.setCharStart(draft.charStart());
+            chunk.setCharEnd(draft.charEnd());
+            chunk.setContentHash(draft.contentHash());
+            chunks.add(chunk);
         }
         return chunks;
     }

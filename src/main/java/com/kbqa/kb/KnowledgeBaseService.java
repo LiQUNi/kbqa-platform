@@ -3,6 +3,7 @@ package com.kbqa.kb;
 import com.kbqa.gateway.SemanticCache;
 import com.kbqa.kb.entity.*;
 import com.kbqa.kb.repository.*;
+import com.kbqa.kb.retrieval.Bm25Retriever;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
@@ -10,6 +11,7 @@ import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -48,6 +50,9 @@ public class KnowledgeBaseService {
     private final IndexReconciler reconciler;
     private final KnowledgeScopeService scopeService;
     private final ObjectProvider<SemanticCache> cacheProvider;
+    private final ChunkEligibility eligibility;
+    private final Bm25Retriever bm25Retriever;
+    private final String retrievalMode;
 
     public KnowledgeBaseService(KnowledgeSpaceRepository spaceRepo,
                                 DocumentRepository docRepo,
@@ -60,7 +65,10 @@ public class KnowledgeBaseService {
                                 VersionActivationService activation,
                                 IndexReconciler reconciler,
                                 KnowledgeScopeService scopeService,
-                                ObjectProvider<SemanticCache> cacheProvider) {
+                                ObjectProvider<SemanticCache> cacheProvider,
+                                ChunkEligibility eligibility,
+                                Bm25Retriever bm25Retriever,
+                                @Value("${agent.kb.retrieval.mode:dense}") String retrievalMode) {
         this.spaceRepo = spaceRepo;
         this.docRepo = docRepo;
         this.versionRepo = versionRepo;
@@ -73,6 +81,22 @@ public class KnowledgeBaseService {
         this.reconciler = reconciler;
         this.scopeService = scopeService;
         this.cacheProvider = cacheProvider;
+        this.eligibility = eligibility;
+        this.bm25Retriever = bm25Retriever;
+        this.retrievalMode = normalizeMode(retrievalMode);
+    }
+
+    /** 冻结可选值：dense | bm25（hybrid 在 S3-B 接入）；其它值启动即失败，不静默退化。 */
+    public static String normalizeMode(String mode) {
+        String normalized = mode == null ? "dense" : mode.trim().toLowerCase();
+        if (!"dense".equals(normalized) && !"bm25".equals(normalized) && !"hybrid".equals(normalized)) {
+            throw new IllegalStateException("未知检索模式 agent.kb.retrieval.mode=" + mode + "（可选 dense|bm25|hybrid）");
+        }
+        return normalized;
+    }
+
+    public String retrievalMode() {
+        return retrievalMode;
     }
 
     // ------------------------------------------------------------------ 空间
@@ -121,7 +145,8 @@ public class KnowledgeBaseService {
         }
         String filename = file.getOriginalFilename();
         String mimeType = file.getContentType();
-        String content = extractText(file, filename);
+        ExtractedText extracted = extract(file, filename);
+        String content = extracted.text();
         if (content == null || content.isBlank()) {
             throw new IllegalArgumentException("无法从文件中提取文本内容");
         }
@@ -149,7 +174,7 @@ public class KnowledgeBaseService {
         IndexJob job = jobs.create(spaceId, null, inputHash, idempotencyKey);
         VersionIntentCreator.Prepared prepared;
         try {
-            prepared = intentCreator.prepare(spaceId, filename, mimeType, content, sha256Hex(content), job.getId());
+            prepared = intentCreator.prepare(spaceId, filename, mimeType, extracted, sha256Hex(content), job.getId());
         } catch (RuntimeException e) {
             jobs.markFailed(job.getId(), "INTENT_FAILED:" + e.getClass().getSimpleName());
             throw e;
@@ -312,9 +337,34 @@ public class KnowledgeBaseService {
     }
 
     /**
-     * 检索并保留分数来源：向量命中带原始向量分；DB 回落只有词项分；缺失即 {@code null}。
+     * 检索并保留分数来源：向量命中带原始向量分；BM25 带词项分；DB 回落只有词项分；缺失即 {@code null}。
      */
     public List<RetrievedChunk> retrieve(String spaceId, String query, int topK) {
+        return retrieve(spaceId, query, topK, retrievalMode);
+    }
+
+    /**
+     * 显式指定检索模式（评测/接口可覆盖配置默认值）。
+     * BM25 不可用（超规模或异常）时只降级到 dense，并保留原因日志，不返回半成品排序。
+     */
+    public List<RetrievedChunk> retrieve(String spaceId, String query, int topK, String mode) {
+        String normalized = normalizeMode(mode);
+        if ("bm25".equals(normalized)) {
+            Bm25Retriever.Result result = bm25Retriever.search(spaceId, query, topK);
+            if (Bm25Retriever.STATUS_OK.equals(result.status()) || !result.chunks().isEmpty()) {
+                return result.chunks();
+            }
+            log.warn("BM25 通道不可用（{}），本请求降级到 dense", result.status());
+            return retrieveDense(spaceId, query, topK);
+        }
+        if ("hybrid".equals(normalized)) {
+            // 融合在 S3-B 接入；未接入前不假装混合结果，按 dense 提供并留日志
+            log.debug("hybrid 模式尚未接入（S3-B），本请求按 dense 执行");
+        }
+        return retrieveDense(spaceId, query, topK);
+    }
+
+    private List<RetrievedChunk> retrieveDense(String spaceId, String query, int topK) {
         List<RetrievedChunk> fromVector = new ArrayList<>();
         try {
             Filter.Expression filterExpr = new Filter.Expression(
@@ -371,23 +421,10 @@ public class KnowledgeBaseService {
     }
 
     /**
-     * 最终上下文资格：chunk 启用 + 空间/文档归属一致 + 文档活动指针指向该版本 + 唯一 active 镜像 +
-     * 版本 INDEXED 且空间一致。任何一项不满足就丢弃（fail-closed，不扩大到其它版本/空间）。
+     * 最终上下文资格（S2 冻结不变量）：见 {@link ChunkEligibility}，dense/bm25/hybrid 共用同一道门。
      */
     private boolean isCurrentChunk(Chunk chunk, String spaceId, Map<String, Boolean> documentCache) {
-        if (!chunk.isEnabled() || !spaceId.equals(chunk.getSpaceId())) return false;
-        Document document = docRepo.findById(chunk.getDocumentId()).orElse(null);
-        if (document == null || !spaceId.equals(document.getSpaceId())) return false;
-        if (!chunk.getVersionId().equals(document.getActiveVersionId())) return false;
-        Boolean singleActive = documentCache.computeIfAbsent(document.getId(),
-                id -> versionRepo.countByDocumentIdAndActiveTrue(id) == 1);
-        if (!Boolean.TRUE.equals(singleActive)) return false;
-        return versionRepo.findById(chunk.getVersionId())
-                .filter(version -> version.isActive()
-                        && VersionStatus.isIndexed(version.getParseStatus())
-                        && spaceId.equals(version.getSpaceId())
-                        && chunk.getDocumentId().equals(version.getDocumentId()))
-                .isPresent();
+        return eligibility.isCurrent(chunk, spaceId, documentCache);
     }
 
     // ------------------------------------------------------------------ 内部
@@ -407,23 +444,35 @@ public class KnowledgeBaseService {
         return scopeService.scopeFor(spaceId, userId);
     }
 
-    private String extractText(MultipartFile file, String filename) throws IOException {
+    private ExtractedText extract(MultipartFile file, String filename) throws IOException {
         byte[] bytes = file.getBytes();
         if (filename != null && filename.toLowerCase().endsWith(".pdf")) {
             try {
                 List<org.springframework.ai.document.Document> pages =
                         new PagePdfDocumentReader(new ByteArrayResource(bytes)).get();
-                return pages.stream()
-                        .map(org.springframework.ai.document.Document::getText)
-                        .filter(text -> text != null && !text.isBlank())
-                        .reduce((a, b) -> a + "\n\n" + b)
-                        .orElse("");
+                StringBuilder text = new StringBuilder();
+                List<com.kbqa.kb.retrieval.PageSpan> spans = new ArrayList<>();
+                int pageNumber = 1;
+                for (org.springframework.ai.document.Document page : pages) {
+                    String pageText = page.getText();
+                    if (pageText == null || pageText.isBlank()) {
+                        pageNumber++;
+                        continue;
+                    }
+                    if (!text.isEmpty()) text.append("\n\n");
+                    int start = text.length();
+                    text.append(pageText);
+                    // PDF 的页边界是抽取器给的事实：按区间落页，不猜页码
+                    spans.add(new com.kbqa.kb.retrieval.PageSpan(pageNumber, start, text.length()));
+                    pageNumber++;
+                }
+                return new ExtractedText(text.toString(), spans);
             } catch (Exception e) {
                 log.warn("PDF parse failed for '{}': {}", filename, e.getMessage());
                 throw new IllegalArgumentException("PDF 解析失败，请确认文件未损坏");
             }
         }
-        return new String(bytes, StandardCharsets.UTF_8);
+        return ExtractedText.of(new String(bytes, StandardCharsets.UTF_8));
     }
 
     private double scoreSimilarity(String text, String query) {

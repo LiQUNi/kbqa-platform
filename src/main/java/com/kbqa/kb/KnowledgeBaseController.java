@@ -139,7 +139,9 @@ public class KnowledgeBaseController {
     @GetMapping("/spaces/{spaceId}/search")
     public List<Map<String, Object>> search(@PathVariable String spaceId,
                                             @RequestParam String query,
-                                            @RequestParam(defaultValue = "5") int topK) {
+                                            @RequestParam(defaultValue = "5") int topK,
+                                            @RequestParam(required = false) String mode,
+                                            @RequestParam(required = false) String rerank) {
         String userId = currentUserId();
         if (!permissionService.canRead(spaceId, userId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权检索该知识空间");
@@ -147,7 +149,8 @@ public class KnowledgeBaseController {
         if (query == null || query.isBlank()) {
             throw new IllegalArgumentException("query 不能为空");
         }
-        return kbService.retrieve(spaceId, query, topK).stream()
+        String effectiveMode = mode == null || mode.isBlank() ? kbService.retrievalMode() : mode;
+        return kbService.retrieve(spaceId, query, topK, effectiveMode).stream()
                 .map(result -> {
                     Map<String, Object> m = new LinkedHashMap<>();
                     var c = result.chunk();
@@ -158,11 +161,17 @@ public class KnowledgeBaseController {
                     m.put("chunkIndex", c.getChunkIndex());
                     m.put("heading", c.getHeading());
                     m.put("pageNumber", c.getPageNumber());
-                    // 分数分列：缺失为 null，不把词项分写成向量分
-                    m.put("score", result.vectorScore() != null ? result.vectorScore() : result.lexicalScore());
-                    m.put("scoreSource", result.source());
+                    m.put("charStart", c.getCharStart());
+                    m.put("charEnd", c.getCharEnd());
+                    // 分数分列：缺失为 null，不把词项分写成向量分，也不把任一路分当答案概率
+                    m.put("score", result.primaryScore());
+                    m.put("scoreSource", result.scoreSource());
                     m.put("vectorScore", result.vectorScore());
                     m.put("lexicalScore", result.lexicalScore());
+                    m.put("bm25Score", result.bm25Score());
+                    m.put("rrfRank", result.rrfRank());
+                    m.put("rerankScore", result.rerankScore());
+                    m.put("strategy", effectiveMode);
                     return m;
                 })
                 .toList();

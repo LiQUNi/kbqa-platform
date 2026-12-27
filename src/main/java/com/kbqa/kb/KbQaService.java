@@ -148,17 +148,17 @@ public class KbQaService {
         }
 
         RetrievedChunk top = retrieved.get(0);
-        Double retrievalScore = top.vectorScore() != null ? top.vectorScore() : top.lexicalScore();
-        String scoreSource = top.source();
+        Double retrievalScore = top.primaryScore();
+        String scoreSource = top.scoreSource();
         String confidence = labelSimilarity(retrievalScore);
 
         String messageId = UUID.randomUUID().toString();
         List<Citation> citations = new ArrayList<>();
         for (RetrievedChunk item : retrieved) {
             Chunk c = item.chunk();
-            Double score = item.vectorScore() != null ? item.vectorScore() : item.lexicalScore();
+            Double score = item.primaryScore();
             Citation cit = new Citation(messageId, spaceId, c.getDocumentId(), c.getVersionId(), c.getId(),
-                    score == null ? 0.0 : score, item.source());
+                    score == null ? 0.0 : score, item.scoreSource());
             citations.add(citationRepo.save(cit));
         }
 

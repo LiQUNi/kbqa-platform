@@ -190,11 +190,17 @@ public class ProtocolEvalRunner {
                 SeededDoc doc = seeded.docOf(chunk.getDocumentId(), chunk.getVersionId());
                 List<String> hits = new ArrayList<>();
                 if (doc != null) {
-                    int[] range = matcher.chunkRange(matcher.text(doc.docKey()).length(), chunk.getChunkIndex());
+                    boolean hasRange = chunk.getCharStart() != null && chunk.getCharEnd() != null;
+                    int[] range = hasRange
+                            ? new int[]{chunk.getCharStart(), chunk.getCharEnd()}
+                            : matcher.chunkRange(matcher.text(doc.docKey()).length(), chunk.getChunkIndex());
                     for (String evidenceId : grades.keySet()) {
                         ProtocolEvidence evidence = dataset.evidence().get(evidenceId);
-                        if (doc.docKey().equals(evidence.docKey())
-                                && matcher.matches(doc.docKey(), chunk.getChunkIndex(), evidence)) {
+                        if (!doc.docKey().equals(evidence.docKey())) continue;
+                        boolean hit = hasRange
+                                ? matcher.matches(doc.docKey(), range[0], range[1], evidence)
+                                : matcher.matches(doc.docKey(), chunk.getChunkIndex(), evidence);
+                        if (hit) {
                             hits.add(evidenceId);
                         }
                     }

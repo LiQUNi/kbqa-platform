@@ -1056,3 +1056,58 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 记录的已知限制：无 LIVE 模型；确定性 embedding 替身不证明语义质量；Redis 仅用于 `/api/chat` 会话记忆（KB 缓存落在 Qdrant）；单 JVM 并发；生产库 ALTER 脚本未交付。
 - 遗留（未在 S2 修复，另案）：`ProtocolBaselineRunTest` 运行时会重写 `docs/.../eval/baseline-s1-metrics-*`；`S1-AC-02/04` 人工逐题复核仍为部分覆盖、不记通过。
 - 阶段成绩：S2-AC-01~06 全部 PASS（证据见 CP-033/CP-034 与 [S2-B/C 报告](evidence/s2-bc/report.md)）。S2 到此停止；S3 及其余阶段需新的明确授权，未执行 push/merge/tag/release/deploy。
+
+<a id="cp-037"></a>
+## CP-037 V1-S3-A 开工：D-04 冻结与结构切分/词项通道
+
+触发：用户“授权进入s3，完整执行完”。含义：按 [S3 spec](stages/s3-retrieval/spec.md) 完成 S3-A/B/C 全部强制断言，并在验收通过后做**本地 commit**；不含 push/merge/tag/release/deploy，不含付费 LIVE 调用（S3 不需要；rewrite/rerank 用本地确定性实现，语义型模型记为不适用并写入限制）。批次固定 A→B→C，单批次进行。
+
+### 现场（开工重核）
+
+- 仓库 d:/project/ai-agent；分支 `v1-s1-corpus-eval`；HEAD=`21376e66cd2df9ef00cf7193b07005d40353a400`；`git status` 干净，无暂存/未跟踪改动；本地提交仍在该既有分支（不新建、不覆盖；S2 同做法）。
+- 环境：JDK 21、Maven wrapper 3.9.16；Docker Desktop 29.8.2 可用，已有固定摘要镜像 mysql:8.4（`32e5836cf953`）、qdrant（`688a2aad51c5`）；现有容器属其他项目，本轮不动。
+- 已知偏离（如实保留）：S1-AC-02/04 人工逐题复核仍为部分覆盖、不记通过；本轮授权是用户在已知偏离下进入 S3 的显式决定，不把 S1 记为通过。
+
+### 工作卡（S3-A）
+
+- 入口/调用链：`KnowledgeBaseController.upload/search` → `KnowledgeBaseService` → `VersionIntentCreator`（切分）/`Chunk`/Repository → `VectorStore`；`KnowledgeBaseService.retrieve` → 检索策略 → `KbQaService` context；评测经 `ProtocolEvalRunner`。
+- 交付（S3-A）：`stages/s3-retrieval/design/retrieval-pipeline-v2.md`（D-04 冻结，已写）；源码 `com.kbqa.kb.retrieval` 下 `ChunkDraft/ChunkingStrategy/LegacyWindowChunker/StructuralChunker/ChunkingConfig/Bm25Scorer/Bm25Retriever`；`Chunk` 增量可空列（`char_start/char_end/content_hash`）、`VersionIntentCreator` 注入切分策略、`VersionIndexStore` payload 增字段、`RetrievedChunk` 增 `bm25Score`、`KnowledgeBaseService` 模式化检索、`KnowledgeBaseController`/`application.yml`；对应测试。
+- 复现原行为（写代码前）：表格跨块/政策编号 miss 由 S1 轨迹与结构样例单测记录（legacy 窗口把表格行切断、标题与正文分离）。
+- 排除：S3-B/C 的 RRF/Rerank/Rewrite 实现（本批只留接口占位以外不实现）、S4+、用户未提交内容、.env、在用库/卷、远端发布；不放宽权限与 public/denied。
+- 数据 owner 与不变量：DB 拥有 chunk/版本/授权事实；BM25 与向量均为派生打分；缺失字段（页码/分数）为 null，不填 0；相似度不等于答案概率。
+- 环境归属：真实组件证据用 `s3-<yyyyMMdd-HHmmss>` 标签的隔离 MySQL+Qdrant（仅 127.0.0.1、tmpfs、镜像固定摘要、按 ID 清理并留证据）；H2/memory 只证明其测试层。
+- 验收映射：S3-AC-01（切分/映射）、S3-AC-02（双路 + 真实索引，本批先交付 dense/bm25 候选与分数，RRF 属 S3-B）；本批不把整 ID 记 PASS。
+- 风险/退出：结构切分默认值保持 `legacy`（可回退），S1 基线测试固定 legacy 以保持可复跑证据；若切换会改变 S1 基线数字，则不切默认、只作可配置候选。
+
+下一动作：实现 S3-A 源码与测试 → 跑切分/BM25/映射单测与 S1 基线回归 → 追加 CP-038（含真实组件或明确未跑）→ 本地提交 → 进入 S3-B。
+
+<a id="cp-038"></a>
+## CP-038 V1-S3-A 完成：结构切分、原文映射与词项通道
+
+触发：S3-A 实现与测试完成（工作卡 + 证据 + 判定合并记录）。
+
+### 交付与证据
+
+- 设计冻结：[retrieval-pipeline-v2.md](stages/s3-retrieval/design/retrieval-pipeline-v2.md)（D-04：进程内 BM25、RRF k=60、rerank 20→8/200ms、rewrite 条件保持、默认值全关）。
+- 实现：`kb/retrieval`（`ChunkingStrategy/ChunkDraft/PageSpan/LegacyWindowChunker/StructuralChunker/ChunkingConfig/Bm25Scorer/Bm25Retriever`）、`ChunkEligibility`、`ExtractedText`；`Chunk` 增量可空列 `char_start/char_end/content_hash`；`VersionIntentCreator` 注入策略；`VersionIndexStore` payload 增定位字段；`KnowledgeBaseService.retrieve(mode)` 与 Controller `mode`；`RetrievedChunk` 增 `bm25Score/rrfRank/rerankScore`；`application.yml` 增 `agent.kb.chunking|retrieval|rewrite`。
+- 证据：[S3-A 报告](evidence/s3-a/report.md)；`StructuralChunkerTest` 8、`Bm25ScorerTest` 6、`Bm25RetrieverTest` 3、`S3StructuralMappingTest` 2（73 条冻结证据 100% 可定位、chunk 区间与 hash 逐块校验）、`KnowledgeBaseServiceTest` 8、`KbQaServiceTest` 17、`ProtocolBaselineRunTest` 1（S1 指标不变）。
+- 全量回归：`mvnw -B test` **338 项 0 失败 0 错误 12 条件跳过**（与 S2 相同的条件跳过；真实组件 IT 默认整类跳过不计通过）。
+- 冻结语料结构切分实测：9 个 `data/corpus` 文档 → 64 chunk，全部带标题路径，最长 165 字；表格块含表头与全部数据行。
+
+### 失败与修正（未隐藏）
+
+- 跨小节误合并过短尾块 → 标题路径丢失：改为“仅同一小节内合并”，反例留在 `StructuralChunkerTest`。
+- 测试期望写错两处（legacy 第二块终点 900；`72h` 为整体词项）→ 修测试口径，不改产品迎合测试。
+- `prepare` 重载导致 Mockito 歧义 → 测试显式 `any(ExtractedText.class)`。
+
+### 判定（本批）
+
+- **S3-AC-01 部分覆盖，不记 PASS**：标题/列表/表格/超长切分、区间对齐、内容 hash、评测证据可定位均通过；真实多页 PDF 的端到端分页仍待 S3-C 补（本批只有切分层页区间用例，PDF 抽取仅代码路径）。
+- **S3-AC-02 部分覆盖，不记 PASS**：BM25 手算与 H2 双路分数通过；真实 MySQL+Qdrant 的 dense/bm25 候选与 RRF 属 S3-C。
+- 默认值保持 `chunking=legacy`、`mode=dense`：未达 G1/G2 门之前不改产品默认（可配置回退）。
+
+### 现场与提交门
+
+- 分支 `v1-s1-corpus-eval`，HEAD=`21376e6`；本批修改 15 个已有文件 + 新增 3 个 main 类组（`ChunkEligibility`、`ExtractedText`、`retrieval/*` 9 个）+ 新增 4 个测试 + 设计/证据/ledger/README。
+- `ProtocolBaselineRunTest` 运行后已恢复 `eval/baseline-s1-metrics-*` 到 HEAD（S2 遗留副作用未修）。
+- 状态：READY_TO_COMMIT。下一动作：显式 pathspec 暂存 → 核查 staged 清单/`diff --cached --check`/stat 与敏感内容 → 本地提交并核验 SHA（CP-039 前记录）→ 进入 S3-B。

@@ -109,10 +109,38 @@ public final class ChunkEvidenceMatcher {
         return overlapRatio(docKey, chunkIndex, evidence) >= MIN_OVERLAP_RATIO;
     }
 
+    /** 结构切分：chunk 自带原文区间 [charStart, charEnd)，直接与证据行区间求重叠率。 */
+    public double overlapRatio(String docKey, int charStart, int charEnd, ProtocolEvidence evidence) {
+        if (!docKey.equals(evidence.docKey())) {
+            throw new IllegalArgumentException("证据 " + evidence.evidenceId()
+                    + " 属于 " + evidence.docKey() + "，不能和 " + docKey + " 的 chunk 比较");
+        }
+        int[] target = evidenceRange(evidence);
+        int intersection = Math.max(0, Math.min(charEnd, target[1]) - Math.max(charStart, target[0]));
+        int evidenceLength = target[1] - target[0];
+        if (evidenceLength <= 0) {
+            throw new IllegalStateException("证据 " + evidence.evidenceId() + " 字符区间为空");
+        }
+        return (double) intersection / evidenceLength;
+    }
+
+    public boolean matches(String docKey, int charStart, int charEnd, ProtocolEvidence evidence) {
+        return overlapRatio(docKey, charStart, charEnd, evidence) >= MIN_OVERLAP_RATIO;
+    }
+
     /** 对齐自检：库里的 chunk 文本必须等于原文对应区间的子串，否则窗口参数或编码已漂移。 */
     public boolean aligned(String docKey, int chunkIndex, String chunkContent) {
         String text = text(docKey);
         int[] range = chunkRange(text.length(), chunkIndex);
         return text.substring(range[0], range[1]).equals(chunkContent);
+    }
+
+    /** 结构切分的对齐自检：直接使用 chunk 记录的原文区间。 */
+    public boolean aligned(String docKey, int charStart, int charEnd, String chunkContent) {
+        String text = text(docKey);
+        if (charStart < 0 || charEnd > text.length() || charEnd < charStart) {
+            return false;
+        }
+        return text.substring(charStart, charEnd).equals(chunkContent);
     }
 }

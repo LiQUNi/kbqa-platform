@@ -63,6 +63,11 @@ public class VersionIndexStore {
             meta.put("chunk_id", c.getId());
             meta.put("chunk_index", c.getChunkIndex());
             if (c.getHeading() != null) meta.put("heading", c.getHeading());
+            // S3：索引载荷也带定位信息，引用/重排可追溯；历史 chunk 为 null 时不写入
+            if (c.getCharStart() != null) meta.put("char_start", c.getCharStart());
+            if (c.getCharEnd() != null) meta.put("char_end", c.getCharEnd());
+            if (c.getContentHash() != null) meta.put("content_hash", c.getContentHash());
+            if (c.getPageNumber() != null) meta.put("page_number", c.getPageNumber());
             documents.add(new org.springframework.ai.document.Document(c.getId(), c.getContent(), meta));
         }
         try {

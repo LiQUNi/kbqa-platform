@@ -36,6 +36,17 @@ public class Chunk {
     @Column(length = 500)
     private String heading;
 
+    /** 原文字符区间 [charStart, charEnd)；历史行为 null（按 legacy 窗口公式回退）。 */
+    @Column(name = "char_start")
+    private Integer charStart;
+
+    @Column(name = "char_end")
+    private Integer charEnd;
+
+    /** sha256(content)；历史行为 null。 */
+    @Column(name = "content_hash", length = 64)
+    private String contentHash;
+
     // disabled = old version, logically deleted
     @Column(nullable = false)
     private boolean enabled = true;
@@ -75,6 +86,12 @@ public class Chunk {
     public void setPageNumber(Integer pageNumber) { this.pageNumber = pageNumber; }
     public String getHeading() { return heading; }
     public void setHeading(String heading) { this.heading = heading; }
+    public Integer getCharStart() { return charStart; }
+    public void setCharStart(Integer charStart) { this.charStart = charStart; }
+    public Integer getCharEnd() { return charEnd; }
+    public void setCharEnd(Integer charEnd) { this.charEnd = charEnd; }
+    public String getContentHash() { return contentHash; }
+    public void setContentHash(String contentHash) { this.contentHash = contentHash; }
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public Instant getCreatedAt() { return createdAt; }

@@ -53,9 +53,10 @@ class KnowledgeBaseServiceTest {
         reconciler = mock(IndexReconciler.class);
         ObjectProvider<com.kbqa.gateway.SemanticCache> cacheProvider = mock(ObjectProvider.class);
 
+        ChunkEligibility eligibility = new ChunkEligibility(docRepo, versionRepo);
         kbService = new KnowledgeBaseService(spaceRepo, docRepo, versionRepo, chunkRepo, vectorStore,
                 indexStore, jobs, intentCreator, activation, reconciler, mock(KnowledgeScopeService.class),
-                cacheProvider);
+                cacheProvider, eligibility, new com.kbqa.kb.retrieval.Bm25Retriever(chunkRepo, eligibility), "dense");
 
         when(spaceRepo.save(any(KnowledgeSpace.class))).thenAnswer(inv -> {
             KnowledgeSpace space = inv.getArgument(0);
@@ -115,7 +116,7 @@ class KnowledgeBaseServiceTest {
         version.setParseStatus(VersionStatus.EMBEDDING);
         Chunk chunk = new Chunk("ver-001", "space-001", "doc-001", "合成内容", 0);
         chunk.setId("chunk-001");
-        when(intentCreator.prepare(any(), any(), any(), any(), any(), any()))
+        when(intentCreator.prepare(any(), any(), any(), any(com.kbqa.kb.ExtractedText.class), any(), any()))
                 .thenReturn(new VersionIntentCreator.Prepared(document, version, List.of(chunk), 0L, 0));
         when(versionRepo.findByDocumentIdOrderByVersionNoDesc("doc-001")).thenReturn(List.of(version));
         when(docRepo.findById("doc-001")).thenReturn(Optional.of(document));
@@ -145,7 +146,7 @@ class KnowledgeBaseServiceTest {
         version.setParseStatus(VersionStatus.EMBEDDING);
         Chunk chunk = new Chunk("ver-002", "space-001", "doc-001", "合成内容", 0);
         chunk.setId("chunk-002");
-        when(intentCreator.prepare(any(), any(), any(), any(), any(), any()))
+        when(intentCreator.prepare(any(), any(), any(), any(com.kbqa.kb.ExtractedText.class), any(), any()))
                 .thenReturn(new VersionIntentCreator.Prepared(document, version, List.of(chunk), 0L, 1));
         when(indexStore.verify(anyString(), anyList()))
                 .thenReturn(new VersionIndexStore.Verification(VersionIndexStore.RESULT_STRICT_FAIL, 2, 1,
@@ -175,7 +176,7 @@ class KnowledgeBaseServiceTest {
         version.setParseStatus(VersionStatus.EMBEDDING);
         Chunk chunk = new Chunk("ver-001", "space-001", "doc-001", "合成内容", 0);
         chunk.setId("chunk-001");
-        when(intentCreator.prepare(any(), any(), any(), any(), any(), any()))
+        when(intentCreator.prepare(any(), any(), any(), any(com.kbqa.kb.ExtractedText.class), any(), any()))
                 .thenReturn(new VersionIntentCreator.Prepared(document, version, List.of(chunk), 0L, 0));
         when(versionRepo.findByDocumentIdOrderByVersionNoDesc("doc-001")).thenReturn(List.of(version));
         when(docRepo.findById("doc-001")).thenReturn(Optional.of(document));
@@ -198,7 +199,7 @@ class KnowledgeBaseServiceTest {
                 new MockMultipartFile("file", "policy.txt", "text/plain", "合成内容".getBytes()), "key-1");
         assertTrue(replay.replayed());
         assertEquals("ver-001", replay.version().getId());
-        verify(intentCreator, never()).prepare(any(), any(), any(), any(), any(), any());
+        verify(intentCreator, never()).prepare(any(), any(), any(), any(com.kbqa.kb.ExtractedText.class), any(), any());
         verify(activation, never()).activate(any(), any(), anyLong(), any());
     }
 

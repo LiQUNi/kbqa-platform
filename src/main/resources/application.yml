@@ -170,6 +170,17 @@ agent:
     recovery-enabled: ${KB_RECOVERY_ENABLED:true}
     # 索引核对后端：auto | memory | qdrant（auto 按 VectorStore 实现判断；不可枚举时只做 ack-only）
     index-probe: ${KB_INDEX_PROBE:auto}
+    # S3：切分策略与检索管线（D-04 冻结见 docs/kbqa-optimization-v1/stages/s3-retrieval/design）
+    #   chunking: legacy（默认，S1 基线口径）| structural（按标题/表格/列表切分）
+    chunking: ${KB_CHUNKING:legacy}
+    retrieval:
+      # dense | bm25 | hybrid（hybrid 需显式开启；dense 始终是回退路径）
+      mode: ${KB_RETRIEVAL_MODE:dense}
+      # off | local（本地确定性重排器；LIVE Cross-Encoder 需单独预算）
+      rerank: ${KB_RERANK:off}
+    rewrite:
+      # 条件保持的规则改写：只处理追问，默认关闭，按 S3 消融决定
+      enabled: ${KB_REWRITE_ENABLED:false}
 
   # 模型调用网关：L1 计量 / L2 稳定性 / L3 缓存与 Prompt 治理 / L4 指标
   # 每一层都有独立开关；出问题时按开关逐个排除，不要一次全开再 debug。

@@ -35,10 +35,12 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>这个测试同时是复跑入口：`mvn -Dtest=ProtocolBaselineRunTest test`。
  */
-@DataJpaTest
+@DataJpaTest(properties = {"agent.kb.chunking=legacy", "agent.kb.retrieval.mode=dense"})
 @Import({KnowledgeBaseService.class, VersionIndexStore.class, IndexJobService.class,
         VersionIntentCreator.class, VersionActivationService.class, IndexReconciler.class,
-        KnowledgeScopeService.class, ProtocolBaselineRunTest.InMemoryVectorStoreConfig.class})
+        KnowledgeScopeService.class, com.kbqa.kb.ChunkEligibility.class,
+        com.kbqa.kb.retrieval.Bm25Retriever.class,
+        ProtocolBaselineRunTest.InMemoryVectorStoreConfig.class})
 class ProtocolBaselineRunTest {
 
     private static final Path DATA_DIR = Path.of("docs", "kbqa-optimization-v1", "data");
@@ -49,6 +51,11 @@ class ProtocolBaselineRunTest {
         @Bean
         VectorStore vectorStore() {
             return new VectorStoreConfig.InMemoryVectorStore();
+        }
+
+        @Bean
+        com.kbqa.kb.retrieval.ChunkingStrategy legacyChunkingStrategy() {
+            return new com.kbqa.kb.retrieval.LegacyWindowChunker();
         }
     }
 
