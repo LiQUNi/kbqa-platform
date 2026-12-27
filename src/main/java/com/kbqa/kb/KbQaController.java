@@ -59,6 +59,24 @@ public class KbQaController {
         resp.put("scoreSource", result.scoreSource());
         resp.put("confidenceBasis", result.confidenceBasis());
         resp.put("conversationId", result.conversationId());
+        // S4：机器可判的可信状态；ANSWERED 才代表关键事实有有效证据支持
+        resp.put("status", result.status());
+        resp.put("statusReason", result.statusReason());
+        List<Map<String, Object>> claims = new ArrayList<>();
+        for (com.kbqa.kb.trust.ClaimEdge claim : result.claims()) {
+            Map<String, Object> cm = new LinkedHashMap<>();
+            cm.put("claimId", claim.claimId());
+            cm.put("text", claim.text());
+            cm.put("chunkId", claim.chunkId());
+            cm.put("versionId", claim.versionId());
+            cm.put("documentId", claim.documentId());
+            cm.put("charStart", claim.charStart());
+            cm.put("charEnd", claim.charEnd());
+            cm.put("support", claim.support());
+            cm.put("failureCode", claim.failureCode());
+            claims.add(cm);
+        }
+        resp.put("claims", claims);
         // 仅当改写生效时出现：调用方由此知道“检索用了改写 query”，回答仍基于原问题
         if (result.rewrittenQuery() != null) {
             resp.put("rewrittenQuery", result.rewrittenQuery());
@@ -80,6 +98,9 @@ public class KbQaController {
             cm.put("chunkId", c.getChunkId());
             cm.put("score", c.getScore());
             cm.put("scoreSource", c.getScoreSource());
+            // 历史引用没有校验记录时为 UNVERIFIED，不能被解读为已验证
+            cm.put("validation", c.getValidation() == null ? "UNVERIFIED" : c.getValidation());
+            cm.put("failureCode", c.getFailureCode());
             citations.add(cm);
         }
         resp.put("citations", citations);
@@ -153,6 +174,8 @@ public class KbQaController {
                     m.put("chunkId", c.getChunkId());
                     m.put("score", c.getScore());
                     m.put("scoreSource", c.getScoreSource());
+                    m.put("validation", c.getValidation() == null ? "UNVERIFIED" : c.getValidation());
+                    m.put("failureCode", c.getFailureCode());
                     return m;
                 })
                 .toList();
@@ -184,6 +207,8 @@ public class KbQaController {
                     msg.put("content", m.getContent());
                     if (m.getConfidence() != null) msg.put("confidence", m.getConfidence());
                     if (m.getTopScore() != null) msg.put("topScore", m.getTopScore());
+                    if (m.getAnswerStatus() != null) msg.put("status", m.getAnswerStatus());
+                    if (m.getStatusReason() != null) msg.put("statusReason", m.getStatusReason());
                     msg.put("createdAt", m.getCreatedAt() != null ? m.getCreatedAt().toString() : null);
                     return msg;
                 })

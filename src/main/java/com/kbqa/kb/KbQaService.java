@@ -7,6 +7,10 @@ import com.kbqa.gateway.PromptTemplateService;
 import com.kbqa.kb.entity.*;
 import com.kbqa.kb.repository.*;
 import com.kbqa.kb.retrieval.QueryRewriter;
+import com.kbqa.kb.trust.AnswerStatus;
+import com.kbqa.kb.trust.AnswerTrustEvaluator;
+import com.kbqa.kb.trust.ClaimEdge;
+import com.kbqa.kb.trust.CitationValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -33,6 +37,8 @@ public class KbQaService {
     private final ModelGateway modelGateway;
     private final PromptTemplateService promptTemplateService;
     private final QueryRewriter queryRewriter;
+    private final AnswerTrustEvaluator trustEvaluator;
+    private final CitationClaimRepository claimRepo;
 
     public KbQaService(
             KnowledgeBaseService kbService,
@@ -41,7 +47,9 @@ public class KbQaService {
             KbMessageRepository messageRepo,
             ModelGateway modelGateway,
             PromptTemplateService promptTemplateService,
-            QueryRewriter queryRewriter) {
+            QueryRewriter queryRewriter,
+            AnswerTrustEvaluator trustEvaluator,
+            CitationClaimRepository claimRepo) {
         this.kbService = kbService;
         this.citationRepo = citationRepo;
         this.feedbackRepo = feedbackRepo;
@@ -49,6 +57,8 @@ public class KbQaService {
         this.modelGateway = modelGateway;
         this.promptTemplateService = promptTemplateService;
         this.queryRewriter = queryRewriter;
+        this.trustEvaluator = trustEvaluator;
+        this.claimRepo = claimRepo;
     }
 
     @Transactional
@@ -131,11 +141,18 @@ public class KbQaService {
         if (chunks.isEmpty()) {
             String noContentAnswer = buildNoContentAnswer(question, recentHistory);
             String msgId = UUID.randomUUID().toString();
+            // 无候选证据：按 D-05 走 ABSTAIN(NO_EVIDENCE)，不伪装成正常答案
+            AnswerTrustEvaluator.Verdict verdict = trustEvaluator.evaluate(
+                    new AnswerTrustEvaluator.Request(spaceId, userId, question, noContentAnswer, false, List.of()),
+                    msgId);
             KbMessage assistantMsg = new KbMessage(spaceId, conversationId, msgId, userId,
                     "assistant", noContentAnswer, "low", 0.0);
+            assistantMsg.setAnswerStatus(verdict.status());
+            assistantMsg.setStatusReason(verdict.reason());
             messageRepo.save(assistantMsg);
             return new QaResult(msgId, noContentAnswer, Collections.emptyList(), "low", null, conversationId,
-                    null, CONFIDENCE_BASIS, rewrittenQuery, rewriteVersion);
+                    null, CONFIDENCE_BASIS, rewrittenQuery, rewriteVersion,
+                    verdict.status(), verdict.reason(), List.of());
         }
 
         String context = buildContext(chunks);
@@ -149,6 +166,7 @@ public class KbQaService {
                 Map.of("context", context, "history", historyContext, "question", question));
         String augmentedPrompt = prompt.text();
 
+        boolean generationFailed = false;
         String answer;
         String cacheScope = kbService.cacheScope(spaceId, userId);
         try {
@@ -165,10 +183,12 @@ public class KbQaService {
         } catch (Exception e) {
             log.error("LLM call failed for space '{}'", spaceId);
             answer = "回答生成失败，请稍后重试。";
+            generationFailed = true;
         }
 
         if (answer == null || answer.isBlank()) {
             answer = "AI 返回了空回复，请重试。";
+            generationFailed = true;
         }
 
         RetrievedChunk top = retrieved.get(0);
@@ -177,22 +197,64 @@ public class KbQaService {
         String confidence = labelSimilarity(retrievalScore);
 
         String messageId = UUID.randomUUID().toString();
+        // 引用校验（L0–L2）与 claim 支持性判定：状态由确定性规则给出，不用模型自评
+        AnswerTrustEvaluator.Verdict verdict = trustEvaluator.evaluate(
+                new AnswerTrustEvaluator.Request(spaceId, userId, question, answer, generationFailed, retrieved),
+                messageId);
+
         List<Citation> citations = new ArrayList<>();
         for (RetrievedChunk item : retrieved) {
             Chunk c = item.chunk();
             Double score = item.primaryScore();
             Citation cit = new Citation(messageId, spaceId, c.getDocumentId(), c.getVersionId(), c.getId(),
                     score == null ? 0.0 : score, item.scoreSource());
-            citations.add(citationRepo.save(cit));
+            CitationValidation validation = validationOf(verdict, c.getId());
+            if (validation != null) {
+                cit.markValidation(validation.validation(), validation.failureCode());
+            }
+            Citation saved = citationRepo.save(cit);
+            // 只有通过校验的引用才作为“已验证依据”返回；失败引用留档供审计
+            if (validation == null || validation.valid()) {
+                citations.add(saved);
+            }
+        }
+        persistClaims(verdict.claims());
+
+        if (AnswerStatus.ERROR.equals(verdict.status())) {
+            answer = AnswerStatus.REASON_INVALID_CITATION.equals(verdict.reason())
+                    ? "回答未通过引用校验（引用不存在或已失效），未作为已验证答案返回。请重试或联系管理员。"
+                    : "回答生成失败，请稍后重试。";
         }
 
         // Save assistant message after generation
         KbMessage assistantMsg = new KbMessage(spaceId, conversationId, messageId, userId,
                 "assistant", answer, confidence, retrievalScore);
+        assistantMsg.setAnswerStatus(verdict.status());
+        assistantMsg.setStatusReason(verdict.reason());
         messageRepo.save(assistantMsg);
 
         return new QaResult(messageId, answer, citations, confidence, retrievalScore, conversationId,
-                scoreSource, CONFIDENCE_BASIS, rewrittenQuery, rewriteVersion);
+                scoreSource, CONFIDENCE_BASIS, rewrittenQuery, rewriteVersion,
+                verdict.status(), verdict.reason(), verdict.claims());
+    }
+
+    private CitationValidation validationOf(AnswerTrustEvaluator.Verdict verdict, String chunkId) {
+        return verdict.citations().stream()
+                .filter(validation -> validation.chunkId() != null && validation.chunkId().equals(chunkId))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private void persistClaims(List<ClaimEdge> claims) {
+        if (claims == null || claims.isEmpty()) {
+            return;
+        }
+        List<CitationClaim> entities = claims.stream()
+                .map(claim -> new CitationClaim(claim.messageId(), claim.spaceId(), claim.claimId(),
+                        claim.text(), claim.chunkId(), claim.versionId(), claim.documentId(),
+                        claim.charStart(), claim.charEnd(), claim.support(), claim.failureCode()))
+                .toList();
+        claimRepo.saveAll(entities);
     }
 
     public List<KbMessage> getMessages(String spaceId, String conversationId) {
@@ -265,6 +327,9 @@ public class KbQaService {
     /**
      * {@code rewrittenQuery}/{@code rewriteVersion} 只在改写生效时非 null：改写仅用于检索，
      * Prompt 仍使用原问题 + 历史，{@code confidenceBasis} 语义不变。
+     *
+     * <p>{@code status}/{@code statusReason}/{@code claims} 是 S4 新增的机器可判可信状态：
+     * 客户端不能用 HTTP 200 代替它；{@code ANSWERED} 才表示“关键事实有有效证据支持”。
      */
     public record QaResult(
             String messageId,
@@ -276,6 +341,9 @@ public class KbQaService {
             String scoreSource,
             String confidenceBasis,
             String rewrittenQuery,
-            String rewriteVersion
+            String rewriteVersion,
+            String status,
+            String statusReason,
+            List<ClaimEdge> claims
     ) {}
 }

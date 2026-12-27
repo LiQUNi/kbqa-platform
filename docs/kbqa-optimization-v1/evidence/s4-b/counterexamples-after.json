@@ -1,0 +1,23 @@
+{
+  "kind" : "s4-counterexamples-after",
+  "revision" : "e491fe2",
+  "observations" : [ {
+    "case" : "model-failure",
+    "status" : "ERROR",
+    "reason" : "GENERATION_FAILED"
+  }, {
+    "case" : "status-contract",
+    "resultFields" : [ "messageId", "answer", "citations", "confidence", "retrievalScore", "conversationId", "scoreSource", "confidenceBasis", "rewrittenQuery", "rewriteVersion", "status", "statusReason", "claims" ]
+  }, {
+    "case" : "unsupported-claim",
+    "status" : "ABSTAIN",
+    "reason" : "UNSUPPORTED_CLAIM",
+    "claims" : [ "SUPPORTED", "UNSUPPORTED" ]
+  }, {
+    "case" : "stale-version",
+    "status" : "ABSTAIN",
+    "reason" : "VERSION_SUPERSEDED",
+    "verifiedCitations" : 0,
+    "persistedValidation" : [ "FAIL" ]
+  } ]
+}

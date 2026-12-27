@@ -43,6 +43,7 @@ D-05 不由模型自由选择来源；冲突未定优先级时一律转人工。
 - `chunkId/versionId/documentId/spaceId` 全部来自服务端检索结果，不接受客户端声明。
 - `charStart/charEnd` 是证据在 chunk 文本中的字符区间（chunk 的定位字段缺失时为 `null`，不编造）。
 - 支持的判定是**确定性规则**：证据文本包含 claim 的数字/期限，且条件修饰词不被放宽；语义反例（如“未提及的赔付项”）按 `UNSUPPORTED` 记。
+- 算术推导（S4-B 补充）：claim 里的数字若不在原文，但可由原文数字**整数倍（2–12 倍，单位一致）**复算，且原文是“每满/累计/起赔”型倍数规则，则记 `SUPPORTED`（note=`derived-arithmetic`）；其余情况不推导，按 `NOT_LOCATED`/`UNSUPPORTED` 处理。推导只用于“同一规则内按倍数计算”，不跨文档拼数字。
 - claim 边只追加，不覆盖历史；重新生成产生新 messageId 与新边。
 
 ## 3. 校验层次

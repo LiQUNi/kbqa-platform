@@ -9,10 +9,18 @@ import com.kbqa.gateway.PromptTemplateService;
 import com.kbqa.gateway.repository.PromptTemplateRepository;
 import com.kbqa.kb.entity.Chunk;
 import com.kbqa.kb.entity.Citation;
+import com.kbqa.kb.repository.CitationClaimRepository;
 import com.kbqa.kb.repository.CitationRepository;
 import com.kbqa.kb.repository.FeedbackRepository;
 import com.kbqa.kb.repository.KbMessageRepository;
 import com.kbqa.kb.retrieval.QueryRewriter;
+import com.kbqa.kb.trust.AnswerStatus;
+import com.kbqa.kb.trust.AnswerTrustEvaluator;
+import com.kbqa.kb.trust.CitationValidation;
+import com.kbqa.kb.trust.CitationValidator;
+import com.kbqa.kb.trust.ClaimEdge;
+import com.kbqa.kb.trust.ClaimExtractor;
+import com.kbqa.kb.trust.ConflictDetector;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,27 +38,23 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 /**
- * S4-A 失败反例探针：记录 S4-B 之前的真实行为，不修产品代码。
+ * S4 反例翻转验证：S4-A 记录的四个改造前缺陷，在 S4-B 之后必须被安全输出拦住。
  *
- * <p>四个反例（对应 D-05 的四类断言）：
- * <ol>
- *   <li>“真引用但假结论”：答案多出证据未支持的事实，引用照样落库；</li>
- *   <li>模型失败仍返回成功形态：回答文本是失败话术，但引用与 confidence 照常写入（KI-08）；</li>
- *   <li>引用不校验版本当前性：检索结果里带旧 versionId 的 chunk 直接成为引用；</li>
- *   <li>输出没有机器可判状态：{@code QaResult} 只有 messageId/answer/citations/confidence。</li>
- * </ol>
+ * <p>覆盖：真引用假结论 → ABSTAIN；生成失败 → ERROR（不再是“成功形态”）；
+ * 旧版本引用 → ABSTAIN(VERSION_SUPERSEDED) 且不进入已验证引用；QaResult 有机器可判状态。
  *
- * <p>本类断言的是“改造前行为”。S4-B 接入校验后，这里改为断言修复后的行为，
- * 修复前证据保留在 evidence/s4-a/counterexamples-before.json（{@code -Ds4.evidence} 指定目录）。
+ * <p>改造前证据保留在 evidence/s4-a/counterexamples-before.json；本类只断言修复后的行为。
  */
 class S4CounterexampleProbeTest {
 
     private static final List<Map<String, Object>> OBSERVATIONS = new ArrayList<>();
 
-    private KbQaService qaService;
     private KnowledgeBaseService kbService;
     private CitationRepository citationRepo;
+    private KbMessageRepository messageRepo;
+    private CitationClaimRepository claimRepo;
     private ModelGateway modelGateway;
+    private CitationValidator validator;
     private List<Citation> savedCitations;
 
     @BeforeEach
@@ -58,8 +62,10 @@ class S4CounterexampleProbeTest {
         kbService = mock(KnowledgeBaseService.class);
         citationRepo = mock(CitationRepository.class);
         FeedbackRepository feedbackRepo = mock(FeedbackRepository.class);
-        KbMessageRepository messageRepo = mock(KbMessageRepository.class);
+        messageRepo = mock(KbMessageRepository.class);
+        claimRepo = mock(CitationClaimRepository.class);
         modelGateway = mock(ModelGateway.class);
+        validator = mock(CitationValidator.class);
         savedCitations = new ArrayList<>();
 
         when(citationRepo.save(any())).thenAnswer(inv -> {
@@ -73,13 +79,6 @@ class S4CounterexampleProbeTest {
         when(messageRepo.existsByConversationIdAndUserIdNot(any(), any())).thenReturn(false);
         when(messageRepo.findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc(any(), any(), any()))
                 .thenReturn(List.of());
-
-        GatewayProperties properties = new GatewayProperties();
-        properties.setPromptStoreEnabled(false);
-        qaService = new KbQaService(kbService, citationRepo, feedbackRepo,
-                messageRepo, modelGateway,
-                new PromptTemplateService(mock(PromptTemplateRepository.class), properties),
-                new QueryRewriter(false));
     }
 
     @AfterAll
@@ -89,88 +88,106 @@ class S4CounterexampleProbeTest {
         Path path = Path.of(dir);
         Files.createDirectories(path);
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("kind", "s4-counterexamples-before");
+        payload.put("kind", "s4-counterexamples-after");
         payload.put("revision", System.getProperty("s4.revision", "unknown"));
         payload.put("observations", OBSERVATIONS);
-        Files.writeString(path.resolve("counterexamples-before.json"),
+        Files.writeString(path.resolve("counterexamples-after.json"),
                 new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(payload),
                 StandardCharsets.UTF_8);
     }
 
     @Test
-    void unsupportedClaimStillGetsCitationsAndNoStatus() {
+    void unsupportedClaimBecomesAbstainInsteadOfNormalAnswer() {
         Chunk chunk = chunk("ver-active", "无法安排时全额退款，并额外补偿首晚房费的 100%。", "chunk-1");
         when(kbService.retrieve(any(), any(), anyInt())).thenReturn(List.of(RetrievedChunk.fromDatabase(chunk, 0.8)));
         when(modelGateway.call(any(GatewayRequest.class))).thenReturn(response(
                 "到店无房时全额退款，补偿首晚房费 100%，并另行赔付全部住宿费。[1]"));
+        when(validator.validateForUser(any(), any(), any()))
+                .thenReturn(CitationValidation.ok("chunk-1", "ver-active"));
 
-        KbQaService.QaResult result = qaService.ask("space-1", "到店无房怎么处理？", "conv-1", "user-1");
+        KbQaService.QaResult result = service().ask("space-1", "到店无房怎么处理？", "conv-1", "user-1");
 
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("case", "unsupported-claim");
-        row.put("answer", result.answer());
-        row.put("citationCount", savedCitations.size());
-        row.put("confidence", result.confidence());
-        row.put("resultFields", fieldsOf(result));
-        row.put("claimLevelValidation", false);
+        row.put("status", result.status());
+        row.put("reason", result.statusReason());
+        row.put("claims", result.claims().stream().map(ClaimEdge::support).toList());
         OBSERVATIONS.add(row);
 
-        assertThat(savedCitations).as("改造前：引用照常落库，未按 claim 支持性过滤").hasSize(1);
-        assertThat(result.confidence()).isNotNull();
-        assertThat(fieldsOf(result)).as("改造前：无 status/statusReason/claims 字段")
-                .doesNotContain("status", "statusReason", "claims");
+        assertThat(result.status()).isEqualTo(AnswerStatus.ABSTAIN);
+        assertThat(result.statusReason()).isEqualTo(AnswerStatus.REASON_UNSUPPORTED_CLAIM);
+        assertThat(result.claims()).anyMatch(claim -> ClaimEdge.UNSUPPORTED.equals(claim.support()));
     }
 
     @Test
-    void modelFailureStillLooksLikeSuccessfulAnswer() {
+    void modelFailureIsMarkedErrorNotSuccessfulAnswer() {
         Chunk chunk = chunk("ver-active", "出发前 72 小时以上退改免收平台服务费。", "chunk-2");
         when(kbService.retrieve(any(), any(), anyInt())).thenReturn(List.of(RetrievedChunk.fromDatabase(chunk, 0.75)));
         when(modelGateway.call(any(GatewayRequest.class))).thenThrow(new IllegalStateException("synthetic gateway down"));
+        when(validator.validateForUser(any(), any(), any()))
+                .thenReturn(CitationValidation.ok("chunk-2", "ver-active"));
 
-        KbQaService.QaResult result = qaService.ask("space-1", "退改服务费怎么收？", "conv-2", "user-1");
+        KbQaService.QaResult result = service().ask("space-1", "退改服务费怎么收？", "conv-2", "user-1");
 
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("case", "model-failure");
-        row.put("answer", result.answer());
-        row.put("citationCount", savedCitations.size());
-        row.put("confidence", result.confidence());
-        row.put("machineReadableStatus", false);
+        row.put("status", result.status());
+        row.put("reason", result.statusReason());
         OBSERVATIONS.add(row);
 
+        assertThat(result.status()).isEqualTo(AnswerStatus.ERROR);
+        assertThat(result.statusReason()).isEqualTo(AnswerStatus.REASON_GENERATION_FAILED);
         assertThat(result.answer()).startsWith("回答生成失败");
-        assertThat(savedCitations).as("改造前：生成失败也写入引用").isNotEmpty();
-        assertThat(result.confidence()).as("改造前：失败仍给出 confidence").isNotNull();
     }
 
     @Test
-    void staleVersionChunkBecomesCitationWithoutRecheck() {
+    void staleVersionCitationIsRejectedFromVerifiedAnswer() {
         Chunk stale = chunk("ver-old", "旧版规范：出发前 48 小时以上免平台服务费。", "chunk-3");
         when(kbService.retrieve(any(), any(), anyInt())).thenReturn(List.of(RetrievedChunk.fromDatabase(stale, 0.7)));
         when(modelGateway.call(any(GatewayRequest.class))).thenReturn(response(
                 "出发前 48 小时以上免收平台服务费。[1]"));
+        when(validator.validateForUser(any(), any(), any())).thenReturn(CitationValidation.fail(
+                "chunk-3", "ver-old", ClaimEdge.FAIL_VERSION_NOT_CURRENT));
 
-        qaService.ask("space-1", "免服务费时限是多少？", "conv-3", "user-1");
+        KbQaService.QaResult result = service().ask("space-1", "免服务费时限是多少？", "conv-3", "user-1");
 
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("case", "stale-version");
-        row.put("citedVersionIds", savedCitations.stream().map(Citation::getVersionId).distinct().toList());
-        row.put("versionRevalidatedAfterRetrieval", false);
+        row.put("status", result.status());
+        row.put("reason", result.statusReason());
+        row.put("verifiedCitations", result.citations().size());
+        row.put("persistedValidation", savedCitations.stream().map(Citation::getValidation).toList());
         OBSERVATIONS.add(row);
 
+        assertThat(result.status()).isEqualTo(AnswerStatus.ABSTAIN);
+        assertThat(result.statusReason()).isEqualTo(AnswerStatus.REASON_VERSION_SUPERSEDED);
+        assertThat(result.citations()).as("旧版本引用不能作为已验证依据返回").isEmpty();
         assertThat(savedCitations).hasSize(1);
-        assertThat(savedCitations.get(0).getVersionId()).as("改造前：旧版本 chunk 直接成为引用").isEqualTo("ver-old");
+        assertThat(savedCitations.get(0).getValidation()).isEqualTo("FAIL");
+        assertThat(savedCitations.get(0).getFailureCode()).isEqualTo(ClaimEdge.FAIL_VERSION_NOT_CURRENT);
     }
 
     @Test
-    void qaResultHasNoAnswerStatusContract() {
+    void qaResultExposesStatusContract() {
+        List<String> fields = fieldsOf();
         Map<String, Object> row = new LinkedHashMap<>();
-        row.put("case", "missing-status-contract");
-        row.put("resultFields", fieldsOf(null));
+        row.put("case", "status-contract");
+        row.put("resultFields", fields);
         OBSERVATIONS.add(row);
-        assertThat(fieldsOf(null)).doesNotContain("status", "claims");
+        assertThat(fields).contains("status", "statusReason", "claims");
     }
 
-    private static List<String> fieldsOf(KbQaService.QaResult ignored) {
+    private KbQaService service() {
+        GatewayProperties properties = new GatewayProperties();
+        properties.setPromptStoreEnabled(false);
+        AnswerTrustEvaluator evaluator = new AnswerTrustEvaluator(validator, new ClaimExtractor(),
+                new ConflictDetector());
+        return new KbQaService(kbService, citationRepo, mock(FeedbackRepository.class), messageRepo,
+                modelGateway, new PromptTemplateService(mock(PromptTemplateRepository.class), properties),
+                new QueryRewriter(false), evaluator, claimRepo);
+    }
+
+    private static List<String> fieldsOf() {
         return Arrays.stream(KbQaService.QaResult.class.getRecordComponents())
                 .map(rc -> rc.getName())
                 .collect(Collectors.toList());

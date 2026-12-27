@@ -40,6 +40,14 @@ public class KbMessage {
     @Column(name = "top_score")
     private Double topScore;
 
+    /** 答案可信状态（ANSWERED/CLARIFY/ABSTAIN/CONFLICT/ERROR）；历史消息为 null 表示未校验。 */
+    @Column(name = "answer_status", length = 20)
+    private String answerStatus;
+
+    /** 状态原因码（NO_EVIDENCE / UNSUPPORTED_CLAIM / …）。 */
+    @Column(name = "status_reason", length = 40)
+    private String statusReason;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -72,5 +80,9 @@ public class KbMessage {
     public String getContent() { return content; }
     public String getConfidence() { return confidence; }
     public Double getTopScore() { return topScore; }
+    public String getAnswerStatus() { return answerStatus; }
+    public String getStatusReason() { return statusReason; }
+    public void setAnswerStatus(String answerStatus) { this.answerStatus = answerStatus; }
+    public void setStatusReason(String statusReason) { this.statusReason = statusReason; }
     public Instant getCreatedAt() { return createdAt; }
 }

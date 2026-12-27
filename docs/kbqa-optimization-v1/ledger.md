@@ -1327,3 +1327,37 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 文件范围：9 个新增 + 2 个修改（ledger、README），全部位于 `docs/kbqa-optimization-v1/` 与 `src/test/java/com/kbqa/`；业务源码零改动。
 - 门禁：显式 pathspec 暂存（未用 `git add .`）；`git diff --cached --check`；敏感扫描；提交后工作区干净。
 - 下一动作：S4-B。
+
+<a id="cp-048"></a>
+## CP-048 V1-S4-B 完成：引用校验、claim 边与安全输出接线
+
+触发：S4-A 提交后按 plan 继续 S4-B（授权同 CP-046，本地 commit，不含 push/merge/deploy）。
+开工现场：分支 `v1-s1-corpus-eval`；父 `e491fe2`；工作区干净。
+
+### 工作卡
+
+- 入口/调用链：`KbQaController.ask` → `KbQaService.ask` → 检索 → 生成 → **新增校验/claim 边** → `Citation`/`KbMessage`/`kb_citation_claim`。
+- 允许文件：`src/main/java/com/kbqa/kb/trust/**`、`kb/entity/{Citation,KbMessage,CitationClaim}.java`、`kb/repository/CitationClaimRepository.java`、`kb/{KbQaService,KbQaController}.java`、`resources/static/index.html`、对应测试、S4 设计修订、`evidence/s4-b/**`、台账/README。
+- 排除：S1 冻结数据、qrels/证据、S5/S6 源码、`.env`、在用库/卷、付费调用、push/merge/deploy。
+- 不变量：`messageId/answer/citations/confidence` 语义不变；claim 边只追加；历史引用 null=UNVERIFIED；判定不调用模型。
+- 验收映射：S4-AC-01 单测级达成；AC-02 部分（区间依赖 chunk 定位，缺失为 null）；AC-03 部分（WRONG_PREMISE/OUT_OF_SCOPE 未自动识别）；AC-04 达成；AC-05/06 留 S4-C。
+
+### 命令与结果
+
+- `.\mvnw.cmd -B test` → **398 项 0 失败 0 错误**，跳过 13（LIVE-only 探针），BUILD SUCCESS。
+- 新增/改写：`AnswerTrustEvaluatorTest`(10)、`CitationValidatorTest`(5)、`ClaimExtractorTest`(7)、`S4BTrustWiringTest`(2)、`S4CounterexampleProbeTest`(4，反例翻转)。
+- 证据：[S4-B 报告](evidence/s4-b/report.md)、[counterexamples-after.json](evidence/s4-b/counterexamples-after.json)。
+- 成本/外部调用：0 元 / 0 次。
+
+### 判定
+
+- S4-AC-01/04 达成；AC-02/03 部分达成并如实登记；AC-05/06 未完成 → READY_TO_COMMIT（本批，不宣称 S4 阶段通过）。
+- 下一动作：按显式清单本地提交 S4-B → 进入 S4-C。
+
+<a id="cp-049"></a>
+## CP-049 V1-S4-B 本地提交核验
+
+- 真实提交：`<提交后回填>`；父 `e491fe2`；分支 `v1-s1-corpus-eval`。
+- 范围：trust 5 个新类、实体/仓库 3 个、服务/控制器/页面、测试 8 个、设计修订与证据；无 S1 数据改动。
+- 门禁：显式 pathspec、`git diff --cached --check`、敏感扫描、提交后工作区干净。
+- 下一动作：S4-C。

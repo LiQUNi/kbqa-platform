@@ -34,6 +34,14 @@ public class Citation {
     @Column(name = "score_source", length = 16)
     private String scoreSource;
 
+    /** 引用校验结果：PASS / FAIL；历史数据为 null，按 UNVERIFIED 处理，不静默当作已验证。 */
+    @Column(name = "validation", length = 8)
+    private String validation;
+
+    /** 校验失败原因码（L0–L2），成功为 null。 */
+    @Column(name = "failure_code", length = 32)
+    private String failureCode;
+
     @Column(name = "space_id", nullable = false)
     private String spaceId;
 
@@ -72,4 +80,12 @@ public class Citation {
     public String getScoreSource() { return scoreSource; }
     public String getSpaceId() { return spaceId; }
     public Instant getCreatedAt() { return createdAt; }
+    public String getValidation() { return validation; }
+    public String getFailureCode() { return failureCode; }
+
+    /** 引用校验结果只追加：历史 null 表示未校验，不能被解读为 PASS。 */
+    public void markValidation(String validation, String failureCode) {
+        this.validation = validation;
+        this.failureCode = failureCode;
+    }
 }

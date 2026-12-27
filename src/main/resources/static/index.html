@@ -61,6 +61,9 @@ body{font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-s
 .confidence-high{background:var(--green-bg);color:var(--green)}
 .confidence-medium{background:var(--yellow-bg);color:var(--yellow)}
 .confidence-low{background:var(--red-bg);color:var(--red)}
+.trust-banner{font-size:12px;padding:6px 10px;border-radius:6px;margin-bottom:8px;font-weight:500}
+.trust-abstain,.trust-clarify,.trust-conflict{background:var(--yellow-bg);color:var(--yellow)}
+.trust-error{background:var(--red-bg);color:var(--red)}
 
 /* Typing indicator */
 .typing{display:inline-flex;gap:4px;align-items:center;padding:4px 0}
@@ -762,7 +765,14 @@ function toggleCitation(detailId){
   if(el)el.classList.toggle('show');
 }
 
-function addKBMessage(answer,confidence,citations,messageId,metaText){
+const TRUST_LABELS={CLARIFY:'需补充条件',ABSTAIN:'未作为已验证答案',CONFLICT:'存在冲突，需人工复核',ERROR:'回答失败'};
+function buildTrustBanner(status,reason){
+  if(!status||status==='ANSWERED')return '';
+  const label=TRUST_LABELS[status]||status;
+  return '<div class="trust-banner trust-'+status.toLowerCase()+'">'+label+(reason?' · '+reason:'')+'</div>';
+}
+
+function addKBMessage(answer,confidence,citations,messageId,metaText,trust){
   const div=document.createElement('div');
   div.className='msg assistant';
   div.id='msg-'+messageId;
@@ -770,6 +780,7 @@ function addKBMessage(answer,confidence,citations,messageId,metaText){
   html+=(metaText||'知识库助手');
   html+='<span class="confidence-badge '+getConfidenceClass(confidence)+'">'+getConfidenceText(confidence)+'</span>';
   html+='</div>';
+  html+=buildTrustBanner(trust&&trust.status,trust&&trust.reason);
   html+=renderMarkdown(answer||'空回复');
   const citeHtml=buildCitationHtml(citations,messageId);
   if(citeHtml)html+='<div style="margin-top:6px">'+citeHtml+'</div>';
@@ -859,7 +870,7 @@ async function sendMessage(){
         const msgId=data.messageId||('kb-'+Date.now());
         const citations=data.citations||[];
         const modelLabel='知识库 · '+(document.getElementById('kbSpaceSelect').options[document.getElementById('kbSpaceSelect').selectedIndex]?.text||'');
-        addKBMessage(data.answer||'空回复',data.confidence,citations,msgId,modelLabel);
+        addKBMessage(data.answer||'空回复',data.confidence,citations,msgId,modelLabel,{status:data.status,reason:data.statusReason});
       }catch(err){
         typingEl.remove();
         addMessage('assistant','请求失败: '+err.message);

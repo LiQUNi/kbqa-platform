@@ -10,6 +10,11 @@ import com.kbqa.gateway.repository.PromptTemplateRepository;
 import com.kbqa.kb.entity.Chunk;
 import com.kbqa.kb.entity.KbMessage;
 import com.kbqa.kb.repository.*;
+import com.kbqa.kb.trust.AnswerTrustEvaluator;
+import com.kbqa.kb.trust.CitationValidation;
+import com.kbqa.kb.trust.CitationValidator;
+import com.kbqa.kb.trust.ClaimExtractor;
+import com.kbqa.kb.trust.ConflictDetector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -31,6 +36,9 @@ class KbQaServiceTest {
     private KbMessageRepository messageRepo;
     private ModelGateway modelGateway;
     private PromptTemplateService promptTemplateService;
+    private CitationClaimRepository claimRepo;
+    private CitationValidator citationValidator;
+    private AnswerTrustEvaluator trustEvaluator;
 
     @BeforeEach
     void setUp() {
@@ -39,10 +47,18 @@ class KbQaServiceTest {
         feedbackRepo = mock(FeedbackRepository.class);
         messageRepo = mock(KbMessageRepository.class);
         modelGateway = mock(ModelGateway.class);
+        claimRepo = mock(CitationClaimRepository.class);
+        citationValidator = mock(CitationValidator.class);
+        trustEvaluator = new AnswerTrustEvaluator(citationValidator, new ClaimExtractor(), new ConflictDetector());
 
         when(citationRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(feedbackRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(messageRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(citationValidator.validateForUser(any(), any(), any()))
+                .thenAnswer(inv -> {
+                    RetrievedChunk chunk = inv.getArgument(2);
+                    return CitationValidation.ok(chunk.chunk().getId(), chunk.chunk().getVersionId());
+                });
         when(modelGateway.call(any(GatewayRequest.class)))
                 .thenReturn(gatewayResponse("Java virtual threads are lightweight [1]"));
 
@@ -55,7 +71,8 @@ class KbQaServiceTest {
 
     private KbQaService qa(boolean rewriteEnabled) {
         return new KbQaService(kbService, citationRepo, feedbackRepo, messageRepo, modelGateway,
-                promptTemplateService, new com.kbqa.kb.retrieval.QueryRewriter(rewriteEnabled));
+                promptTemplateService, new com.kbqa.kb.retrieval.QueryRewriter(rewriteEnabled),
+                trustEvaluator, claimRepo);
     }
 
     @Test
@@ -341,7 +358,7 @@ class KbQaServiceTest {
         when(messageRepo.existsByConversationIdAndUserIdNot("conv-foreign", "user-001")).thenReturn(true);
         com.kbqa.kb.retrieval.QueryRewriter rewriter = mock(com.kbqa.kb.retrieval.QueryRewriter.class);
         KbQaService guarded = new KbQaService(kbService, citationRepo, feedbackRepo, messageRepo,
-                modelGateway, promptTemplateService, rewriter);
+                modelGateway, promptTemplateService, rewriter, trustEvaluator, claimRepo);
 
         org.springframework.web.server.ResponseStatusException error = assertThrows(
                 org.springframework.web.server.ResponseStatusException.class,
