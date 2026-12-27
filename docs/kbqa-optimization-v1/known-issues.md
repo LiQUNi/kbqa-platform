@@ -66,3 +66,11 @@ KI-06/07/08/09及真实embedding阈值仍以设计/静态证据为主，没有�
 | KI-09 | public空间加入role=denied成员后读取 | canRead=true，GET search返回200；D-06未冻结，现有语义是public先于denied放行 | 风险成立（需D-06决策） |
 
 由此，S0-AC-06 的“每项高风险有入口、最小反例、影响和建议阶段”已具备运行证据，不再只是静态设计。但复现不等于修复：上述行为未改变，**共享/公开发布门禁继续BLOCKED**，直到S2处理缓存版本/知识失效、S5/D-06处理public/denied与错误语义、S6处理失败可观测性，并按各自验收重新验证。KI-06的缓存相似度阈值在真实embedding下仍未校准。
+
+## 修复后真实模型基线与新发现（CP-017）
+
+修复后源码已完成真实模型三轮231题（含10道难题补采）与两个LIVE探针：231/231成功、0错误，文档Hit@5与引用命中67/67，旧Judge均值2.88/2.90/2.88，QA P95 25.4/31.2/24.0秒。证据见 [合并汇总](repair/evidence/live-post-run-2/summary-live-merged.json) 与 [基线报告](eval/baseline-report.md#post-repair-live)。修复前LIVE三轮仍作为对照基线保留，两者不可混算。
+
+**KI-15（新）：默认HTTP客户端读超时与网关超时不一致。** 观测到KB_QA主模型（deepseek-v4-pro）在10道多文档难题上多次超过60秒：网关层配置为150秒，但底层HTTP客户端约60秒即读超时，触发降级；首次三轮采集因此有21条答案为“当前模型服务繁忙”。把测试侧 `spring.http.client.read-timeout` 提到180秒后，同样10题×3轮全部得到真实答案，仅1条经FALLBACK成功。该不一致属默认配置风险：网关超时不会真正生效，长回答会被60秒截断并降级，且降级调用与主调用并发争用串行预算守卫。本轮未改业务配置，默认行为仍为60秒；建议在S5/S6前统一超时口径并补超时/降级验收。
+
+两个LIVE探针已实际运行（5/5通过，直连供应商、未走本地预算代理，属有界例外：共6次调用、max_tokens 64/256）：非流式与流式均返回usage（流式在最后一个chunk给出totalTokens），`getToolCalls()` 最终为0条，`ToolContext` 历史不可用，并发轨迹隔离。证据见 [provider-usage-probe](repair/evidence/live-probes/provider-usage-probe.txt) 与 [tool-trace-probe](repair/evidence/live-probes/tool-trace-probe.txt)。

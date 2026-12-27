@@ -1,0 +1,214 @@
+{
+  "generatedAt": "2026-12-27T08:49:14.693Z",
+  "sourceVariant": "post-KI01-KI05",
+  "mode": "live",
+  "rounds": [
+    {
+      "round": 1,
+      "n": 77,
+      "complete": true,
+      "answerable": 67,
+      "refusal": 10,
+      "documentHits": 67,
+      "citationDocumentHits": 67,
+      "correctHeuristicRefusals": 8,
+      "meanOriginalJudge": 2.5064935064935066,
+      "qaP50Ms": 3593,
+      "qaP95Ms": 17782,
+      "qaP99Ms": 60075,
+      "includingJudgeP50Ms": 5709.5918,
+      "includingJudgeP95Ms": 19135.6018,
+      "includingJudgeP99Ms": 60121.0462,
+      "samplingWindowSeconds": 561.0709780273437,
+      "issuedQps": 0.13723753859221607,
+      "errorQueries": 10,
+      "errorRate": 0.12987012987012986,
+      "startUtc": "2026-12-27T08:17:46.654Z",
+      "endUtc": "2026-12-27T08:27:07.725Z",
+      "heapMaxSampleBytes": 116166960,
+      "retrievalTraceMismatches": 0,
+      "errors": [
+        {
+          "id": "hard-001",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-002",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-003",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-004",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-005",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-006",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-007",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-008",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-009",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-010",
+          "error": null,
+          "answerFailureText": false
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "n": 77,
+      "complete": true,
+      "answerable": 67,
+      "refusal": 10,
+      "documentHits": 67,
+      "citationDocumentHits": 67,
+      "correctHeuristicRefusals": 9,
+      "meanOriginalJudge": 2.883116883116883,
+      "qaP50Ms": 4248,
+      "qaP95Ms": 31193,
+      "qaP99Ms": 59182,
+      "includingJudgeP50Ms": 5590.5293,
+      "includingJudgeP95Ms": 32438.4143,
+      "includingJudgeP99Ms": 60613.681,
+      "samplingWindowSeconds": 705.5000063476563,
+      "issuedQps": 0.10914245117959069,
+      "errorQueries": 1,
+      "errorRate": 0.012987012987012988,
+      "startUtc": "2026-12-27T08:27:40.355Z",
+      "endUtc": "2026-12-27T08:39:25.856Z",
+      "heapMaxSampleBytes": 144390208,
+      "retrievalTraceMismatches": 0,
+      "errors": [
+        {
+          "id": "hard-001",
+          "error": null,
+          "answerFailureText": true
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "n": 77,
+      "complete": true,
+      "answerable": 67,
+      "refusal": 10,
+      "documentHits": 67,
+      "citationDocumentHits": 67,
+      "correctHeuristicRefusals": 8,
+      "meanOriginalJudge": 2.5194805194805197,
+      "qaP50Ms": 3687,
+      "qaP95Ms": 14206,
+      "qaP99Ms": 60042,
+      "includingJudgeP50Ms": 5563.5288,
+      "includingJudgeP95Ms": 16292.3792,
+      "includingJudgeP99Ms": 60076.4863,
+      "samplingWindowSeconds": 549.0913933105469,
+      "issuedQps": 0.14023166441520143,
+      "errorQueries": 10,
+      "errorRate": 0.12987012987012986,
+      "startUtc": "2026-12-27T08:39:51.570Z",
+      "endUtc": "2026-12-27T08:49:00.662Z",
+      "heapMaxSampleBytes": 147469520,
+      "retrievalTraceMismatches": 0,
+      "errors": [
+        {
+          "id": "hard-001",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-002",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-003",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-004",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-005",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-006",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-007",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-008",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-009",
+          "error": null,
+          "answerFailureText": false
+        },
+        {
+          "id": "hard-010",
+          "error": null,
+          "answerFailureText": false
+        }
+      ]
+    }
+  ],
+  "questions": 231,
+  "plannedQuestions": 231,
+  "complete": false,
+  "providerRequests": 638,
+  "localGuardRejections": 78,
+  "upstreamRetriedRequests": 0,
+  "unknownUsageRequests": 0,
+  "promptTokens": 338168,
+  "completionTokens": 105345,
+  "providerReportedCostMicros": 4768589,
+  "gatewayReportedCostMicros": 0,
+  "cumulativeBudget": {
+    "limitCny": 15,
+    "openingCny": 7.184989,
+    "accountedCny": 11.953578,
+    "pendingCny": 0,
+    "halted": false,
+    "requestCount": 1618
+  },
+  "amountKind": "provider-usage-at-conservative-peak-tariff-not-invoice",
+  "note": "real provider calls; token counts come from provider usage; gateway cost may stay 0 because prices are not configured (KI-12)"
+}

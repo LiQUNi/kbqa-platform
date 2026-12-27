@@ -1,0 +1,10 @@
+[TOOL-PROBE] baseUrl=https://api.deepseek.com model=deepseek-chat
+[TOOL-PROBE] (c) A 的轨迹条数=1，B 的轨迹条数=1
+[TOOL-PROBE]     A| [A] name=probe_echo args={"input": "request-A"} -> "echo:request-A" | history=-1 | thread=probe-A | ms=0
+[TOOL-PROBE]     B| [B] name=probe_echo args={"input": "request-B"} -> "echo:request-B" | history=-1 | thread=probe-B | ms=3
+[TOOL-PROBE] (c) 隔离结论 = 隔离（各自只看到自己的入参）
+[TOOL-PROBE] (a) 最终响应里的 getToolCalls() = 0 条  → 方案 A/A′ 只能靠装饰器拿轨迹
+[TOOL-PROBE] (a) 最终回答 = echo:hello-trace
+[TOOL-PROBE] (b) 装饰器记录（工具名/入参/返回值/history 条数/线程）:
+[TOOL-PROBE]     [A] name=probe_echo args={"input": "hello-trace"} -> "echo:hello-trace" | history=-1 | thread=main | ms=0
+[TOOL-PROBE] (b) 结论提示：history>0 表示 ToolContext 里能看到之前的工具响应（缺的那半截可能在这里）

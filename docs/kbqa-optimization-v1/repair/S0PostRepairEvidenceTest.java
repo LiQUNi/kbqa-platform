@@ -45,6 +45,8 @@ class S0PostRepairEvidenceTest {
     @Test void collectPostRepairBehavior()throws Exception {
         String mode=System.getProperty("s0.mode","fake");
         int rounds=Integer.getInteger("s0.rounds",3);
+        String only=System.getProperty("s0.onlyIds","").trim();
+        Set<String> onlyIds=only.isEmpty()?null:new HashSet<>(Arrays.asList(only.split(",")));
         for(int round=1;round<=rounds;round++){
             String database="s0post_"+mode+"_"+round+"_"+System.nanoTime();
             try(ConfigurableApplicationContext ctx=new SpringApplicationBuilder(KbqaPlatformApplication.class).run(
@@ -57,7 +59,8 @@ class S0PostRepairEvidenceTest {
                 "--agent.storage.vector-store=memory","--agent.storage.memory=memory",
                 "--agent.security.api-key=s0-http-key","--agent.security.jwt.secret=s0-synthetic-jwt-secret-at-least-32-characters",
                 "--agent.security.rate-limit-per-minute=10000","--agent.security.allow-client-model-key=false",
-                "--agent.gateway.cache.enabled=false","--agent.gateway.timeout-seconds=30",
+                "--agent.gateway.cache.enabled=false","--agent.gateway.timeout-seconds="+System.getProperty("s0.timeout","30"),
+                "--spring.http.client.read-timeout="+System.getProperty("s0.httpReadTimeout","60s"),"--spring.http.client.connect-timeout=15s",
                 "--spring.autoconfigure.exclude=org.springframework.ai.vectorstore.qdrant.autoconfigure.QdrantVectorStoreAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration",
                 "--management.health.redis.enabled=false","--logging.level.com.kbqa=WARN","--logging.level.org.springframework.ai=WARN"
             )){
@@ -75,9 +78,10 @@ class S0PostRepairEvidenceTest {
                     "heapLimitBytes",Runtime.getRuntime().maxMemory(),"warmth","fresh database/vector store/session per round; process/JIT retained",
                     "sourceVariant","post-KI01-KI05-repair"));
                 EvalCase warm=cases.get(0);
-                qa.ask(spaces.get(warm.spaceId()),warm.question(),"s0-warmup-"+round,"eval-runner");
+                if(onlyIds==null)qa.ask(spaces.get(warm.spaceId()),warm.question(),"s0-warmup-"+round,"eval-runner");
                 java.lang.reflect.Method single=EvalRunner.class.getDeclaredMethod("runSingle",EvalCase.class,String.class,List.class);single.setAccessible(true);
                 for(EvalCase item:cases){
+                    if(onlyIds!=null&&!onlyIds.contains(item.id()))continue;
                     long started=System.nanoTime();Instant from=Instant.now();
                     List<Chunk> top=kb.searchChunks(spaces.get(item.spaceId()),item.question(),5);
                     List<Map<String,Object>> retrieval=new ArrayList<>();
@@ -101,7 +105,7 @@ class S0PostRepairEvidenceTest {
                     append("cases.jsonl",row);
                     System.out.println("S0_PROGRESS "+mode+" round="+round+" id="+item.id());
                 }
-                if(round==1){httpAndPrivacyEvidence(ctx);faultEvidence(ctx);}
+                if(round==1&&onlyIds==null){httpAndPrivacyEvidence(ctx);faultEvidence(ctx);}
             }
         }
     }

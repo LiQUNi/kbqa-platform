@@ -1,0 +1,17 @@
+{
+  "mode": "live",
+  "limitCny": 10,
+  "safetyThresholdCny": 9,
+  "openingAccountedAndReservedCny": 1.560099,
+  "openingRequestCount": 204,
+  "priorBudgetFile": "D:\\project\\ai-agent\\docs\\kbqa-optimization-v1\\evidence\\live-proxy\\budget-state.json",
+  "upstreamDeadlineMs": 62000,
+  "accountedPeakOrReservedCny": 6.780012,
+  "pendingCny": 0,
+  "requestCount": 900,
+  "tariffSource": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "amountKind": "provider-usage-at-conservative-peak-tariff-not-invoice",
+  "halted": true,
+  "carriedOverFrom": "evidence/live-proxy-attempt2/closed.json",
+  "carriedOverNote": "prior run stopped cleanly with zero pending; halted flag set only to satisfy the opening-state contract, no accounting reset"
+}

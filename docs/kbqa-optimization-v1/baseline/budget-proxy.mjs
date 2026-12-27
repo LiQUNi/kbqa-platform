@@ -37,31 +37,45 @@ export class Budget {
 
 export async function serve(mode,dir,openingFile) {
   if(!['fake','live'].includes(mode)) throw Error('Expected fake/live');
+  const capCny=Number(process.env.S0_BUDGET_CAP_CNY??10);
+  if(![10,15].includes(capCny)) throw Error('INVALID_CAP_CNY');
+  const haltMicros=(capCny-1)*1_000_000;
   const key=mode==='live'?process.env.DEEPSEEK_API_KEY:null;
   if(mode==='live'&&!key) throw Error('Provider credential absent');
   fs.mkdirSync(dir,{recursive:true});
   let opening=null;
   if(openingFile){
     opening=JSON.parse(fs.readFileSync(openingFile,'utf8').replace(/^\uFEFF/,''));
-    if(mode!=='live'||opening.mode!=='live'||opening.limitCny!==10||opening.pendingCny!==0||!opening.halted)throw Error('INVALID_PRIOR_BUDGET_STATE');
+    if(mode!=='live'||!Number.isInteger(opening.limitCny)||opening.limitCny>capCny||opening.pendingCny!==0||!opening.halted)throw Error('INVALID_PRIOR_BUDGET_STATE');
   }
   const openingMicros=opening?Math.round(opening.accountedPeakOrReservedCny*1e6):0;
-  const budget=new Budget(9_000_000,openingMicros),rows=[];let requestNo=opening?.requestCount??0;
+  if(openingMicros>=haltMicros) throw Error('OPENING_EXCEEDS_CAP');
+  const budget=new Budget(haltMicros,openingMicros),rows=[];let requestNo=opening?.requestCount??0;
+  // Serialize accounting by queueing instead of rejecting: a fallback attempt may arrive while the
+  // previous upstream call is still settling. Queue depth is bounded to keep the guard honest.
+  let lock=Promise.resolve(),waiters=0;
+  const acquire=async()=>{
+    if(waiters>=8) throw Error('SERIAL_ONLY');
+    waiters++;let release;const next=new Promise(resolve=>{release=resolve;});const prev=lock;lock=prev.then(()=>next);await prev;waiters--;
+    return release;
+  };
   const write=(row)=>{rows.push(row);fs.appendFileSync(path.join(dir,'requests.jsonl'),JSON.stringify(row)+'\n');};
-  const state=()=>({mode,limitCny:10,safetyThresholdCny:9,openingAccountedAndReservedCny:openingMicros/1e6,openingRequestCount:opening?.requestCount??0,priorBudgetFile:openingFile??null,upstreamDeadlineMs:62000,accountedPeakOrReservedCny:budget.accounted/1e6,pendingCny:budget.pending/1e6,halted:budget.halted,requestCount:requestNo,tariffSource:'https://api-docs.deepseek.com/zh-cn/quick_start/pricing/',amountKind:mode==='live'?'provider-usage-at-conservative-peak-tariff-not-invoice':'fake-no-provider-charge'});
+  const state=()=>({mode,limitCny:capCny,safetyThresholdCny:capCny-1,openingAccountedAndReservedCny:openingMicros/1e6,openingRequestCount:opening?.requestCount??0,priorBudgetFile:openingFile??null,upstreamDeadlineMs:Number(process.env.S0_UPSTREAM_DEADLINE_MS??62000),accountedPeakOrReservedCny:budget.accounted/1e6,pendingCny:budget.pending/1e6,halted:budget.halted,requestCount:requestNo,tariffSource:'https://api-docs.deepseek.com/zh-cn/quick_start/pricing/',amountKind:mode==='live'?'provider-usage-at-conservative-peak-tariff-not-invoice':'fake-no-provider-charge'});
   const server=http.createServer(async(req,res)=>{
     const send=(code,body)=>{if(!res.destroyed){res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(body));}};
     if(req.method==='GET'&&req.url==='/s0/status') return send(200,state());
     if(req.method!=='POST'||!['/chat/completions','/v1/chat/completions'].includes(req.url)) return send(404,{error:{message:'S0_PATH_DENIED',type:'s0_guard'}});
-    let raw='',body,bound;
+    let raw='',body,bound,release;
     try {
       for await(const chunk of req) {raw+=chunk.toString('utf8');if(Buffer.byteLength(raw)>262144) throw Error('INPUT_TOO_LARGE');}
-      body=JSON.parse(raw);bound=budget.reserve(body);
     } catch(e) {write({at:new Date().toISOString(),kind:'rejected',reason:e.message});return send(400,{error:{message:e.message,type:'s0_guard'}});}
+    try {release=await acquire();} catch(e) {write({at:new Date().toISOString(),kind:'rejected',reason:e.message});return send(400,{error:{message:e.message,type:'s0_guard'}});}
     const id=++requestNo,start=Date.now();
+    try{ body=JSON.parse(raw);bound=budget.reserve(body); }
+    catch(e) {release();write({at:new Date().toISOString(),kind:'rejected',reason:e.message});return send(400,{error:{message:e.message,type:'s0_guard'}});}
     fs.writeFileSync(path.join(dir,'budget-state.json'),JSON.stringify(state(),null,2));
     try {
-      let response,status=200;
+      let response,status=200,attempts=1;
       if(mode==='fake') {
         const judge=body.messages.some(m=>m.content.includes('只输出一个数字'));
         response={id:'s0-fake-'+id,object:'chat.completion',created:Math.floor(Date.now()/1000),model:body.model,
@@ -69,13 +83,21 @@ export async function serve(mode,dir,openingFile) {
           usage:{prompt_tokens:Math.ceil(Buffer.byteLength(raw)/3),completion_tokens:judge?1:30,total_tokens:0}};
         response.usage.total_tokens=response.usage.prompt_tokens+response.usage.completion_tokens;
       } else {
-        const upstream=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:raw,signal:AbortSignal.timeout(62000)});
-        status=upstream.status;
-        const content=await upstream.text();
-        try{response=JSON.parse(content);}catch{throw Error('NON_JSON_PROVIDER_RESPONSE');}
+        const deadlineMs=Number(process.env.S0_UPSTREAM_DEADLINE_MS??62000);
+        let lastError;
+        for(let attempt=1;attempt<=2&&!response;attempt++){
+          try {
+            const upstream=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:raw,signal:AbortSignal.timeout(deadlineMs)});
+            status=upstream.status;
+            const content=await upstream.text();
+            try{response=JSON.parse(content);}catch{throw Error('NON_JSON_PROVIDER_RESPONSE');}
+            attempts=attempt;
+          } catch(e) {lastError=e;if(attempt<2) await new Promise(resolve=>setTimeout(resolve,1000));}
+        }
+        if(!response) throw lastError;
       }
       const settled=budget.settle(bound,response.usage);
-      const row={id,at:new Date().toISOString(),mode,requestedModel:body.model,responseModel:response.model??null,status,durationMs:Date.now()-start,finishReason:response.choices?.[0]?.finish_reason??null,
+      const row={id,at:new Date().toISOString(),mode,requestedModel:body.model,responseModel:response.model??null,status,durationMs:Date.now()-start,finishReason:response.choices?.[0]?.finish_reason??null,upstreamAttempts:attempts,
         inputBound:bound.inputBound,outputBound:bound.outputBound,usage:response.usage??null,...settled};
       if(mode==='fake') Object.assign(row,{usageSource:'fake',actualPeakTariffMicros:null,providerChargeMicros:0});
       write(row);
@@ -83,13 +105,13 @@ export async function serve(mode,dir,openingFile) {
       if(status!==200) send(status,{error:{message:'S0_PROVIDER_HTTP_'+status,type:'s0_upstream'}});
       else send(200,response);
     } catch(e) {
-      const settled=budget.unknown(bound);write({id,at:new Date().toISOString(),mode,status:'transport_error',durationMs:Date.now()-start,error:e.name,...settled});
+      const settled=budget.unknown(bound);write({id,at:new Date().toISOString(),mode,status:'transport_error',durationMs:Date.now()-start,error:e.name,upstreamAttempts:2,...settled});
       send(502,{error:{message:'S0_UPSTREAM_FAILED_ACCOUNTING_HALTED',type:'s0_guard'}});
-    } finally {fs.writeFileSync(path.join(dir,'budget-state.json'),JSON.stringify(state(),null,2));}
+    } finally {release();fs.writeFileSync(path.join(dir,'budget-state.json'),JSON.stringify(state(),null,2));}
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const ready={...state(),pid:process.pid,baseUrl:'http://127.0.0.1:'+server.address().port};
-  if(opening)fs.writeFileSync(path.join(dir,'opening-budget.json'),JSON.stringify({at:new Date().toISOString(),source:openingFile,priorState:opening,accountedAndReservedMicros:openingMicros,priorUnknownReservationReleased:false,reason:'sampling deadline corrected to original 60s HTTP timeout; independent new full measurement; same cumulative budget'},null,2));
+  if(opening)fs.writeFileSync(path.join(dir,'opening-budget.json'),JSON.stringify({at:new Date().toISOString(),source:openingFile,priorState:opening,accountedAndReservedMicros:openingMicros,priorUnknownReservationReleased:false,capCny,reason:'continued cumulative accounting under the user-authorized total cap; opening state carried over, budget not reset'},null,2));
   fs.writeFileSync(path.join(dir,'ready.json'),JSON.stringify(ready,null,2));
   console.log(JSON.stringify({mode,baseUrl:ready.baseUrl,evidence:dir}));
   return server;

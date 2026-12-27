@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-27T08:51:08.143Z",
+  "source": "docs/kbqa-optimization-v1/repair/evidence/live-post/open-state-3.json",
+  "priorState": {
+    "mode": "live",
+    "limitCny": 15,
+    "safetyThresholdCny": 14,
+    "openingAccountedAndReservedCny": 7.184989,
+    "openingRequestCount": 980,
+    "priorBudgetFile": "docs/kbqa-optimization-v1/repair/evidence/live-post/open-state-2.json",
+    "upstreamDeadlineMs": 180000,
+    "accountedPeakOrReservedCny": 11.953578,
+    "pendingCny": 0,
+    "requestCount": 1618,
+    "tariffSource": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "amountKind": "provider-usage-at-conservative-peak-tariff-not-invoice",
+    "halted": true,
+    "carriedOverFrom": "live-proxy-post-2 final state (3-round live run with 21 harness-rejected queries)"
+  },
+  "accountedAndReservedMicros": 11953578,
+  "priorUnknownReservationReleased": false,
+  "capCny": 15,
+  "reason": "continued cumulative accounting under the user-authorized total cap; opening state carried over, budget not reset"
+}

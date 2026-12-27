@@ -1,0 +1,8 @@
+{
+  "baseUrl": "http://127.0.0.1:61112",
+  "upstreamDeadlineMs": 180000,
+  "limitCny": 15,
+  "openingAccountedCny": 7.184989,
+  "pid": 34524,
+  "source": "transcribed from ready.json output; ready.json was removed by the environment cleanup after the run"
+}

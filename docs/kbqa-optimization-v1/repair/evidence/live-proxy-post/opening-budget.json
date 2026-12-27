@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-27T08:06:40.144Z",
+  "source": "docs/kbqa-optimization-v1/repair/evidence/live-post/open-state.json",
+  "priorState": {
+    "mode": "live",
+    "limitCny": 10,
+    "safetyThresholdCny": 9,
+    "openingAccountedAndReservedCny": 1.560099,
+    "openingRequestCount": 204,
+    "priorBudgetFile": "D:\\project\\ai-agent\\docs\\kbqa-optimization-v1\\evidence\\live-proxy\\budget-state.json",
+    "upstreamDeadlineMs": 62000,
+    "accountedPeakOrReservedCny": 6.780012,
+    "pendingCny": 0,
+    "requestCount": 900,
+    "tariffSource": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "amountKind": "provider-usage-at-conservative-peak-tariff-not-invoice",
+    "halted": true,
+    "carriedOverFrom": "evidence/live-proxy-attempt2/closed.json",
+    "carriedOverNote": "prior run stopped cleanly with zero pending; halted flag set only to satisfy the opening-state contract, no accounting reset"
+  },
+  "accountedAndReservedMicros": 6780012,
+  "priorUnknownReservationReleased": false,
+  "capCny": 15,
+  "reason": "continued cumulative accounting under the user-authorized total cap; opening state carried over, budget not reset"
+}

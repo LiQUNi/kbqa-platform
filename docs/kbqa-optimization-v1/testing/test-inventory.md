@@ -61,10 +61,12 @@ CP-011授权后新增 `S0MinimalRepairTest`（19项）并扩充 KbQaServiceTest/
 | 修复后fake 3轮×77题 | 231/231，错误题0；每轮232次fake请求（含预热与2次Judge） | [cases](../repair/evidence/fake-post-2/cases.jsonl)、[汇总](../repair/evidence/fake-post-2/summary-post.json) |
 | 修复后真实MySQL/Redis + fake 普通流程 | 22项检查全部满足预期（含Chrome reader登录/提问/引用） | [checks](../repair/evidence/post-flow/attempt-1/checks.json)、[浏览器断言](../repair/evidence/post-flow/attempt-1/browser-results.json) |
 | KI-06/07/08/09 本地反例复现（真MySQL + 真Qdrant，测试侧观察器） | 1项测试用例执行完成、总体退出0；5条反例断言均按预期失败，风险成立 | [counterexamples](../repair/evidence/risk-counterexamples-2/counterexamples.jsonl)、[XML](../repair/evidence/risk-counterexamples-2/surefire.xml) |
+| 修复后真实模型三轮231题（含10道难题补采） | 231/231，0错误；729次供应商请求，未知usage 0 | [合并汇总](../repair/evidence/live-post-run-2/summary-live-merged.json) |
+| 两个LIVE探针（直连供应商） | 5/5通过：流式usage可用、最终toolCalls为0、ToolContext历史不可用、并发轨迹隔离 | [probe报告](../repair/evidence/live-probes/provider-usage-probe.txt)、[tool报告](../repair/evidence/live-probes/tool-trace-probe.txt) |
 
-测试侧观察器文件（不在仓库src、只复制进隔离副本编译）：`repair/S0PostRepairEvidenceTest.java`（修复后fake三轮/隐私/KI-01至05反例）、`repair/S0RemainingRiskEvidenceTest.java`（KI-06/07/08/09反例）。它们不把失败的反例断言改成通过，也不进入CI。
+测试侧观察器文件（不在仓库src、只复制进隔离副本编译）：`repair/S0PostRepairEvidenceTest.java`（修复后fake三轮/隐私/KI-01至05反例，支持 `-Ds0.onlyIds` 补采）、`repair/S0RemainingRiskEvidenceTest.java`（KI-06/07/08/09反例）。它们不把失败的反例断言改成通过，也不进入CI。
 
-“全通过”仅限上述清单；两个LIVE探针共5项仍未运行，KI-06/07/08/09等风险已复现但未修复，不因本表扩充而视为已覆盖或已修。
+“全通过”仅限上述清单；两个LIVE探针已运行，KI-06/07/08/09等风险已复现但未修复，不因本表扩充而视为已修。
 
 ## 运行结果与覆盖缺口
 

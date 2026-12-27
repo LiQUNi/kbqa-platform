@@ -1,12 +1,12 @@
 {
-  "at": "2026-12-27T07:57:17.693Z",
+  "at": "2026-12-27T09:13:48.144Z",
   "branch": "v1-s0-baseline",
-  "head": "06dbb9b6c7d4aca5a861c702e5b11883f2197edf",
+  "head": "6d7e54eb1d482a9257984b5d02d1335571001166",
   "staged": [],
   "businessDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "businessDiffPaths": [],
   "businessSourceDiffEmpty": true,
-  "artifactHashCount": 659,
+  "artifactHashCount": 707,
   "scope": "CP-011 authorized KI-01..KI-05 source repair plus this S0 document/evidence namespace; no other business paths",
   "checkpointExclusions": [
     "ledger.md",
@@ -29,20 +29,26 @@
     },
     {
       "status": " M",
+      "path": "docs/kbqa-optimization-v1/baseline/budget-proxy.mjs",
+      "sha256": "60fcead0e461acfa09f267a09c91159a44d44ea654d188a52f62e8e5643a46b2",
+      "hashOmissionReason": null
+    },
+    {
+      "status": " M",
       "path": "docs/kbqa-optimization-v1/eval/baseline-report.md",
-      "sha256": "287c8f4cc848ef6041c5753ef3f6e0dcb01bc316fbd9327cbeee84ca7c2bcf95",
+      "sha256": "5691ddf81b651467d50aad663b160940fd68f9270ef66e3fe2e8d34b7a977000",
       "hashOmissionReason": null
     },
     {
       "status": " M",
       "path": "docs/kbqa-optimization-v1/evidence/document-checks.json",
-      "sha256": "56647ea91eacbf7f0743a8ee1214168a7c58804f79d905b178e70b38060e1c4f",
+      "sha256": "26556af1575afbfa60551b0d94e896d3b562a9fc63f07f1e86129cee3bda409e",
       "hashOmissionReason": null
     },
     {
       "status": " M",
       "path": "docs/kbqa-optimization-v1/known-issues.md",
-      "sha256": "ec2732a8be9428fd83925846828efb43cdef4e43c57d164966268da12342819a",
+      "sha256": "e4780902a3bfa975be24422e7be6731571221fa8482b05a33ddce11dd8363658",
       "hashOmissionReason": null
     },
     {
@@ -53,56 +59,278 @@
     },
     {
       "status": " M",
+      "path": "docs/kbqa-optimization-v1/repair/S0PostRepairEvidenceTest.java",
+      "sha256": "6477400231f9c3330946209b10bdc536bf1721b1446f4439ba77664c84ae207f",
+      "hashOmissionReason": null
+    },
+    {
+      "status": " M",
       "path": "docs/kbqa-optimization-v1/testing/test-inventory.md",
-      "sha256": "4afca957c66334eca9edf543fcaa56265b1e1d1de27095a11ef70792a0b2cfc4",
+      "sha256": "997de8bd6a1aae22959fdbfab784084a92fe7c062b6f599eaf8505c66b0fd124",
       "hashOmissionReason": null
     },
     {
       "status": "??",
-      "path": "docs/kbqa-optimization-v1/repair/S0RemainingRiskEvidenceTest.java",
-      "sha256": "4f56c904f899949dbc02454ad89ce6d5d36bafe00db33df8b50f7748b46a44db",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run-2/cases-merged.jsonl",
+      "sha256": "22724658d36297ed2a05e4c284d97314755c01f356288bd5761d8d95fd755e87",
       "hashOmissionReason": null
     },
     {
       "status": "??",
-      "path": "docs/kbqa-optimization-v1/repair/evidence/risk-components/cleanup.json",
-      "sha256": "19fa2bc5f592b560bb7ad9f5421f2f7a736393244f2c874f128722748fa88be1",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run-2/cases.jsonl",
+      "sha256": "e89c5793e147a442203d74705979301b8c92e3efb46f58d2f60b3c4dfbc06426",
       "hashOmissionReason": null
     },
     {
       "status": "??",
-      "path": "docs/kbqa-optimization-v1/repair/evidence/risk-components/resources.json",
-      "sha256": "41db114273ddf27ea18fd0078794e6be549252f799a7abc92a1c51117808ace9",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run-2/command-result.json",
+      "sha256": "e74493196a8a998516b36d5f44b17f357edc2869d8daffe49ba6d96c9f049bf9",
       "hashOmissionReason": null
     },
     {
       "status": "??",
-      "path": "docs/kbqa-optimization-v1/repair/evidence/risk-components/verified.json",
-      "sha256": "c18e6ddaaa785f0485856e79ca1473434c9b8413ae07c0fbcdac2ba397b9d082",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run-2/environment.jsonl",
+      "sha256": "0b85b475496039c75c0e4a84b41992b2458b1f1cc57382dbb51e9314c6b554b6",
       "hashOmissionReason": null
     },
     {
       "status": "??",
-      "path": "docs/kbqa-optimization-v1/repair/evidence/risk-counterexamples-2/command-result.json",
-      "sha256": "24a3457a6a7c812e52e0e03e976cee40e3e504029963f7e845553b9bd240b8d0",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run-2/http.jsonl",
+      "sha256": "ea6e60bf6f36c3871afc2b2c1b34cac7cbf220eb1743a404019da529b87b007f",
       "hashOmissionReason": null
     },
     {
       "status": "??",
-      "path": "docs/kbqa-optimization-v1/repair/evidence/risk-counterexamples-2/counterexamples.jsonl",
-      "sha256": "89eec64c70fdc12772655e06c35525c15979a632644510377e5ae95b716b870f",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run-2/risks.jsonl",
+      "sha256": "fa09a7d8b627b71166d14d0abb58416dcd04602eb922b22598e6bb034c486980",
       "hashOmissionReason": null
     },
     {
       "status": "??",
-      "path": "docs/kbqa-optimization-v1/repair/evidence/risk-counterexamples-2/surefire.xml",
-      "sha256": "81c15375d8bd75f4c7c9ce2bab85074bc55a7e3a19e6aaa452ea4dbf2e89afb6",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run-2/summary-live-merged.json",
+      "sha256": "9f540fb24fb579764f03119766e12b5a291210d078d574c6e46ab2ccc4f911b1",
       "hashOmissionReason": null
     },
     {
       "status": "??",
-      "path": "docs/kbqa-optimization-v1/repair/evidence/risk-counterexamples/command-result.json",
-      "sha256": "82e4a40fa6f7eeb86a88bb95337d4ad8e5d8a3b08d3450f16cf13740baa289bd",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run-2/summary-live.json",
+      "sha256": "1b97944546464b3f1155ba264a093915d043895dbe705af07c68468f11453d30",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run/cases.jsonl",
+      "sha256": "e9584af863e9ec2529f74a6e616cdae48e25775c88ea522e3057285554d8d892",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run/command-result.json",
+      "sha256": "d44d77212149ec4a1d9edbd8998b47297e4fb0762a21cf4c455bbc61e1853ad7",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run/environment.jsonl",
+      "sha256": "2a0114792ac498da71e348a86a7b6dd9d15c28186eb8c4965561782ee6f8b4fd",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run/http.jsonl",
+      "sha256": "f21675901d4ace662115d9c3e20e252f2f08697885b9e98d198d61a39d27730e",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post-run/risks.jsonl",
+      "sha256": "3f98e6a83a0dcd00853692604387aff811ca4ec8b3aa65f66abcd2f633ab7b4f",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post/open-state-2.json",
+      "sha256": "e845197681bdbc661918c779de5a974a120ae4b6d493f4114edceedc03c76936",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post/open-state-3.json",
+      "sha256": "9082f96997a228512959960c9069e08000622d8a20ec2b1c0b6003be085db8b5",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-post/open-state.json",
+      "sha256": "5343c85ff63c65c86fdcf26ef95ca83f863a53a07f2ca87ff98867f06eee0133",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-probes/TEST-com.kbqa.probe.ProviderUsageProbeTest.xml",
+      "sha256": "7384740a5618f2d7fa79aafbb3f154150af464ce11e67a98262b582a6950bf98",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-probes/TEST-com.kbqa.probe.ToolTraceProbeTest.xml",
+      "sha256": "2f2e7ee66844a464e58ada50207239cb87ca853aa4060ccfae625079ef92b042",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-probes/provider-usage-probe.txt",
+      "sha256": "ff8c6f39270f485cbadd67cd2a2a898cc1f53714faed52a0421131c12a494b0e",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-probes/tool-trace-probe.txt",
+      "sha256": "81afc5a54182e65af47b2b35212379dfe95abf2d6d0ebd3a6dca7c97aace25cd",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post-2/budget-state.json",
+      "sha256": "f387a57c40e26da80b99e4a215dbd9187dd29c21c87da1668eccbe8fd4ae9c5b",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post-2/opening-budget.json",
+      "sha256": "540cb9c949301aa6a77769fb97b63f0399434be5dbd7dc0b95ec765fd6af6de2",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post-2/ready.json",
+      "sha256": "0e070b3d4931e246dbcc295cef244aa8483255f04b6362563e6f970aba2e6fde",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post-2/requests.jsonl",
+      "sha256": "1e772987ee53fc340010b4f9d68a2413b99c93ed7ad043ec63eb1c2dabc58cec",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post-2/runtime.json",
+      "sha256": "dc726131d3867d762d6e9183d2ebe88d1006bd7c38b94e03ac4db309a3895c2e",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post-3/budget-state.json",
+      "sha256": "eab3085d669341c5c8acc067524def1fdc268e2ae999ec73978cb0592ea37085",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post-3/closed.json",
+      "sha256": "86026cffa366e7e8b73ce0c2e317e4752d6ee6486da15d5ef7137cdbaf9e4a86",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post-3/opening-budget.json",
+      "sha256": "29b7b16febd5aa69ae993c4d3bc41c85e856d17c8897386991614543cb0666d4",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post-3/ready.json",
+      "sha256": "624d1965737fd25b7d367cd4d9e214986a76a80cd4bb1f22fde0fd81b67f8d5d",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post-3/requests.jsonl",
+      "sha256": "ba18c6ac05e7ea8d096a24a64cc07f684ef48ed17aa81a34ac458970110dee73",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post-3/runtime.json",
+      "sha256": "06eea5abfac1925c8820bc2c0c1d31fbbef75b31b6c73c5ab9ec976ec56ec91f",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post/budget-state.json",
+      "sha256": "ef8b4beecbac38b3fe1c3a81bf7769dd526783788be861579f51d1c84c542d77",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post/opening-budget.json",
+      "sha256": "839042729d32ef5fc05b2e8e6d0f897c32bd1ad0206dc589b8b3dc3b652d120e",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post/ready.json",
+      "sha256": "fbc5ae402479021186f16e665de2878325413369aced28fcb5de4f2b82a0162a",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-proxy-post/requests.jsonl",
+      "sha256": "818605be1036f3869791d65ed8f2e5e725047777bd27db9183690b3a3c1b8a84",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-shard-probe/cases.jsonl",
+      "sha256": "50c6c9e0e6f4380febd022c807d6c992daaa9cbf8d2d28a2b7ef80ef7c904112",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-shard-probe/command-result.json",
+      "sha256": "2675ad1ddb49676384b5a77ce0d771876c13a68b7d7df77b67e6b8230012547a",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-shard-probe/environment.jsonl",
+      "sha256": "023ce83e7340d81aa78e6cfc0d13ad9c9f9b263894b9e6f3857c22319f79e0b9",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-shard/cases.jsonl",
+      "sha256": "c4e8f0b8c58addd30583f00efbb9ea85609ace44119a43a4f2c0c33df06c7d86",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-shard/command-result.json",
+      "sha256": "4b8f4ad0fd5b0f7b669c62e536e55b9e10aa73cd5fa67ffc44bb15773ec140b2",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-shard/environment.jsonl",
+      "sha256": "232356245578024e0d0dad62940ed13337fda084545771d004a9418c5bfb6c85",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/evidence/live-shard/surefire.xml",
+      "sha256": "a9c841756980253698005231b59d32525b8eb19dd4ea1aad942e2f23ec1a19df",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/merge-live-shard.mjs",
+      "sha256": "f61d228b4bfab98f2d25d0e641c37fb8b744c6194f627976c7106ccfbdb98326",
+      "hashOmissionReason": null
+    },
+    {
+      "status": "??",
+      "path": "docs/kbqa-optimization-v1/repair/summarize-live.mjs",
+      "sha256": "1af48e253b5ac529052e6c5d105bb77cccc7364c21e4b5d1e9e316f132f65596",
       "hashOmissionReason": null
     },
     {

@@ -1,0 +1,33 @@
+{
+  "start": "2026-12-27T08:51:19.541Z",
+  "end": "2026-12-27T08:54:26.508Z",
+  "mavenVersion": "3.9.16",
+  "launcher": "direct JVM, same wrapper distribution",
+  "args": [
+    "-Dmaven.multiModuleProjectDirectory=D:\\CodexData\\kbqa-runs\\live-20261227-160628",
+    "-Dmaven.home=C:\\Users\\l\\.m2\\wrapper\\dists\\apache-maven-3.9.16\\0daed3be3ebd1c706f0e69e8b07c6b73f5cc4ea3dfce72a8d0ec2e849ca2ddb0",
+    "-Dclassworlds.conf=C:\\Users\\l\\.m2\\wrapper\\dists\\apache-maven-3.9.16\\0daed3be3ebd1c706f0e69e8b07c6b73f5cc4ea3dfce72a8d0ec2e849ca2ddb0\\bin\\m2.conf",
+    "-classpath",
+    "C:\\Users\\l\\.m2\\wrapper\\dists\\apache-maven-3.9.16\\0daed3be3ebd1c706f0e69e8b07c6b73f5cc4ea3dfce72a8d0ec2e849ca2ddb0\\boot\\plexus-classworlds-2.11.0.jar",
+    "org.codehaus.plexus.classworlds.launcher.Launcher",
+    "-B",
+    "test",
+    "--no-transfer-progress",
+    "-DargLine=-Xmx1024m",
+    "-Dprobe.provider.usage=false",
+    "-Dprobe.tool.trace=false",
+    "-Dqdrant.it=false",
+    "-Dtest=S0PostRepairEvidenceTest",
+    "-Ds0.mode=live",
+    "-Ds0.rounds=1",
+    "-Ds0.onlyIds=hard-001",
+    "-Ds0.timeout=150",
+    "-Ds0.httpReadTimeout=180s",
+    "-Ds0.proxy=http://127.0.0.1:50817",
+    "-Ds0.output=D:/project/ai-agent/docs/kbqa-optimization-v1/repair/evidence/live-shard-probe"
+  ],
+  "code": 0,
+  "signal": null,
+  "buildSuccessMarker": true,
+  "credentials": "synthetic only"
+}

@@ -1,0 +1,15 @@
+{
+  "mode": "live",
+  "limitCny": 15,
+  "safetyThresholdCny": 14,
+  "openingAccountedAndReservedCny": 6.780012,
+  "openingRequestCount": 900,
+  "priorBudgetFile": "docs/kbqa-optimization-v1/repair/evidence/live-post/open-state.json",
+  "upstreamDeadlineMs": 62000,
+  "accountedPeakOrReservedCny": 7.184989,
+  "pendingCny": 0,
+  "halted": true,
+  "requestCount": 980,
+  "tariffSource": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "amountKind": "provider-usage-at-conservative-peak-tariff-not-invoice"
+}
