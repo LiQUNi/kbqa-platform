@@ -1,0 +1,22 @@
+# S7-AC-05 必选回归测试（安全/权限、版本状态机、缓存、质量/拒答、Dev 固定评测）
+# 每个类在 surefire XML 中必须存在、tests>0 且 failures=errors=skipped=0；任一缺失/跳过即门禁失败。
+com.kbqa.config.SecurityConfigTest
+com.kbqa.config.AgentAccessSecurityTest
+com.kbqa.config.AdminAccessSecurityTest
+com.kbqa.config.JwtRouteSecurityTest
+com.kbqa.config.VectorStoreConfigSemanticCacheTest
+com.kbqa.kb.PermissionServiceTest
+com.kbqa.security.S5PermissionMatrixTest
+com.kbqa.security.S5PermissionCounterexampleProbeTest
+com.kbqa.security.S5AuditTrailTest
+com.kbqa.security.S5PromptInjectionTest
+com.kbqa.kb.S2VersionStateMachineTest
+com.kbqa.gateway.SemanticCacheServiceTest
+com.kbqa.gateway.S6BResiliencePolicyTest
+com.kbqa.kb.trust.AnswerTrustEvaluatorTest
+com.kbqa.kb.S4BTrustWiringTest
+com.kbqa.kb.S4CounterexampleProbeTest
+com.kbqa.kb.S4DTrustCompletionTest
+com.kbqa.kb.S4EndToEndFaultTest
+com.kbqa.eval.ProtocolBaselineRunTest
+com.kbqa.eval.S3AblationDevTest

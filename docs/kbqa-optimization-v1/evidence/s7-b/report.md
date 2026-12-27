@@ -94,3 +94,24 @@
 - 产物：`manifest-{search,ask}.json`、`results-{search,ask}.json`、`raw/*.jsonl.gz`（k6 控制台 `.log` 被仓库 `.gitignore` 忽略，不入库；结构与摘要见 results/manifest）、`run-{search,ask}.txt`、`prometheus-after-{search,ask}.txt`、`live/live-summary.json`、`live/manifest-live.json`、`failure-attempt-1/**`、`k6-version.txt`。
 - 现场：分支 `v1-s1-corpus-eval`，base `c91164d`；LIVE 费用 0.094068 元；未 push/merge/tag/deploy；未连接在用库/卷。
 - 状态：READY_TO_COMMIT（S7-B 完成；下一步 S7-C：CI 门禁与故意失败证据、Grafana/故障演示、核心证据索引；S7 若因 AC-05 外部项或 S4-AC-05 人工项未满足，停在 S7 登记阻塞，不自行进入 S8）。
+
+## 8. S7-C 复核补充：资源/分阶段/Token/成本快照与 AC-04 口径修正
+
+数据来自 S7-B 正式运行结束时的真实 Prometheus 快照（`prometheus-after-search.txt` / `prometheus-after-ask.txt`，包含该场景全部轮次与预热窗口的累计值；非额外运行）。
+
+| 指标 | search 场景 | ask（stub 端到端）场景 |
+|---|---:|---:|
+| `process_cpu_usage`（抓取时进程 CPU，0–1） | 0.0634 | 0.0566 |
+| JVM heap used（Eden + Old + Survivor） | 142.6 + 85.05 + 2.51 = 230.2 MB | 220.2 + 196.9 + 27.6 = 444.7 MB |
+| `jvm_threads_live_threads` | 33 | 34 |
+| minor GC 次数（`jvm_gc_pause_seconds_count`） | 2 624 | 749 |
+| `kb_index_job_total{status=created/succeeded}` | 16 / 16 | 16 / 16 |
+| `kbqa_request_total` | 未产生（search 接口不经过 KbQaService） | 11 324（全部 `CLARIFY/MISSING_CONDITION`，stub 固定回答触发） |
+| 阶段平均（sum/count，ms） | 无（同上） | total 83.4；llm 62.5；trust 15.7；retrieval 3.59；citation 0.0025；prompt 0.0；rewrite 0.0 |
+| 阶段最大（ms） | 无 | total 493；llm 453；trust 58；retrieval 12；citation 4；prompt/rewrite 0 |
+| `llm_token_total` | 无模型调用 | prompt 1 132 400；completion 339 720 |
+| `llm_cost_micros_total` | 0（无模型调用） | 4 982 560 微元 = 4.982560 元（**stub 按真实单价估算的虚拟成本，不是真实支出；stub 实际费用 0 元**；真实 LIVE 支出见 §5 的 0.094068 元） |
+
+- 吞吐口径：错误率 0，因此发起 QPS = 成功 QPS = §3 表中 `throughputRps`（单轮请求数 / 20 s 稳态）。
+- **Qdrant 条件未测**：D-08 冻结的存储条件是内存向量库（`agent.storage.vector-store=memory`），机器上没有可用的 Qdrant 实例/镜像，也没有启动或连接在用 Qdrant 的授权，因此本报告不含 Qdrant 延迟/资源数字；`search` 端到端为内存向量检索 + H2 BM25，不代表 Qdrant 部署性能。
+- **AC-04 口径修正（S7-C 按 spec 全表复核）**：P50/P95/P99、发起/成功 QPS、错误率、CPU/内存、分阶段耗时/Token/成本、冷热/stub/LIVE 分开、原始样本与 nearest-rank 重算、失败保留与阈值未改均已具备；唯 Qdrant 条件未测。故 S7-AC-04 从 CP-069 的 PASS 调整为**部分（除 Qdrant 条件外的子项通过）**，旧记录不改写，以 CP-070 为准。

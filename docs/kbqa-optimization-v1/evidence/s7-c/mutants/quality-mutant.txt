@@ -1,0 +1,42 @@
+[INFO] Building ��֪ʶ�ռ��ʴ����ĵ��汾����ϵͳ 1.0.0-SNAPSHOT
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 4.214 s <<< FAILURE! -- in com.kbqa.kb.trust.AnswerTrustEvaluatorTest
+[ERROR] com.kbqa.kb.trust.AnswerTrustEvaluatorTest.fakeChunkIdIsError -- Time elapsed: 0.058 s <<< FAILURE!
+[ERROR] Failures:
+[ERROR]   AnswerTrustEvaluatorTest.fakeChunkIdIsError:121
+[ERROR] Tests run: 10, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.2:test (default-test) on project kbqa-platform: There are test failures.
+[ERROR]
+[ERROR] See D:\project\ai-agent\target\s7c-mutant-wt\target\surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR]
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+--- gate ---
+[CI-GATE] required=20 total_tests_in_reports=50 min_total=400
+[CI-GATE] MISSING required suites:
+  - com.kbqa.config.SecurityConfigTest
+  - com.kbqa.config.AgentAccessSecurityTest
+  - com.kbqa.config.AdminAccessSecurityTest
+  - com.kbqa.config.JwtRouteSecurityTest
+  - com.kbqa.config.VectorStoreConfigSemanticCacheTest
+  - com.kbqa.security.S5PermissionCounterexampleProbeTest
+  - com.kbqa.security.S5AuditTrailTest
+  - com.kbqa.security.S5PromptInjectionTest
+  - com.kbqa.gateway.S6BResiliencePolicyTest
+  - com.kbqa.kb.S4BTrustWiringTest
+  - com.kbqa.kb.S4CounterexampleProbeTest
+  - com.kbqa.kb.S4DTrustCompletionTest
+  - com.kbqa.kb.S4EndToEndFaultTest
+  - com.kbqa.eval.ProtocolBaselineRunTest
+  - com.kbqa.eval.S3AblationDevTest
+[CI-GATE] FAILED/SKIPPED required suites:
+  - com.kbqa.kb.PermissionServiceTest tests=10 failures=2 errors=0 skipped=0
+  - com.kbqa.kb.S2VersionStateMachineTest tests=7 failures=1 errors=0 skipped=0
+  - com.kbqa.gateway.SemanticCacheServiceTest tests=11 failures=1 errors=0 skipped=0
+  - com.kbqa.kb.trust.AnswerTrustEvaluatorTest tests=10 failures=1 errors=0 skipped=0
+[CI-GATE] total tests 50 below minimum 400 (possible silent skip/trim)
+[CI-GATE] RESULT=FAIL
+gateExit=1

@@ -42,6 +42,14 @@ jobs:
           chmod +x mvnw
           ./mvnw -B verify --no-transfer-progress
 
+      - name: Upload surefire reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports
+          retention-days: 7
+
       - name: Upload build artifact
         if: success()
         uses: actions/upload-artifact@v4
@@ -49,3 +57,23 @@ jobs:
           name: kbqa-platform-jar
           path: target/*.jar
           retention-days: 7
+
+  regression-gate:
+    name: Required Regression Gate (security/version/cache/quality/dev)
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download surefire reports
+        uses: actions/download-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports
+
+      - name: Verify required suites did not fail or silently skip
+        run: |
+          python3 scripts/ci/check-required-tests.py target/surefire-reports scripts/ci/required-tests.txt 400

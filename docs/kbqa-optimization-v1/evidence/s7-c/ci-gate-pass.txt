@@ -1,0 +1,4 @@
+# 本地等价 CI 门禁（scripts/ci/check-required-tests.ps1）在 S7-C 全量回归报告上的输出（清理旧报告后）
+
+[CI-GATE] required=20 total_tests_in_reports=470 min_total=400
+[CI-GATE] RESULT=PASS

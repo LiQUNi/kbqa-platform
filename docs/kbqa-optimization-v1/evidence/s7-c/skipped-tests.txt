@@ -1,0 +1,8 @@
+com.kbqa.eval.S3HoldoutFinalTest skipped=1/1
+com.kbqa.eval.S6DegradeQualityLiveTest skipped=1/1
+com.kbqa.gateway.SemanticCacheQdrantTest skipped=7/7
+com.kbqa.observability.S7CFaultMetricsTest skipped=1/1
+com.kbqa.perf.S7BLiveSampleTest skipped=1/1
+com.kbqa.perf.S7BLoadTest skipped=1/1
+com.kbqa.probe.ProviderUsageProbeTest skipped=3/3
+com.kbqa.probe.ToolTraceProbeTest skipped=2/2

@@ -1,6 +1,6 @@
 # S7 指标抓取与看板查询指南
 
-对应 [S7 spec](../spec.md) S7-AC-02。本指南给出 Prometheus 抓取前提、指标语义、Grafana 面板查询与故障演示步骤；本轮 S7-A 已实跑 `/actuator/prometheus` 抓取（见 [evidence/s7-a/prometheus-metrics.txt](../../../evidence/s7-a/prometheus-metrics.txt)），Grafana 实际查询与故障演示在后续批次补做，未执行前不宣称 AC-02 全通过。
+对应 [S7 spec](../spec.md) S7-AC-02。本指南给出 Prometheus 抓取前提、指标语义、Grafana 面板查询与故障演示步骤。S7-A 已实跑 `/actuator/prometheus` 抓取（见 [evidence/s7-a/prometheus-metrics.txt](../../../evidence/s7-a/prometheus-metrics.txt)）；S7-C 已用真实 Prometheus 2.55.1 抓取应用并**通过 Prometheus HTTP API 执行下表 13 条看板同款 PromQL**，并完成正常/主模型故障/全模型故障/恢复演示，原始结果见 [evidence/s7-c/fault-and-dashboard-queries.json](../../../evidence/s7-c/fault-and-dashboard-queries.json)。**Grafana UI 未实际运行**（本机无 Grafana），因此不宣称 Grafana 面板截图证据；且故障演示发现两处开放项（见 §4 末尾），S7-AC-02 仍为部分。
 
 ## 1. 抓取前提（S7-A 实测修复）
 
@@ -57,4 +57,10 @@ scrape_configs:
 3. **缓存敏感跳过**：可缓存问题与含否定/金额问题对比，预期前者按当前 prompt 行为记录 `skipped_sensitive`（若未来修复 `usableCache` 则重测并更新本指南）。
 4. **观测失联**：关闭/阻断 exporter 或注入指标失败，业务仍返回，不泄露堆栈/凭据。
 
-故障演示的原始 Prometheus 文本、Grafana 查询结果与时间点将在 S7-B/S7-C 证据中保留；未执行前不要在本指南勾选已完成。
+S7-C 实测结果与开放项（原始查询见 [fault-and-dashboard-queries.json](../../../evidence/s7-c/fault-and-dashboard-queries.json)）：
+
+- 实测已覆盖：主模型故障触发 `llm_fallback_total`（≈1.075）与 `llm_call_total{outcome="ERROR"}` 上升、备用模型成功；全模型故障返回安全降级话术（无堆栈/凭据）；恢复后成功计数恢复。索引/缓存/失联场景见 S7-A/B/C 既有证据。
+- **D-1**：全模型故障时 `kbqa_request_total` 记为 `ANSWERED` 而非 `ERROR/GENERATION_FAILED`，与“生成失败率/状态分布”面板语义冲突；需独立 S4 批次修复后重测。
+- **D-2**：全模型故障返回降级话术时，查询时刻 `llm_call_total{model="none",outcome="DEGRADED"}` 为 0（`ERROR` 序列有值）；降级面板暂不可单独作为降级发生依据，待排查。
+- 语义缓存：当前关闭且 KB_QA prompt 含“不得”命中 `skipped_sensitive`，面板无 hit/miss 序列属预期；不得据此宣称缓存收益。
+- 故障演示的原始 Prometheus 快照与 13 条查询结果已保存在 S7-C 证据；Grafana UI 面板未运行，后续补 Grafana 截图前不勾选 AC-02 全通过。
