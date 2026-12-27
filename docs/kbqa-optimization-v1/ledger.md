@@ -1637,3 +1637,38 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 残余风险已登记于 [S6-C 报告](evidence/s6-c/report.md) §7：单实例配额、未跑 MySQL 并发、内部重试成本不可观测、AC-06 质量缺测、价格表完整性。
 - 现场：分支 `v1-s1-corpus-eval`，base `12d90b1`；LIVE 调用 0 次、费用 0 元；未 push/merge/deploy。
 - 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 核查 staged 清单/`--check`/stat 与敏感内容 → 本地提交并核验 SHA → 停止，等待用户决定 S6-AC-06 补齐（需 LIVE 或质量数据集授权）与后续阶段授权。
+
+<a id="cp-063"></a>
+## CP-063 V1-S6-C 本地提交核验与阶段停点
+
+- 真实提交：`17c4002`；父 `12d90b1`；分支 `v1-s1-corpus-eval`。
+- 范围（21 文件，+1225/−109）：配额实体/仓库/服务/异常、`UsageReconciliationService`、usage 增量与幂等、`PricingCalculator` 未知单价、`ModelGatewayImpl` attempt/配额接线、`S6CQuotaAndCostTest`、受影响测试构造参数、S6-C 证据、台账、README 锚点。
+- 门禁：显式 pathspec；staged 清单与预期一致；`--check` 无输出；敏感扫描（`sk-`/Bearer/`password=`/`api_key=`/私钥头）仅命中台账里的扫描词本身，无凭据；`eval/**` 零改动。
+- 现场：HEAD `17c4002`；工作区仅剩本检查点与 README 锚点（随下一次文档提交入库，不 amend）。
+- 阶段状态：**S6 未全通过**（S6-AC-06 部分）。S6-A/B/C 均已本地提交，未 push/merge/tag/deploy。
+- 下一动作：等待用户决定——(a) 是否为 S6-AC-06 补齐授权真实质量数据集或 LIVE 预算；(b) 是否进入 S7/S8 或其他阶段。未获授权不自行开始。
+
+<a id="cp-064"></a>
+## CP-064 V1-S4-D 补齐 S4-AC-02/03 可代码修复缺口
+
+触发：用户本轮答复（2026-12-28）选择“本轮先补 S4 可代码修复项（推荐）”；并授权 S6-AC-06 补齐 LIVE 预算 **新增 5 元**、dev 分层 30 题作为固定对比数据；S7 完整完成后自动进入 S8（S7 未全通过不进入）。人工抽检（S4-AC-05）由用户本人确认，未完成前不记 PASS。
+
+### 工作卡
+
+- 允许文件：`kb/trust/{QuestionPremiseClassifier,AnswerTrustEvaluator}`、`kb/KbQaService`、`static/index.html`（reason 标签）、`eval/s4-claim-fact-set.jsonl`、`eval/AnswerQualityScorer`、`S4DTrustCompletionTest`、S4 设计补充、S4-D 报告与台账。
+- 排除：人工抽检代替、产品规则变更、LIVE 调用、S7 实现、远端发布。
+- 验收映射：S4-AC-02、S4-AC-03（S4-AC-05 维持部分）。
+
+### 实现与结果
+
+- 原文区间：claim 边改为 `chunk.charStart + 命中数字首次出现局部区间`；无定位字段保持 null 不编造；非法区间（负起点/倒置/与内容长度不一致/单侧 null）→ `NOT_LOCATED/ORIGINAL_NOT_LOCATED` 安全退出。
+- `QuestionPremiseClassifier`：确认式提问的阈值前提（数字+单位+比较词）与有效证据同单位同方向门槛不一致 → `ABSTAIN(WRONG_PREMISE)`；开放问题中的场景数字不误判；执行退款/改单/查询个人订单/无关主题 → `ABSTAIN(OUT_OF_SCOPE)`，且排在 NO_EVIDENCE 之前。
+- 服务层：两类退出用固定中文话术替换模型原文；前端 reason 码映射中文标签。
+- 事实集 19 → 21 条（新增 `s4-wrong-premise-001`、`s4-out-of-scope-001`），重跑 `eval/answer-quality-*`：状态一致率 1.0、claim 支持率 0.8333、引用有效率 0.9048、安全退出 P/R 1.0/1.0、P95 777µs。
+
+### 判定与现场
+
+- `S4DTrustCompletionTest` 8/8；专项 25 项 0 失败；全量 **464 项 0 失败 0 错误 13 跳过**（LIVE-only 不记通过），[汇总](evidence/s4-d/full-suite.txt)。
+- **S4-AC-02 PASS（自动证据）、S4-AC-03 PASS（自动证据）**；S4-AC-01/04/06 维持 PASS；**S4-AC-05 仍为部分（人工抽检属用户本人）→ S4 未全通过**。
+- 现场：分支 `v1-s1-corpus-eval`，base `17c4002`；LIVE 调用 0 次（本批）、费用 0 元；未 push/merge/deploy。
+- 状态：READY_TO_COMMIT。下一动作：显式清单暂存（含 CP-063/064 文档与 README 锚点）→ 核查 → 本地提交 → S6-AC-06 LIVE 对比。

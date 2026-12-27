@@ -30,6 +30,13 @@ public class KbQaService {
     /** 明确告诉调用方：confidence 只是检索分档，不是校准后的答案概率。 */
     public static final String CONFIDENCE_BASIS = "retrieval-score-not-probability";
 
+    /** 错误前提的安全退出话术：不按错误前提复述政策结论。 */
+    static final String WRONG_PREMISE_ANSWER =
+            "问题中的前提与当前知识库不一致，无法按该前提给出政策结论。请核对问题中的时限、金额或条件后重新提问。";
+    /** 超范围的安全退出话术：助手只解释政策，不执行退款/赔付/改单等操作。 */
+    static final String OUT_OF_SCOPE_ANSWER =
+            "该请求超出政策知识问答范围：本助手只提供政策解释，不执行退款、赔付、改单或查询个人订单等操作。";
+
     private final KnowledgeBaseService kbService;
     private final CitationRepository citationRepo;
     private final FeedbackRepository feedbackRepo;
@@ -145,12 +152,13 @@ public class KbQaService {
             AnswerTrustEvaluator.Verdict verdict = trustEvaluator.evaluate(
                     new AnswerTrustEvaluator.Request(spaceId, userId, question, noContentAnswer, false, List.of()),
                     msgId);
+            String safeAnswer = safeAnswerFor(verdict.status(), verdict.reason(), noContentAnswer);
             KbMessage assistantMsg = new KbMessage(spaceId, conversationId, msgId, userId,
-                    "assistant", noContentAnswer, "low", 0.0);
+                    "assistant", safeAnswer, "low", 0.0);
             assistantMsg.setAnswerStatus(verdict.status());
             assistantMsg.setStatusReason(verdict.reason());
             messageRepo.save(assistantMsg);
-            return new QaResult(msgId, noContentAnswer, Collections.emptyList(), "low", null, conversationId,
+            return new QaResult(msgId, safeAnswer, Collections.emptyList(), "low", null, conversationId,
                     null, CONFIDENCE_BASIS, rewrittenQuery, rewriteVersion,
                     verdict.status(), verdict.reason(), List.of());
         }
@@ -225,6 +233,7 @@ public class KbQaService {
                     ? "回答未通过引用校验（引用不存在或已失效），未作为已验证答案返回。请重试或联系管理员。"
                     : "回答生成失败，请稍后重试。";
         }
+        answer = safeAnswerFor(verdict.status(), verdict.reason(), answer);
 
         // Save assistant message after generation
         KbMessage assistantMsg = new KbMessage(spaceId, conversationId, messageId, userId,
@@ -236,6 +245,17 @@ public class KbQaService {
         return new QaResult(messageId, answer, citations, confidence, retrievalScore, conversationId,
                 scoreSource, CONFIDENCE_BASIS, rewrittenQuery, rewriteVersion,
                 verdict.status(), verdict.reason(), verdict.claims());
+    }
+
+    /** 对“前提错误/超范围”这两类按 D-05 必须分类型给出的退出，用明确话术替换模型原文。 */
+    private static String safeAnswerFor(String status, String reason, String fallbackAnswer) {
+        if (AnswerStatus.ABSTAIN.equals(status) && AnswerStatus.REASON_WRONG_PREMISE.equals(reason)) {
+            return WRONG_PREMISE_ANSWER;
+        }
+        if (AnswerStatus.ABSTAIN.equals(status) && AnswerStatus.REASON_OUT_OF_SCOPE.equals(reason)) {
+            return OUT_OF_SCOPE_ANSWER;
+        }
+        return fallbackAnswer;
     }
 
     private CitationValidation validationOf(AnswerTrustEvaluator.Verdict verdict, String chunkId) {

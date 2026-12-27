@@ -78,8 +78,19 @@ public class AnswerTrustEvaluator {
             return new Verdict(AnswerStatus.ERROR, reason, List.of(), citations);
         }
 
+        if (QuestionPremiseClassifier.isOutOfScope(request.question())) {
+            // 超范围请求（执行退款/改单、查个人订单、与政策知识问答无关的主题）即使检索到了相似政策也不作答；
+            // 必须放在“无证据”之前，否则无检索结果时会被误标成 NO_EVIDENCE。
+            return new Verdict(AnswerStatus.ABSTAIN, AnswerStatus.REASON_OUT_OF_SCOPE, List.of(), citations);
+        }
+
         if (retrieved.isEmpty()) {
             return new Verdict(AnswerStatus.ABSTAIN, AnswerStatus.REASON_NO_EVIDENCE, List.of(), citations);
+        }
+
+        if (QuestionPremiseClassifier.detectWrongPremise(request.question(), validChunks).isPresent()) {
+            // 确认式问题里的阈值前提与知识库门槛冲突（如“48 小时以上免费”而现行原文是 72 小时及以上）
+            return new Verdict(AnswerStatus.ABSTAIN, AnswerStatus.REASON_WRONG_PREMISE, List.of(), citations);
         }
 
         List<ClaimExtractor.ExtractedClaim> extracted = claimExtractor.extract(request.answer());
@@ -164,6 +175,10 @@ public class AnswerTrustEvaluator {
         if (retrieved == null || retrieved.chunk() == null || retrieved.chunk().getContent() == null) {
             return null;
         }
+        if (hasInvalidRange(retrieved.chunk())) {
+            // 原文区间不合法（负起点、终点小于起点、与内容长度不一致）时不能作为定位依据，安全退出
+            return Evaluation.of(ClaimEdge.NOT_LOCATED, ClaimEdge.FAIL_ORIGINAL_NOT_LOCATED, retrieved);
+        }
         String content = retrieved.chunk().getContent();
         String normalizedContent = ClaimExtractor.normalize(content);
         Set<String> chunkNumbers = ClaimExtractor.numbersIn(content);
@@ -242,14 +257,103 @@ public class AnswerTrustEvaluator {
     private ClaimEdge toEdge(ClaimExtractor.ExtractedClaim claim, Evaluation evaluation,
                              String spaceId, String messageId) {
         RetrievedChunk chunk = evaluation.matched();
-        Integer charStart = chunk == null ? null : chunk.chunk().getCharStart();
-        Integer charEnd = chunk == null ? null : chunk.chunk().getCharEnd();
+        Integer[] range = evidenceRange(claim, chunk);
         return new ClaimEdge(claim.claimId(), messageId, claim.text(),
                 chunk == null ? null : chunk.chunk().getId(),
                 chunk == null ? null : chunk.chunk().getVersionId(),
                 chunk == null ? null : chunk.chunk().getDocumentId(),
-                spaceId, charStart, charEnd,
+                spaceId, range[0], range[1],
                 evaluation.support(), evaluation.failureCode());
+    }
+
+    /**
+     * 区间字段是否不合法：起点为负、终点不大于起点、或与 chunk 内容长度不一致。
+     * 两者都为 null（历史 chunk 未记录定位字段）不算不合法，但也无法给出原文区间（不编造）。
+     */
+    private static boolean hasInvalidRange(com.kbqa.kb.entity.Chunk chunk) {
+        Integer start = chunk.getCharStart();
+        Integer end = chunk.getCharEnd();
+        if (start == null && end == null) {
+            return false;
+        }
+        if (start == null || end == null) {
+            return true;
+        }
+        if (start < 0 || end <= start) {
+            return true;
+        }
+        String content = chunk.getContent();
+        return content != null && !content.isEmpty() && end - start != content.length();
+    }
+
+    /**
+     * claim 证据在原文中的字符区间：chunk 的原文起点 + claim 命中片段在 chunk 文本中的局部区间。
+     * 无数字的文本类 claim 取整个 chunk 区间；chunk 缺定位字段或区间不合法时返回 null（不编造）。
+     */
+    private static Integer[] evidenceRange(ClaimExtractor.ExtractedClaim claim, RetrievedChunk retrieved) {
+        if (retrieved == null || retrieved.chunk() == null) {
+            return new Integer[]{null, null};
+        }
+        com.kbqa.kb.entity.Chunk chunk = retrieved.chunk();
+        String content = chunk.getContent();
+        if (content == null || content.isEmpty() || hasInvalidRange(chunk)) {
+            return new Integer[]{null, null};
+        }
+        Integer base = chunk.getCharStart();
+        Integer chunkEnd = chunk.getCharEnd();
+        if (base == null || chunkEnd == null) {
+            return new Integer[]{null, null};
+        }
+        int[] local = localSpan(claim, content);
+        int start = base + local[0];
+        int end = base + local[1];
+        if (start < base || end > chunkEnd || end <= start) {
+            return new Integer[]{null, null};
+        }
+        return new Integer[]{start, end};
+    }
+
+    /** claim 命中片段在 chunk 文本中的局部区间 [start, end)；未命中任何数字时取整段。 */
+    private static int[] localSpan(ClaimExtractor.ExtractedClaim claim, String content) {
+        if (claim.numbers().isEmpty()) {
+            return new int[]{0, content.length()};
+        }
+        int min = Integer.MAX_VALUE;
+        int max = -1;
+        for (String token : claim.numbers()) {
+            java.util.regex.Pattern pattern = tokenPattern(token);
+            if (pattern == null) {
+                continue;
+            }
+            java.util.regex.Matcher matcher = pattern.matcher(content);
+            // 只取每个数字的首次出现：同一数字在 chunk 里可能出现多次（如 72 小时出现在两档规则），
+            // 若取所有出现会把中间无关档位一起框进来，反而失真。
+            if (matcher.find()) {
+                min = Math.min(min, matcher.start());
+                max = Math.max(max, matcher.end());
+            }
+        }
+        if (max <= min) {
+            return new int[]{0, content.length()};
+        }
+        return new int[]{min, max};
+    }
+
+    private static java.util.regex.Pattern tokenPattern(String token) {
+        if (token == null || token.isBlank()) {
+            return null;
+        }
+        String normalized = ClaimExtractor.normalize(token);
+        String digits = normalized.replaceAll("[^0-9.:]", "");
+        String unit = normalized.replaceAll("[0-9.:]", "");
+        if (digits.isEmpty()) {
+            return null;
+        }
+        if (normalized.contains(":") && unit.isEmpty()) {
+            return java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(normalized));
+        }
+        String regex = java.util.regex.Pattern.quote(digits) + "\\s*" + java.util.regex.Pattern.quote(unit);
+        return java.util.regex.Pattern.compile(regex);
     }
 
     private static int rank(String support) {

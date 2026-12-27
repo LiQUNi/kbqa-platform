@@ -766,10 +766,12 @@ function toggleCitation(detailId){
 }
 
 const TRUST_LABELS={CLARIFY:'需补充条件',ABSTAIN:'未作为已验证答案',CONFLICT:'存在冲突，需人工复核',ERROR:'回答失败'};
+const TRUST_REASON_LABELS={NO_EVIDENCE:'无相关资料',WRONG_PREMISE:'问题前提与资料不一致',MISSING_CONDITION:'缺少判定条件',OUT_OF_SCOPE:'超出政策问答范围',PERMISSION_DENIED:'无权限',VERSION_SUPERSEDED:'政策版本已更新',UNSUPPORTED_CLAIM:'原文不支持该结论',CONDITION_EXPANDED:'适用条件被放宽',MANUAL_REVIEW:'需人工复核',GENERATION_FAILED:'生成失败',VALIDATION_TIMEOUT:'校验超时',INVALID_CITATION:'引用无效'};
 function buildTrustBanner(status,reason){
   if(!status||status==='ANSWERED')return '';
   const label=TRUST_LABELS[status]||status;
-  return '<div class="trust-banner trust-'+status.toLowerCase()+'">'+label+(reason?' · '+reason:'')+'</div>';
+  const reasonText=reason?(TRUST_REASON_LABELS[reason]||reason):'';
+  return '<div class="trust-banner trust-'+status.toLowerCase()+'">'+label+(reasonText?' · '+reasonText:'')+'</div>';
 }
 
 function addKBMessage(answer,confidence,citations,messageId,metaText,trust){

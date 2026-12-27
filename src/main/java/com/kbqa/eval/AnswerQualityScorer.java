@@ -88,7 +88,7 @@ public final class AnswerQualityScorer {
                 .append("> 判定来源：`AnswerTrustEvaluator` 的确定性规则；不含 LLM Judge 分数，不宣称答案正确率。\n\n");
         md.append("## 1. 汇总\n\n");
         md.append("| 指标 | 值 | 口径 |\n|---|---|---|\n");
-        md.append(String.format("| 样本数 | %d | 19 条 claim 级样本 |%n", summary.samples()));
+        md.append(String.format("| 样本数 | %d | claim 级样本（含 S4-D 补充的错误前提/超范围两类） |%n", summary.samples()));
         md.append(String.format("| 状态一致率 | %.4f | 实际状态 = 标注状态 |%n", summary.statusAccuracy()));
         md.append(String.format("| claim 支持率 | %.4f | SUPPORTED claim / 全部 claim |%n", summary.claimSupportRate()));
         md.append(String.format("| 无支持 claim 率（UCR） | %.4f | 1 - claim 支持率 |%n", summary.unsupportedClaimRate()));
@@ -112,6 +112,8 @@ public final class AnswerQualityScorer {
                 .append("  版本被替代/伪造 ChunkID 外，其余引用均为 PASS。\n");
         md.append("- claim 支持判定是词面/数字/整数倍规则，同义改写会保守地判不支持；推导仅限 2–12 倍且需倍数型原文。\n");
         md.append("- “安全退出”包含 CLARIFY/ABSTAIN/CONFLICT/ERROR；把 ABSTAIN 误报为 ANSWERED 才是最危险的错误。\n");
+        md.append("- WRONG_PREMISE/OUT_OF_SCOPE 由确定性分类器判定：只覆盖确认式阈值前提冲突与越权操作/无关主题，\n")
+                .append("  其余语义型错误前提仍可能漏判（登记为残余风险，不冒充已解决）。\n");
         md.append("- 本报告是规则回归，不是人工质量评审；人工抽检属用户本人，未完成前不得写“已人工复核”。\n");
         return md.toString();
     }
