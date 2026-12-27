@@ -443,3 +443,14 @@ CP-012暂停尾部核对：8项工作区源码与最后verify的隔离副本输�
 - 提交前核查：文档链接/锚点、JSON/JSONL、189项输入hash、敏感格式与git diff --check；逐文件暂存后核对staged diff/stat，仅在全部强制验收通过时本地提交。
 
 下一动作：按用户既有授权执行本地提交（不push）；提交后核验实际SHA与文件范围并追加检查点。S1需另行授权。
+
+<a id="cp-014"></a>
+## CP-014 V1-S0 本地提交完成
+
+触发：CP-013提交门执行后的真实提交核验（与阶段完成同一停点）。
+
+- 实际提交：b22b4870cec0ead6e3ede2ab6b800bd89fc98c79，父提交fbaf129126d2351cfac40422e10085f36ce71864，分支v1-s0-baseline。601个文件，57773插入、59删除；逐路径核对全部位于docs/kbqa-optimization-v1/或CP-011授权的8个src路径，无越界文件。
+- 暂存方式：由`git status --untracked-files=all`生成601项显式清单，校验0项越界后用`git add --pathspec-from-file`逐项暂存；未使用`git add .`/`-A`，未stash/reset/clean。暂存后`git diff --cached --stat`为601 files changed，工作区与未跟踪均清零。
+- 检查结果：`git diff --cached --check`退出2，全部为不可改写的原始证据中的空白提示（surefire dumpstream文件末尾空行、mysqldump生成的mysql-schema.sql末尾空行、pause/source-diff.patch行尾空格）；源码与文档无空白问题，未修改原始证据以消除提示。敏感格式扫描（sk-长串、私钥头、长API key）命中0；verify-deliverables对581个链接/锚点、78个JSON/JSONL、189项输入hash及DEEPSEEK_API_KEY值出现检查均通过。
+- 提交后状态：HEAD=b22b487；工作区干净；未push/merge/tag/release/deploy，远端仍为结算前状态。
+- 阶段：S0在CP-013限定范围内通过并已本地提交；S1未授权。下一授权动作对应CP-013/本条；进入S1前需用户明确新授权。
