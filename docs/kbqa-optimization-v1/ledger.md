@@ -561,3 +561,69 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 预算终态：累计保守计值/预留13.505881元，探针≤0.01元，合计约13.52元；15元授权上限内、未达14元停止阈值；未重置、未知预留未释放；无供应商发票。
 - 提交后：HEAD=50bed64；工作区干净；无残留预算代理/临时容器；未push/merge/tag/release/deploy。
 - S0结论：AC-01至AC-06在当前代码上均有运行证据；两个LIVE探针已运行；KI-15为新发现、未修；KI-06至09仍为已复现未修，共享/发布门禁BLOCKED。S1需用户新授权，本轮不推进。
+
+<a id="cp-019"></a>
+## CP-019 S1/S2 阶段授权、D-01/D-02 决策与 S1-A 工作卡
+
+触发：用户“现在完整授权s1与s2阶段的开发”，并在随后的决策询问中给出四项选择。本检查点登记授权、决策、真实现场与当前唯一批次S1-A的工作卡。
+
+### 授权与决策
+
+- 用户原文：“现在完整授权s1与s2阶段的开发”。经四问确认：D-01=沿用OTA退改演示定位（复用现有合成/公开摘要语料，模拟与公开来源分标，不新增真实企业资料）；D-02规模=扩到150–180题；D-02复核人=由用户本人完成独立人工复核，未确认前不得标“已复核”；授权范围=各批次通过门禁后允许本地提交（不push/merge/tag/release/deploy），并授权S1-C支付真实模型调用，S1累计预算上限10元人民币。
+- 终点：S1-A→B→C与S2-A→B→C依次推进；每次只有一个批次在实施。S2-A结束前须冻结D-03/D-06（用户决策或明确授权的技术建议），在真实MySQL/Qdrant/Redis隔离环境可用前不进入S2-B数据/状态实现。
+- D-01 ACCEPTED：业务定位为OTA退改政策演示；disclaimer保留“模拟制度/公开摘要不代表真实企业政策”；对外不得声称企业接入。D-01补充（由D-02扩题口径推论）：为让150–180题各自对应独立原文证据，允许新增纯合成政策文档并逐份登记模拟标志、制作方式与hash；不新增真实企业内部资料，不整页复制第三方页面。
+- D-02 ACCEPTED：目标150–180题，按文档家族与相似问题簇分组拆分Dev/Holdout；规模不足须先报缺口再决定，不批量生成未经核验题目。独立人工复核由用户完成，AI审阅全程标注为AI审阅。
+- 预算：S1-C真实模型调用上限10元，仅限本轮S1；与S0已结算的13.52元不合并、不重置。停止阈值8元（达阈值即停止新增调用并记录）。S2阶段默认不新增付费调用，如需要另行请求。
+
+### 实际Git与现场
+
+- 实际仓库D:/project/ai-agent；开工分支v1-s0-baseline，HEAD/base=12d9cd2f0785ac7360d017c3e34fa26d3bc2e4e9；staged/unstaged/untracked均为空，无用户未提交改动。
+- 新建独立分支v1-s1-corpus-eval（不覆盖既有分支），当前HEAD仍为12d9cd2。环境：Windows/JDK 21.0.11/Maven wrapper；Docker可用（S2-B前另建本轮专属MySQL/Qdrant/Redis，不复用现有compose）。
+
+### S1-A 工作卡
+
+- 入口/调用链：docs/demo-data与eval/eval_set.jsonl → EvalSetLoader → EvalCase → EvalRunner → KnowledgeBaseService.searchChunks / KbQaService.ask → ModelGateway。新协议数据为此链新增独立数据目录，不替换既有77题文件。
+- 允许文件：docs/kbqa-optimization-v1/下 eval/annotation-guideline.md、eval/dataset-card.md、eval/schema/*、eval/schema-negative/*、eval/tools/*、data/corpus-manifest.json、data/corpus/*（仅登记与协议所需的最小语料）、本 ledger 与 README 锚点。排除：src、pom、原 eval/eval_set.jsonl 与期望答案、其他阶段模块、.env、在用库/卷、付费调用、远端发布。
+- 输入/输出：现有9份语料与77题只读复用 + 公开法规模板信息 → 标注协议、数据schema、来源登记、schema负例与标注样例。失败/未知项（如第三方来源不可核验）登记为unknown或不可用，不用模型补造。
+- 验收映射：S1-AC-01、S1-AC-02 的设计与来源子断言；本批不把完整ID记PASS，S1-AC-03至06留待B/C批。
+- owner/不变量：DB文档与版本为业务事实owner；语料/标注文件为人工确认的可追溯输入，模型输出不得成为来源；保留稳定ID与原文证据定位，不以相似度充当答案概率。
+- 环境与隔离：本批仅本地文件与只读校验，无数据库/容器/外部调用；校验脚本只读仓库内文件。
+- 风险与退出：扩题导致硬凑（用文档家族覆盖与逐题证据约束控制）；模拟文档被误读为真实政策（每份加模拟标志并在dataset-card声明）；人工复核依赖用户（未确认即保持未复核状态）。无法安全继续时写阻塞检查点并停止依赖工作。
+
+下一动作：产出S1-A协议、schema与来源登记，跑schema负例与来源hash校验，复核diff后按显式清单暂存并本地提交，再进入S1-B。
+
+<a id="cp-020"></a>
+## CP-020 S1-A 来源与标注协议完成
+
+触发：S1-A 设计与来源登记交付、机器校验通过、提交门执行前（同一停点）。
+
+### 产出与职责
+
+| 文件 | 职责 |
+|---|---|
+| eval/annotation-guideline.md | 冻结字段、稳定ID、证据定位、qrels等级、拆分/复核/指标协议（s1-annotation-v1 / s1-metrics-v1） |
+| eval/dataset-card.md | 来源构成、规模与覆盖现状、缺口、复核状态（已复核=0）、使用限制 |
+| eval/schema/dataset.schema.json | 六类对象的 JSON Schema 契约（manifest/evidence/case/qrels/split/protocol） |
+| eval/tools/validate-dataset.mjs | 只读校验器：字段/枚举/ID唯一/引用完整性/行号范围/证据hash/拆分交叉/近重复/qrels/文件hash；含 --self-test |
+| eval/schema-negative/base/* | 最小自测数据集（2份合成文档、2条证据、3条用例、2条qrels） |
+| eval/schema-negative/fixtures.json | 23 个负例变异，每个对应一个预期错误码 |
+| data/corpus-manifest.json | 7 份文档来源登记（5 家族），含 hash、来源类型、模拟声明位置、unknown 日期 |
+| data/eval/protocol.json、split-manifest.json、evidence.jsonl、dev.jsonl、holdout.jsonl、qrels.jsonl | 6 条标注样例（Dev 4 / Holdout 2）与协议/拆分文件 |
+
+### 校验结果
+
+- `node docs/kbqa-optimization-v1/eval/tools/validate-dataset.mjs --root .`：7 文档 / 5 证据 / 6 用例（dev 4、holdout 2）/ 5 qrels，**errors 0**，退出码 0。
+- `--self-test`：基线数据集零错误；23 个负例全部命中预期错误码，失败 0。
+- `node docs/kbqa-optimization-v1/baseline/verify-deliverables.mjs`：609 个链接/锚点、112 个 JSON/JSONL、189 项源输入 hash 通过，凭据命中 0，errors 0。
+- 语料文件 hash 与 manifest 逐份一致；证据行区间 hash 逐条一致；模拟文档 4 份正文有声明、2 份（release-manual 1.0/2.0）无正文声明并由 docs/demo-data/README.md 承担，已在 manifest notes 与 dataset-card 登记。
+
+### 验收判定
+
+- S1-AC-01（来源完整）：设计子断言与 7 份文档登记已具备；规模低于建议值、公开来源仅 1 份摘要、无页面快照，缺口已登记，**本批不记 PASS**。
+- S1-AC-02（标注可追溯）：schema、证据定位与 6 条样例可机器校验；逐题人工审阅未开始（用户复核数为 0），**本批不记 PASS**。
+- S1-AC-03 至 S1-AC-06 未开始。
+
+### Git 与现场
+
+- 分支 v1-s1-corpus-eval，HEAD=12d9cd2；2 个 modified（ledger、README）+ 21 个新增文件，共 23 项，全部位于 docs/kbqa-optimization-v1/；src/pom 零改动；无 stash/reset/clean。
+- 状态：READY_TO_COMMIT。下一动作：按 23 项显式清单暂存、核查 staged diff/check/stat 与敏感内容后本地提交（不 push），提交后追加 SHA 检查点并进入 S1-B。

@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kbqa.local/schema/s1-dataset.schema.json",
+  "title": "KBQA S1 dataset contract",
+  "description": "S1 语料/证据/用例/qrels/拆分/指标协议契约。协议版本 s1-annotation-v1，校验实现见 tools/validate-dataset.mjs。",
+  "oneOf": [
+    { "$ref": "#/$defs/corpusManifest" },
+    { "$ref": "#/$defs/evidence" },
+    { "$ref": "#/$defs/case" },
+    { "$ref": "#/$defs/qrelsEntry" },
+    { "$ref": "#/$defs/splitManifest" },
+    { "$ref": "#/$defs/protocol" }
+  ],
+  "$defs": {
+    "unknownableDate": {
+      "description": "ISO-8601 日期，或显式 unknown/unavailable；不得留空或猜测",
+      "type": "string",
+      "minLength": 1
+    },
+    "corpusDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "docKey", "path", "sha256", "title", "versionLabel", "sourceType",
+        "simulatedDisclaimer", "disclaimerInDocument", "sourceUrls", "publisher", "collectedAt",
+        "publishedAt", "effectiveFrom", "effectiveTo", "scope", "family",
+        "language", "lifecycle"
+      ],
+      "properties": {
+        "docKey": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)*$" },
+        "path": { "type": "string", "pattern": "^docs/(demo-data|kbqa-optimization-v1)/.+$" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "title": { "type": "string", "minLength": 1 },
+        "versionLabel": { "type": "string", "minLength": 1 },
+        "sourceType": { "enum": ["simulated", "public-summary", "public-snapshot"] },
+        "simulatedDisclaimer": { "type": "boolean" },
+        "disclaimerInDocument": { "type": "boolean" },
+        "sourceUrls": { "type": "array", "items": { "type": "string", "pattern": "^https?://" } },
+        "publisher": { "type": "string", "minLength": 1 },
+        "collectedAt": { "$ref": "#/$defs/unknownableDate" },
+        "publishedAt": { "$ref": "#/$defs/unknownableDate" },
+        "effectiveFrom": { "$ref": "#/$defs/unknownableDate" },
+        "effectiveTo": { "$ref": "#/$defs/unknownableDate" },
+        "scope": { "type": "string", "minLength": 1 },
+        "family": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "language": { "type": "string", "minLength": 2 },
+        "lifecycle": { "enum": ["current", "historical"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "corpusManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "corpusVersion", "documents"],
+      "properties": {
+        "schemaVersion": { "const": "1.0" },
+        "corpusVersion": { "type": "string", "minLength": 1 },
+        "documents": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/corpusDocument" } }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidenceId", "docKey", "versionLabel", "sectionPath", "lineStart",
+        "lineEnd", "excerptSha256", "excerpt", "factSummary"
+      ],
+      "properties": {
+        "evidenceId": { "type": "string", "pattern": "^ev-[a-z0-9][a-z0-9-]*$" },
+        "docKey": { "type": "string", "minLength": 1 },
+        "versionLabel": { "type": "string", "minLength": 1 },
+        "sectionPath": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "lineStart": { "type": "integer", "minimum": 1 },
+        "lineEnd": { "type": "integer", "minimum": 1 },
+        "excerptSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "excerpt": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "factSummary": { "type": "string", "minLength": 1 },
+        "supersedes": { "type": "string" }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "question", "spaceKey", "answerable", "referenceFacts",
+        "evidenceIds", "docKeys", "tags", "split", "source", "annotationRevision"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z]{2,4}-[0-9]{3}$" },
+        "question": { "type": "string", "minLength": 4 },
+        "spaceKey": { "type": "string", "minLength": 1 },
+        "answerable": { "type": "boolean" },
+        "referenceFacts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "forbiddenFacts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "evidenceIds": { "type": "array", "items": { "type": "string" } },
+        "docKeys": { "type": "array", "items": { "type": "string" } },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": ["fact", "policy", "procedure", "numeric", "table", "multi-hop",
+                     "version-conflict", "paraphrase", "trap", "no-answer", "multi-turn"]
+          }
+        },
+        "split": { "enum": ["dev", "holdout"] },
+        "source": { "enum": ["existing-eval", "authored", "user-review"] },
+        "annotationRevision": { "type": "integer", "minimum": 1 },
+        "revisionNote": { "type": "string" },
+        "expectedRefusalReason": {
+          "enum": ["not-in-corpus", "historical-version", "wrong-premise", "missing-field", "out-of-scope"]
+        },
+        "turns": { "type": "array", "minItems": 2, "items": { "type": "string", "minLength": 2 } }
+      }
+    },
+    "qrelsEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["queryId", "evidenceId", "grade"],
+      "properties": {
+        "queryId": { "type": "string", "pattern": "^[a-z]{2,4}-[0-9]{3}$" },
+        "evidenceId": { "type": "string", "pattern": "^ev-[a-z0-9][a-z0-9-]*$" },
+        "grade": { "type": "integer", "minimum": 0, "maximum": 3 }
+      }
+    },
+    "splitManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "datasetVersion", "families", "holdoutAccess"],
+      "properties": {
+        "schemaVersion": { "const": "1.0" },
+        "datasetVersion": { "type": "string", "minLength": 1 },
+        "families": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["family", "docKeys", "split"],
+            "properties": {
+              "family": { "type": "string", "minLength": 1 },
+              "docKeys": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+              "split": { "enum": ["dev", "holdout"] }
+            }
+          }
+        },
+        "holdoutAccess": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["frozen", "frozenAt", "rule", "devSha256", "holdoutSha256"],
+          "properties": {
+            "frozen": { "type": "boolean" },
+            "frozenAt": { "$ref": "#/$defs/unknownableDate" },
+            "rule": { "type": "string", "minLength": 1 },
+            "devSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "holdoutSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+          }
+        }
+      }
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "protocolVersion", "datasetVersion", "k", "metrics", "spaces"],
+      "properties": {
+        "schemaVersion": { "const": "1.0" },
+        "protocolVersion": { "const": "s1-metrics-v1" },
+        "datasetVersion": { "type": "string", "minLength": 1 },
+        "k": { "const": 5 },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["recall", "precision", "mrr", "ndcg", "hitAt5", "p95"],
+          "properties": {
+            "recall": { "type": "string", "minLength": 1 },
+            "precision": { "type": "string", "minLength": 1 },
+            "mrr": { "type": "string", "minLength": 1 },
+            "ndcg": { "type": "string", "minLength": 1 },
+            "hitAt5": { "type": "string", "minLength": 1 },
+            "p95": { "type": "string", "minLength": 1 }
+          }
+        },
+        "spaces": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["spaceName", "seedDocKeys"],
+            "properties": {
+              "spaceName": { "type": "string", "minLength": 1 },
+              "seedDocKeys": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

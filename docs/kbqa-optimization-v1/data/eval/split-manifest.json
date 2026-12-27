@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "s1.0",
+  "families": [
+    { "family": "employee-handbook", "docKeys": ["employee-handbook"], "split": "dev" },
+    {
+      "family": "release-manual",
+      "docKeys": ["release-manual-v1/release-manual", "release-manual-v2/release-manual"],
+      "split": "dev"
+    },
+    {
+      "family": "refund-change-policy",
+      "docKeys": [
+        "travel-ota/refund-change-policy-v1/refund-change-policy",
+        "travel-ota/refund-change-policy-v2/refund-change-policy"
+      ],
+      "split": "dev"
+    },
+    { "family": "customer-service", "docKeys": ["travel-ota/customer-service-escalation"], "split": "holdout" },
+    { "family": "regulatory", "docKeys": ["travel-ota/regulatory-baseline"], "split": "holdout" }
+  ],
+  "holdoutAccess": {
+    "frozen": false,
+    "frozenAt": "unknown",
+    "rule": "冻结后 Holdout 只用于最终评估；调参、Prompt 与检索策略调整只读 Dev；泄漏须登记并另建未见集",
+    "devSha256": "d328248f5a8a667eb29ff770f3897bafa44acd54e51c3c07dd539f52f3c59f3d",
+    "holdoutSha256": "d0cb1459b0bd047f4ecbf51e5ba9b12fc765913146ed1db2a157403d813b0eb1"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "protocolVersion": "s1-metrics-v1",
+  "datasetVersion": "s1.0",
+  "k": 5,
+  "metrics": {
+    "recall": "Chunk级Recall@5 = 命中的不同相关证据数 / 该query全部相关证据数（grade>=2）；分母为0的query排除并单列数量",
+    "precision": "Precision@5 = 命中的相关证据数 / 5，不足5按空位不相关，另单列不足K的情况",
+    "mrr": "MRR@5 = 首个相关证据的倒数排名，未命中为0",
+    "ndcg": "nDCG@5：gain=2^grade-1，折损log2(rank+1)，IDCG=0的query排除并单列数量",
+    "hitAt5": "文档级命中：前5个chunk包含期望文档，属历史口径，与新协议指标并列报告、不混算",
+    "p95": "nearest-rank：升序样本第ceil(0.95*n)项，记录n、超时与错误，不静默丢弃慢请求"
+  },
+  "spaces": {
+    "travel": {
+      "spaceName": "eval-travel",
+      "seedDocKeys": [
+        "travel-ota/refund-change-policy-v2/refund-change-policy",
+        "travel-ota/customer-service-escalation",
+        "travel-ota/regulatory-baseline"
+      ]
+    },
+    "release": {
+      "spaceName": "eval-release-v2",
+      "seedDocKeys": [
+        "release-manual-v1/release-manual",
+        "release-manual-v2/release-manual"
+      ]
+    },
+    "handbook": {
+      "spaceName": "eval-handbook",
+      "seedDocKeys": [
+        "employee-handbook"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"id":"sp-001","question":"出发前多少小时以上退改可以免收平台服务费？","spaceKey":"devspace","answerable":true,"referenceFacts":["出发前 72 小时以上免收平台服务费"],"forbiddenFacts":[],"evidenceIds":["ev-sp-001"],"docKeys":["sample/sample-policy-dev"],"tags":["numeric","policy"],"split":"dev","source":"authored","annotationRevision":1}

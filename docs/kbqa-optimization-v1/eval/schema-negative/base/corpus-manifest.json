@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0",
+  "corpusVersion": "selftest",
+  "documents": [
+    {
+      "docKey": "sample/sample-policy-dev",
+      "path": "docs/kbqa-optimization-v1/eval/schema-negative/base/corpus/sample-policy-dev.md",
+      "sha256": "4f8120093c5a403dcf07ba5f74a883f065a7530acbb5831893e9c173366e0d92",
+      "title": "样例政策（模拟）",
+      "versionLabel": "unknown",
+      "sourceType": "simulated",
+      "simulatedDisclaimer": true,
+      "disclaimerInDocument": true,
+      "sourceUrls": [],
+      "publisher": "simulated",
+      "collectedAt": "unknown",
+      "publishedAt": "unknown",
+      "effectiveFrom": "unknown",
+      "effectiveTo": "unknown",
+      "scope": "校验器自测用的最小退改政策",
+      "family": "sample-dev",
+      "language": "zh-CN",
+      "lifecycle": "current"
+    },
+    {
+      "docKey": "sample/sample-policy-holdout",
+      "path": "docs/kbqa-optimization-v1/eval/schema-negative/base/corpus/sample-policy-holdout.md",
+      "sha256": "6f7a114367a95230804e8fea9a717a04aff8511f9c99712bffeb9ede855bfbd8",
+      "title": "样例政策（模拟，留出集）",
+      "versionLabel": "unknown",
+      "sourceType": "simulated",
+      "simulatedDisclaimer": true,
+      "disclaimerInDocument": true,
+      "sourceUrls": [],
+      "publisher": "simulated",
+      "collectedAt": "unknown",
+      "publishedAt": "unknown",
+      "effectiveFrom": "unknown",
+      "effectiveTo": "unknown",
+      "scope": "校验器自测用的最小响应时限政策",
+      "family": "sample-holdout",
+      "language": "zh-CN",
+      "lifecycle": "current"
+    }
+  ]
+}

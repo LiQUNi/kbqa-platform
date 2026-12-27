@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "datasetVersion": "selftest",
+  "families": [
+    { "family": "sample-dev", "docKeys": ["sample/sample-policy-dev"], "split": "dev" },
+    { "family": "sample-holdout", "docKeys": ["sample/sample-policy-holdout"], "split": "holdout" }
+  ],
+  "holdoutAccess": {
+    "frozen": false,
+    "frozenAt": "unknown",
+    "rule": "自测基线：冻结后 Holdout 只用于最终评估",
+    "devSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "holdoutSha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

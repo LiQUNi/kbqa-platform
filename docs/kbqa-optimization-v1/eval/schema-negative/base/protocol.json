@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "protocolVersion": "s1-metrics-v1",
+  "datasetVersion": "selftest",
+  "k": 5,
+  "metrics": {
+    "recall": "命中不同相关证据数 / 全部相关证据数",
+    "precision": "命中相关证据数 / 5",
+    "mrr": "首个相关证据倒数排名",
+    "ndcg": "gain=2^grade-1，折损 log2(rank+1)",
+    "hitAt5": "文档级命中，历史口径",
+    "p95": "nearest-rank 第 ceil(0.95*n) 项"
+  },
+  "spaces": {
+    "devspace": { "spaceName": "test-dev", "seedDocKeys": ["sample/sample-policy-dev"] },
+    "holdoutspace": { "spaceName": "test-holdout", "seedDocKeys": ["sample/sample-policy-holdout"] }
+  }
+}
