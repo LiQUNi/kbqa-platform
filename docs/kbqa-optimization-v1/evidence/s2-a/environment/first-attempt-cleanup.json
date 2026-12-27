@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-27T12:01:19.4465762Z",
+  "runId": "s2-20261227-200018",
+  "events": [
+    {
+      "kind": "container",
+      "id": "85d5f536bd336bbb51ce3d5637039d1e3f47cc1dfa5f23e6b9db87fd6229236e",
+      "name": "s2-20261227-200018-mysql",
+      "owner": "s2-20261227-200018",
+      "action": "removed"
+    },
+    {
+      "kind": "container",
+      "id": "d7293a3a1ba557b8d2c22c1f939d71f18b03d059435b9c04e89ca7d928ee4b95",
+      "name": "s2-20261227-200018-qdrant",
+      "owner": "s2-20261227-200018",
+      "action": "removed"
+    },
+    {
+      "kind": "container",
+      "id": "71df47e4736027c0cc568a02c1ea03a7356f109811d78110a3bed6c605424942",
+      "name": "s2-20261227-200018-redis",
+      "owner": "s2-20261227-200018",
+      "action": "removed"
+    },
+    {
+      "kind": "network",
+      "id": "f00800788e109040c1e6db815bafda439b6b5cbc636f6bb02b382886d9dc28e4",
+      "name": "s2-20261227-200018-internal",
+      "owner": "s2-20261227-200018",
+      "action": "removed"
+    }
+  ],
+  "volumesRemoved": 0,
+  "existingUserResourcesTouched": false
+}

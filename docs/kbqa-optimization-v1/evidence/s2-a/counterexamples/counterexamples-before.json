@@ -1,0 +1,203 @@
+{
+  "kind" : "s2-a-counterexample-probe",
+  "sourceRevision" : "34ca87782e11e950604b5fd612bc77db101e1b90",
+  "components" : {
+    "qdrantPort" : "52392",
+    "database" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2"
+  },
+  "scenarios" : {
+    "B02-index-failure-activation" : {
+      "id" : "B02-index-failure-activation",
+      "claim" : "期望：索引写入失败时不出现新的活动版本。断言：失败后活动版本仍是 V1，且新版本不处于可用状态",
+      "at" : "2026-12-27T12:19:34.031832800Z",
+      "uploadOutcome" : "HTTP_503",
+      "documentStatus" : "ready",
+      "versions" : [ {
+        "versionNo" : 1,
+        "versionId" : "3a66aa15-d819-48ab-92f7-85c128e92052",
+        "status" : "ready",
+        "active" : true,
+        "chunkCount" : 1
+      } ],
+      "activeVersionCount" : 1,
+      "chunkEnabledByVersion" : {
+        "1" : 1
+      },
+      "indexPointsByVersion" : {
+        "1" : 1
+      },
+      "searchVersions" : [ 1 ],
+      "variant" : "异常向上抛出：当前实现在索引抛错时整事务回滚，新版本行不落库",
+      "invariantBroken" : false,
+      "observed" : "失败后仅剩 V1（active/ready），索引点=1；本路径未复现“失败版本激活”"
+    },
+    "B02b-silent-partial-index" : {
+      "id" : "B02b-silent-partial-index",
+      "claim" : "期望：索引计数/ID 校验不通过不得激活。断言：chunkCount 与索引点数一致才允许 ready/active",
+      "at" : "2026-12-27T12:19:36.042527400Z",
+      "uploadOutcome" : "NO_EXCEPTION",
+      "documentStatus" : "ready",
+      "versions" : [ {
+        "versionNo" : 2,
+        "versionId" : "e9554643-7317-46d6-9f19-cb84c8d1917a",
+        "status" : "ready",
+        "active" : true,
+        "chunkCount" : 3
+      }, {
+        "versionNo" : 1,
+        "versionId" : "ab43215f-0ca1-4702-b515-2514fd29f566",
+        "status" : "ready",
+        "active" : false,
+        "chunkCount" : 1
+      } ],
+      "activeVersionCount" : 1,
+      "chunkEnabledByVersion" : {
+        "2" : 3,
+        "1" : 0
+      },
+      "indexPointsByVersion" : {
+        "2" : 1,
+        "1" : 0
+      },
+      "searchVersions" : [ 2 ],
+      "newestVersionNo" : 2,
+      "newestStatus" : "ready",
+      "newestActive" : true,
+      "newestChunkCount" : 3,
+      "newestIndexPoints" : 1,
+      "invariantBroken" : true
+    },
+    "B03-partial-write-orphans" : {
+      "id" : "B03-partial-write-orphans",
+      "claim" : "期望：写入后丢确认的孤儿向量不可服务。断言：DB 无对应 chunk 的向量不进入检索结果",
+      "at" : "2026-12-27T12:19:36.285360300Z",
+      "uploadOutcome" : "HTTP_503",
+      "versions" : [ {
+        "versionNo" : 1,
+        "versionId" : "442c3322-7577-4589-8678-414f08d23071",
+        "status" : "ready",
+        "active" : true,
+        "chunkCount" : 1
+      } ],
+      "activeVersionCount" : 1,
+      "chunkEnabledByVersion" : {
+        "1" : 1
+      },
+      "indexPointsByVersion" : {
+        "1" : 1
+      },
+      "searchVersions" : [ 1 ],
+      "orphanPointsOfNewestVersion" : 1,
+      "newestVersionChunksInDb" : 1
+    },
+    "B03-delete-failure-old-vectors" : {
+      "id" : "B03-delete-failure-old-vectors",
+      "claim" : "期望：删除旧向量失败时旧版本仍不得进入最终上下文。断言：search 只返回当前活动版本",
+      "at" : "2026-12-27T12:19:36.429631500Z",
+      "versions" : [ {
+        "versionNo" : 2,
+        "versionId" : "924bac9f-dfc6-4c5b-95e9-591f8ebfe4f8",
+        "status" : "ready",
+        "active" : true,
+        "chunkCount" : 1
+      }, {
+        "versionNo" : 1,
+        "versionId" : "771fb3d2-1465-4c2c-8b23-ac7f3946caff",
+        "status" : "ready",
+        "active" : false,
+        "chunkCount" : 1
+      } ],
+      "activeVersionCount" : 1,
+      "chunkEnabledByVersion" : {
+        "2" : 1,
+        "1" : 0
+      },
+      "indexPointsByVersion" : {
+        "2" : 1,
+        "1" : 1
+      },
+      "searchVersions" : [ 2 ],
+      "oldVersionPointsStillIndexed" : 1,
+      "oldVersionLeakedInSearch" : false
+    },
+    "B03-rollback-incomplete-index" : {
+      "id" : "B03-rollback-incomplete-index",
+      "claim" : "期望：回滚目标索引缺失先补齐，补齐失败则保持原活动版本。断言：失败后活动版本不变",
+      "at" : "2026-12-27T12:19:36.591192400Z",
+      "rollbackWithMissingIndexAndFailingAdd" : "HTTP_503",
+      "afterFailedRollbackVersions" : [ {
+        "versionNo" : 2,
+        "versionId" : "9f218857-3540-49f6-ab3f-4bff05457773",
+        "status" : "ready",
+        "active" : true,
+        "chunkCount" : 1
+      }, {
+        "versionNo" : 1,
+        "versionId" : "8224f422-c9a5-4494-a5d4-1395732fd843",
+        "status" : "ready",
+        "active" : false,
+        "chunkCount" : 1
+      } ],
+      "afterFailedRollbackActiveVersionCount" : 1,
+      "afterFailedRollbackChunkEnabledByVersion" : {
+        "2" : 1,
+        "1" : 0
+      },
+      "afterFailedRollbackIndexPointsByVersion" : {
+        "2" : 1,
+        "1" : 0
+      },
+      "afterFailedRollbackSearchVersions" : [ 2 ],
+      "targetPointsAfterFailedRepair" : 0,
+      "rollbackAfterRepairAllowed" : "OK",
+      "targetPointsAfterRollback" : 1,
+      "afterSuccessfulRollbackVersions" : [ {
+        "versionNo" : 2,
+        "versionId" : "9f218857-3540-49f6-ab3f-4bff05457773",
+        "status" : "ready",
+        "active" : false,
+        "chunkCount" : 1
+      }, {
+        "versionNo" : 1,
+        "versionId" : "8224f422-c9a5-4494-a5d4-1395732fd843",
+        "status" : "ready",
+        "active" : true,
+        "chunkCount" : 1
+      } ],
+      "afterSuccessfulRollbackActiveVersionCount" : 1,
+      "afterSuccessfulRollbackChunkEnabledByVersion" : {
+        "2" : 0,
+        "1" : 1
+      },
+      "afterSuccessfulRollbackIndexPointsByVersion" : {
+        "2" : 0,
+        "1" : 1
+      },
+      "afterSuccessfulRollbackSearchVersions" : [ 1 ]
+    },
+    "B04-score-semantics" : {
+      "id" : "B04-score-semantics",
+      "claim" : "期望：向量原始分/词项分分列可追踪，confidence 不表示答案概率。断言：响应含 scoreSource/retrievalScore",
+      "at" : "2026-12-27T12:19:36.867441600Z",
+      "searchResponseKeys" : [ "chunkId", "documentId", "versionId", "content", "chunkIndex", "heading", "pageNumber" ],
+      "searchHasAnyScoreField" : false,
+      "askResponseKeys" : [ "messageId", "answer", "confidence", "topScore", "conversationId", "citations" ],
+      "confidence" : "medium",
+      "topScore" : 0.45643546458763845,
+      "citationKeys" : [ "citationId", "documentId", "documentName", "versionNo", "content", "versionId", "chunkId", "score" ],
+      "citationScores" : [ 0.45643546458763845 ],
+      "hasScoreSourceField" : false,
+      "note" : "topScore 由 KbQaService.scoreSimilarity 计算：问题与 chunk 的词项重合度，不是向量分数，也不是答案概率"
+    },
+    "B08-cache-scope" : {
+      "id" : "B08-cache-scope",
+      "claim" : "期望：知识切换/Prompt/权限变化后旧缓存不得命中。断言：lookup 入参含知识版本与权限因子",
+      "at" : "2026-12-27T12:19:39.956846200Z",
+      "hitBeforeKnowledgeChange" : true,
+      "hitAfterKnowledgeChange" : true,
+      "answerAfterKnowledgeChange" : "旧知识下的答案",
+      "cacheMetadataKeys" : [ "expires_at", "answer", "distance", "prompt_key", "cache_key", "model_id", "prompt_version", "space_id" ],
+      "lookupSignature" : "lookup(spaceId, question, modelId)：无知识版本、无权限、无 Prompt 请求值"
+    }
+  }
+}

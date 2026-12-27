@@ -931,3 +931,65 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 状态：HEAD=caf1a4d；未 push/merge/tag/release/deploy；成本 0 元、外部调用 0 次。
 - 追记：本 CP-030 为提交后补录，随下一次文档提交入库（不 amend 历史）。
 - 下一动作：S1 剩余工作只有 S1-AC-02/04 的人工逐题复核（D-02=用户本人），其余批次已完成；是否由用户继续复核、以及是否授权 S2，需用户明确。
+
+<a id="cp-031"></a>
+## CP-031 V1-S2-A 开工：协议冻结与失败反例
+
+触发：用户“授权进入 s2，完整执行完”。本检查点为 S2-A 开工卡；S2 批次固定 A→B→C，单批次进行。
+
+### 授权与终点
+
+- 授权原文：“授权进入 s2，完整执行完”。含义：按 [S2 spec](../../docs/kbqa-optimization-v1/stages/s2-version-consistency/spec.md) 完成 S2-A/B/C 全部强制断言并做验收通过后的**本地 commit**；不含 push/merge/tag/release/deploy，不含付费 LIVE 调用（S2 不需要）。
+- 已知偏离（如实保留，不改写）：S1-AC-02/04 的人工逐题复核仍为“部分覆盖、不记通过”（复核人 D-02=用户本人）。本轮授权是用户对“已知偏离下进入 S2”的显式决定；本检查点不把 S1 记为通过。
+- 终点：S2-A/B/C 证据与判定落盘；每批写检查点、按显式清单暂存并本地提交；阶段末复核 S2-AC-01~06。
+
+### 现场（开工重核）
+
+- 仓库 d:/project/ai-agent；分支 v1-s1-corpus-eval；HEAD=34ca87782e11e950604b5fd612bc77db101e1b90；`git status` 干净、无暂存/未跟踪改动。
+- 运行环境：Windows 11 amd64、JDK 21.0.11、Maven wrapper 3.9.16；Docker Desktop 可用，本地已有固定摘要镜像 mysql:8.4、qdrant、redis:7（见 CP-005/CP-011 记录），现有容器均属其他项目，本轮不动。
+
+### 工作卡（S2-A）
+
+- 入口/调用链：`KnowledgeBaseController.upload/rollback/search` → `KnowledgeBaseService` → `Document/DocumentVersion/Chunk` 及 Repository → `VectorStore`；`KbQaService` 评分与 `Citation`；`SemanticCache/ModelGateway`。
+- 交付文件：`stages/s2-version-consistency/design/document-version-state-machine.md`（D-03/D-06 完整冻结：状态机、活动指针/CAS/generation、job 幂等、请求快照、旧 worker fencing、对账规则、缓存 scope）；`evidence/s2-a/**`（B02/B03/B04/B08 复现证据）；本 ledger 与 README 锚点。
+- 复现清单：B02 索引失败后仍 ready/active（KI-03）；B03 旧向量残留被当候选 + 回滚未先补索引（KI-04/KI-05）；B04 分数非向量分、confidence 被当概率（KI-08）；B08 缓存 scope 不含知识版本/权限（KI-06）。复现用真实隔离 MySQL+Qdrant（合成数据、故障注入 adapter），不用 H2/memory 代替 B02/B03/B08 的组件证据。
+- 排除：S2-B/C 的实现改动、S3+ 能力（Hybrid/Rerank）、用户未提交内容、.env、在用库/卷/原件、远端发布；不得放宽既有权限与 public/denied 语义。
+- 数据 owner 与不变量：DB 拥有版本与授权事实，向量索引/缓存为派生；保留既有 ID、版本号与原文定位；相似度不等于答案概率。
+- 环境归属：本轮新建 `s2-<yyyyMMdd-HHmmss>` 标签的网络/容器，端口只绑 127.0.0.1、tmpfs 存储、镜像固定摘要、用后按 ID 清理并留 cleanup 证据；不启动仓库现有 compose。
+- 验收映射：S2-A 只交付设计子断言与失败反例；完整 ID 不在本批记 PASS。
+- 风险/退出：真实 MySQL/Qdrant 起不来或证据不可归属 → 写阻塞检查点，不进入 S2-B；不以 fake 结果替代真实组件正确性证据。
+
+下一动作：写设计冻结文档 → 用 HEAD 源码副本（项目外运行目录）跑 4 组反例并落证据 → 追加完成检查点并提交。
+
+<a id="cp-032"></a>
+## CP-032 V1-S2-A 完成：D-03/D-06 冻结与真实组件反例
+
+触发：S2-A 设计与反例交付完成（同一停点：冻结、复现、证据、判定合并记录）。
+
+### D-03 / D-06 冻结内容（技术决定，用户 S2 授权范围内）
+
+完整文本见 [design/document-version-state-machine.md](stages/s2-version-consistency/design/document-version-state-machine.md)，要点：
+
+- 状态：`UPLOADING/PARSING/EMBEDDING/INDEXED/FAILED/UNVERIFIED`；`ACTIVE` 不是状态，是 `kb_document.active_version_id` 指针；回滚是动作（记录 `rollback_from_version`）。
+- 切换：意图事务（锁文档行 + 落 chunk）提交 → 外部索引写入与计数/ID 核对 → 激活事务按 `generation` CAS；`generation` 单调递增；旧 worker/CAS 失败只置 `FAILED(SUPERSEDED:…)`，不覆盖新 generation。
+- 就绪判定：DB chunk 集合与索引该版本 ID 集合完全一致才允许 `INDEXED`；“add() 未抛异常”不作为就绪证据。
+- 幂等：`kb_index_job` 持久任务表 + `idempotencyKey`+`inputHash`（同键同输入返回同一结果，不同输入 409）；启动时回填历史状态并对非终态 job 续跑。
+- 对账：`missing/orphan/duplicate/contentMismatch` 四类差集；只修派生投影；二次运行不产生重复；报告含未修复项与原因。
+- 缓存：scope = `space_id + model_id + prompt_key/version + kb_scope(活动版本+generation 排序哈希) + perm_scope(可见性+角色)`；不匹配即 miss；撤权仍在入口与返回前判定；缓存不可用走受校验实时路径。
+- 明确不做：不放宽 `public`/`denied` 语义、不引入事件总线、不改向量模型、不加 Hybrid/Rerank。
+- HTTP 兼容：`upload` 增加可选 `jobId`；`search` 增加 `score/scoreSource/vectorScore/lexicalScore`；`ask` 增加 `scoreSource/retrievalScore/confidenceBasis`；新增 `POST /spaces/{id}/reconcile`（admin，`dryRun` 默认 true）。均为新增字段/入口，旧调用不受影响。
+
+### 反例复现（真实隔离 MySQL 8.4 + Qdrant）
+
+- 环境 `kbqa.s2.run=s2-20261227-200120`，端口仅 127.0.0.1（52390/52392/52393），tmpfs、无卷；源码用 `git archive HEAD`(34ca877) 导出到项目外运行目录，探针源码另存于 `stages/s2-version-consistency/probe/`。
+- 7 个场景全部执行（`Tests run: 7, Failures: 0, Errors: 0, Skipped: 0`），原始观察在 [counterexamples-before.json](evidence/s2-a/counterexamples/counterexamples-before.json)，解读见 [S2-A 报告](evidence/s2-a/report.md)。
+- 复现的缺陷：B02b 静默部分写入 → 新版本 `ready/active` 但 chunkCount=3、索引点=1；B04 → `/search` 无任何分数字段、`topScore` 即词项重合度且无 `scoreSource`；B08 → 知识切换后缓存仍命中并返回旧答案。
+- 未复现（已被 CP-011 修复并在此复核）：索引抛错后失败版本激活、旧版本向量越权进入检索。
+- 首轮资源因 `--internal` 网络端口未发布，已按 ID 清理重建，保留清理证据；不计业务结果。
+
+### 验收与现场
+
+- S2-AC-01~06 全部**未通过**（本批只交付设计子断言与反例）。
+- 组件跨 S2-A/B/C 复用，标签与 ID 记录在 [environment/resources.json](evidence/s2-a/environment/resources.json)；S2-C 结束后按 `scripts/components.ps1 -Action Remove` 清理。
+- 现场：分支 v1-s1-corpus-eval，HEAD=34ca877；本批新增 7 个文档/证据文件 + 修改 ledger、README；无源码/pom 改动；未暂存、未提交。
+- 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 校验 staged 清单/diff --check/stat 与敏感内容 → 本地提交并核验 SHA → 进入 S2-B。
