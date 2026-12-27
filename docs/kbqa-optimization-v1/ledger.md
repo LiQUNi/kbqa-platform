@@ -1672,3 +1672,51 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - **S4-AC-02 PASS（自动证据）、S4-AC-03 PASS（自动证据）**；S4-AC-01/04/06 维持 PASS；**S4-AC-05 仍为部分（人工抽检属用户本人）→ S4 未全通过**。
 - 现场：分支 `v1-s1-corpus-eval`，base `17c4002`；LIVE 调用 0 次（本批）、费用 0 元；未 push/merge/deploy。
 - 状态：READY_TO_COMMIT。下一动作：显式清单暂存（含 CP-063/064 文档与 README 锚点）→ 核查 → 本地提交 → S6-AC-06 LIVE 对比。
+
+<a id="cp-065"></a>
+## CP-065 V1-S4-D 本地提交核验
+
+- 真实提交：`8e5015f`；父 `17c4002`；分支 `v1-s1-corpus-eval`。
+- 范围（14 文件，+750/−30）：`QuestionPremiseClassifier`、`AnswerTrustEvaluator`、`KbQaService` 安全话术、`static/index.html` reason 标签、`s4-claim-fact-set.jsonl`（19→21）、`AnswerQualityScorer`、`S4DTrustCompletionTest`、S4 设计补充、S4-D 报告与全量汇总、`eval/answer-quality-*`、台账与 README 锚点。
+- 门禁：显式 pathspec；staged 清单与预期一致；`git diff --cached --check` 无输出；敏感扫描无凭据；`src/main/resources/application.yml` 未在本提交。
+- 现场：提交后工作区干净；未 push/merge/tag/deploy；S4-AC-05 人工项仍为部分，S4 阶段不宣称全通过。
+- 下一动作：S6-AC-06 LIVE 对比（CP-066）。
+
+<a id="cp-066"></a>
+## CP-066 V1-S6-D 完成：S6-AC-06 LIVE 主备质量/成本对比，S6 阶段收尾
+
+触发：CP-065（S4-D 提交 `8e5015f`）后按用户 2026-12-28 授权“补齐 S6-AC-06 的降级质量/引用；之后进入 S7，S7完整完成后自动进入 S8”；预算为同日确认的新增 5.00 元、固定数据 dev 分层 30 题。
+
+### 工作卡
+
+- 允许文件：`src/test/java/com/kbqa/eval/S6DegradeQualityLiveTest.java`（新增，`-Ds6.live=true` 门控）、`src/main/resources/application.yml`（路由模型单价）、`evidence/s6-ac06/**`、D-07 设计追加 §12（预算变更登记）、台账与 README 锚点。
+- 排除：修改 S4/S5/S6 既有业务规则、改测试迎合结果、调用未知供应商、push/merge/tag/deploy、在用库/卷。
+- 验收映射：S6-AC-06（并复核 S6-AC-01~05）。
+
+### 实现与结果
+
+- 测试：dev 分层固定 seed 20261228 抽 30 题（28 可答 + 2 不可答），`temperature=0`、`max-tokens=768`、legacy 分块 + hybrid 检索 topK5、内存向量库 + H2、每轮重新 seed 并以 `reader` 授权评测用户；分别 `ModelRouteService.update("kb_qa", model, "")` 切主/备各答一遍；每调用前后按最坏单价做 4.5 元安全停止检查；结果落盘 `sample/cases/summary`。
+- 预算与费用（新增 5.00 元，旧账不混入）：诊断 2 次 + 冒烟 1 次 + 正式 1 次；正式 603 660 微元（主 507 384 + 备 96 276），含诊断/冒烟本轮合计 655 591 微元（0.655591 元），未触安全停止线；所有调用 `cost_unknown=false`。
+- 正式对比（30 题）：主 `deepseek-v4-pro` 可答 22/28（0.7857）、引用 102 全有效、claim 支持 22/29（0.7586）、参考事实覆盖 0.9464、禁止事实违规 0、tokens 41 480、P95 9 946 ms、0.507384 元；备 `deepseek-v4-flash` 可答 23/28（0.8214）、引用 102 全有效、claim 支持 23/30（0.7667）、覆盖 0.9643、违规 0、tokens 36 366、P95 1 778 ms、0.096276 元。
+- 如实登记异常：`rel-015` 两侧均 `ERROR/GENERATION_FAILED`（completion 均 768，疑似触顶 `max-tokens`）；2 道不可答题（`rel-012`、`qc-008`）答案文本均明确说“未找到/未提及”，但状态机标 `ANSWERED`，状态口径拒答 0/2，属 S4 状态识别漏判（本批不改 S4，计残余缺陷）；`hb-005` 主 `CLARIFY` 备 `ANSWERED`（答案内容均正确）。
+- 采用决定：维持 `kb_qa` 主 `deepseek-v4-pro`、备 `deepseek-v4-flash` 仅跨模型可恢复错误降级；不提升备用为主模型、不扩预算、不启用缓存；样本 30 题 + 启发式评分，不宣称质量提升或统计等价；未发现备用突破 S4/S5 门（同一 `KbQaService` + 引用 L0–L2 + claim/信任评估）。
+- D-07 变更：追加 §12 预算变更登记（用户授权原文、5 元/4.5 元线、单价来源），冻结历史条款不改写。
+
+### 阶段复核（S6-AC-01 ~ 06）
+
+| 断言 | 判定 |
+|---|---|
+| S6-AC-01 错误与重试有界 | PASS（CP-060） |
+| S6-AC-02 熔断降级可恢复 | PASS（CP-060） |
+| S6-AC-03 Prompt 版本与缓存一致 | PASS（CP-060） |
+| S6-AC-04 语义缓存校准 | PASS（关闭路径；真实阈值校准仍缺） |
+| S6-AC-05 限流与计费可对账 | PASS（CP-062） |
+| S6-AC-06 降级质量成本报告 | **PASS**（固定 30 题 LIVE 主备对比，含质量/引用/费用/P95/采用决定，模型与配置可复跑） |
+
+**阶段结论：S6 必选断言全部通过**（S6-AC-04 以冻结协议的关闭路径通过，真实阈值校准保持已知缺口并登记；不以关闭缓存冒充收益已验证）。S6 阶段完成不等于 S4 完成：S4-AC-05 人工抽检仍待用户本人确认，故 S0–S7 全通过断言（S7-AC-06）仍受其约束。
+
+### 判定与现场
+
+- 全量回归（无 LIVE）：**465 项 0 失败 0 错误 14 跳过**（新增 LIVE 项默认跳过，不记通过；`eval/**` 已恢复），见 [S6-D 报告](evidence/s6-ac06/report.md) 与 [full-suite.txt](evidence/s6-ac06/full-suite.txt)。
+- 现场：分支 `v1-s1-corpus-eval`，base `8e5015f`；本轮 LIVE 真实花费 0.655591 元（新预算余约 4.34 元）；未 push/merge/tag/deploy。
+- 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 核查 staged 清单/`--check`/stat 与敏感内容 → 本地提交并核验 SHA → 进入 S7（先重读 S7 文档并冻结 D-08）；S7 完整通过后自动进入 S8，若 S7 有必选未通过则停在该阶段并登记阻塞。

@@ -220,8 +220,11 @@ agent:
         primary: ${DEFAULT_MODEL:deepseek-v4-flash}
         fallbacks: ""
     # 单价表：单位是「微元 / 百万 token」，即 元/百万token × 1_000_000。
-    # ！！！下面两个是 DeepSeek 公开挂牌价的换算示例，不是账单实测值 ！！！
-    # 请在收尾前按自己的实际计费口径核对并改写；单价会作为快照写进每条用量记录。
+    # 2026-12-28 按官方定价页 https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ 的
+    # 高峰时段、未命中缓存（miss）挂牌价保守填写；缓存命中折扣不计入，避免低估成本：
+    #   deepseek-v4-pro：输入 9 元/百万、输出 27 元/百万
+    #   deepseek-flash（含旧别名 deepseek-v4-flash）：输入 2 元/百万、输出 8 元/百万
+    # 单价会作为快照写进每条用量记录；未配置单价的模型按 cost_unknown 记录，不写 0。
     pricing:
       models:
         deepseek-chat:
@@ -230,6 +233,15 @@ agent:
         deepseek-reasoner:
           prompt-per-million: ${PRICE_DEEPSEEK_REASONER_PROMPT:4000000}
           completion-per-million: ${PRICE_DEEPSEEK_REASONER_COMPLETION:16000000}
+        deepseek-v4-pro:
+          prompt-per-million: ${PRICE_DEEPSEEK_V4_PRO_PROMPT:9000000}
+          completion-per-million: ${PRICE_DEEPSEEK_V4_PRO_COMPLETION:27000000}
+        deepseek-v4-flash:
+          prompt-per-million: ${PRICE_DEEPSEEK_V4_FLASH_PROMPT:2000000}
+          completion-per-million: ${PRICE_DEEPSEEK_V4_FLASH_COMPLETION:8000000}
+        deepseek-flash:
+          prompt-per-million: ${PRICE_DEEPSEEK_FLASH_PROMPT:2000000}
+          completion-per-million: ${PRICE_DEEPSEEK_FLASH_COMPLETION:8000000}
 
 logging:
   level:

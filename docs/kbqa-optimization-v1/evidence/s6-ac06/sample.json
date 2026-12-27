@@ -1,0 +1,14 @@
+{
+  "seed" : 20261228,
+  "size" : 30,
+  "spaceIds" : {
+    "ops" : "08a784e4-7435-45b2-850d-f22a154cce39",
+    "handbook" : "d3ad0e1f-1365-43bd-8e2a-7631824a4ad9",
+    "travel" : "9e8dd633-c343-4a57-b38c-bd1b2b2b6be4",
+    "member" : "282f8c09-512a-4f7a-84b3-b0e316fffb3d",
+    "release" : "3c0da47b-5ead-44ef-ade1-51cbb600f3c9"
+  },
+  "caseIds" : [ "bag-014", "hb-002", "hb-003", "hb-005", "hb-006", "hb-009", "hb-012", "htl-001", "htl-013", "inv-001", "inv-006", "mbr-001", "mbr-003", "mbr-009", "mbr-011", "mbr-012", "mbr-013", "qc-002", "qc-004", "qc-008", "rel-003", "rel-004", "rel-005", "rel-009", "rel-012", "rel-015", "trav-006", "trav-009", "trav-014", "trav-017" ],
+  "answerable" : 28,
+  "unanswerable" : 2
+}

@@ -1,0 +1,62 @@
+{
+  "generatedAt" : "2026-12-27T17:58:53.626Z",
+  "live" : true,
+  "dataSource" : "docs/kbqa-optimization-v1/data/eval/dev.jsonl 分层抽取 30 题（固定 seed=20261228）",
+  "retrieval" : {
+    "mode" : "hybrid",
+    "chunking" : "legacy",
+    "topK" : 5
+  },
+  "promptNote" : "prompt-store-enabled=false，使用代码内置 kb_qa_plain 模板（Prompt 模板版本未单独记录）",
+  "pricingNote" : "按 2026-12-28 官方高峰/miss 单价：v4-pro 9/27，flash 2/8（元/百万 token）",
+  "budget" : {
+    "spentMicros" : 603660,
+    "safetyStopMicros" : 4500000,
+    "roundBudgetMicros" : 5000000,
+    "spentCny" : 0.60366
+  },
+  "primary" : {
+    "model" : "deepseek-v4-pro",
+    "cases" : 30,
+    "answerable" : 28,
+    "answered" : 22,
+    "answeredRate" : 0.7857,
+    "unanswerable" : 2,
+    "correctRefusal" : 0,
+    "refusalRate" : 0.0,
+    "citations" : 102,
+    "claims" : 29,
+    "supportedClaims" : 22,
+    "claimSupportRate" : 0.7586,
+    "avgReferenceFactCoverage" : 0.9464,
+    "forbiddenViolations" : 0,
+    "promptTokens" : 34032,
+    "completionTokens" : 7448,
+    "totalTokens" : 41480,
+    "costMicros" : 507384,
+    "costCny" : 0.507384,
+    "p95LatencyMs" : 9946
+  },
+  "fallback" : {
+    "model" : "deepseek-v4-flash",
+    "cases" : 30,
+    "answerable" : 28,
+    "answered" : 23,
+    "answeredRate" : 0.8214,
+    "unanswerable" : 2,
+    "correctRefusal" : 0,
+    "refusalRate" : 0.0,
+    "citations" : 102,
+    "claims" : 30,
+    "supportedClaims" : 23,
+    "claimSupportRate" : 0.7667,
+    "avgReferenceFactCoverage" : 0.9643,
+    "forbiddenViolations" : 0,
+    "promptTokens" : 32442,
+    "completionTokens" : 3924,
+    "totalTokens" : 36366,
+    "costMicros" : 96276,
+    "costCny" : 0.096276,
+    "p95LatencyMs" : 1778
+  }
+}
