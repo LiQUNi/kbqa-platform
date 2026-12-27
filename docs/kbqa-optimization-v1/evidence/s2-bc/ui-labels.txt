@@ -1,0 +1,11 @@
+# UI 文案负例检查（index.html）
+
+## 期望：不再出现把 confidence 当概率的旧文案
+保留的旧文案 '置信度：' 次数 = 0
+
+## 新文案与分数来源标注
+return '检索命中：'+label+'（非答案概率）';
+const scoreLabel = c.scoreSource==='vector' ? '向量相似度' : (c.scoreSource==='database' ? '关键词重合度' : '检索分');
+
+## 旧百分号展示残留
+(c.score*100).toFixed(1)+'%' 残留 = 0

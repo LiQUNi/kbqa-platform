@@ -1,0 +1,119 @@
+{
+  "kind" : "s2-real-components",
+  "revision" : "WORKTREE-S2",
+  "database" : [ {
+    "db" : "kbqa_s2",
+    "serverVersion" : "8.4.13",
+    "account" : "s2user@%"
+  } ],
+  "schema" : {
+    "kb_document" : [ "CREATE TABLE `kb_document` (\n  `active_generation` bigint NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `updated_at` datetime(6) DEFAULT NULL,\n  `active_version_id` varchar(36) DEFAULT NULL,\n  `id` varchar(36) NOT NULL,\n  `creator_id` varchar(255) DEFAULT NULL,\n  `filename` varchar(255) NOT NULL,\n  `mime_type` varchar(255) DEFAULT NULL,\n  `space_id` varchar(255) NOT NULL,\n  `status` varchar(255) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_kb_document_space_filename` (`space_id`,`filename`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" ],
+    "kb_document_version" : [ "CREATE TABLE `kb_document_version` (\n  `active` bit(1) NOT NULL,\n  `chunk_count` int DEFAULT NULL,\n  `rollback_from_version` int DEFAULT NULL,\n  `version_no` int NOT NULL,\n  `activated_at` datetime(6) DEFAULT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `version_generation` bigint NOT NULL,\n  `id` varchar(36) NOT NULL,\n  `index_job_id` varchar(36) DEFAULT NULL,\n  `content_hash` varchar(64) DEFAULT NULL,\n  `index_hash` varchar(64) DEFAULT NULL,\n  `document_id` varchar(255) NOT NULL,\n  `parse_status` varchar(255) NOT NULL,\n  `space_id` varchar(255) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_kb_document_version` (`document_id`,`version_no`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" ],
+    "kb_chunk" : [ "CREATE TABLE `kb_chunk` (\n  `chunk_index` int DEFAULT NULL,\n  `enabled` bit(1) NOT NULL,\n  `page_number` int DEFAULT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `id` varchar(36) NOT NULL,\n  `heading` varchar(500) DEFAULT NULL,\n  `content` varchar(4000) NOT NULL,\n  `document_id` varchar(255) NOT NULL,\n  `space_id` varchar(255) NOT NULL,\n  `version_id` varchar(255) NOT NULL,\n  PRIMARY KEY (`id`),\n  KEY `idx_kb_chunk_space_version` (`space_id`,`version_id`),\n  KEY `idx_kb_chunk_document` (`document_id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" ],
+    "kb_index_job" : [ "CREATE TABLE `kb_index_job` (\n  `attempts` int NOT NULL,\n  `created_at` datetime(6) NOT NULL,\n  `finished_at` datetime(6) DEFAULT NULL,\n  `updated_at` datetime(6) DEFAULT NULL,\n  `status` varchar(16) NOT NULL,\n  `document_id` varchar(36) DEFAULT NULL,\n  `id` varchar(36) NOT NULL,\n  `version_id` varchar(36) DEFAULT NULL,\n  `input_hash` varchar(64) NOT NULL,\n  `idempotency_key` varchar(128) DEFAULT NULL,\n  `last_error` varchar(500) DEFAULT NULL,\n  `space_id` varchar(255) NOT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_kb_index_job_key` (`idempotency_key`),\n  KEY `idx_kb_index_job_status` (`status`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci" ]
+  },
+  "qdrantPort" : "52392",
+  "facts" : [ {
+    "id" : "S2-AC-02-partial-write",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "baselineVersion" : 1,
+    "failedVersionStatus" : "FAILED",
+    "failedVersionActive" : false,
+    "failedVersionChunkCount" : 2,
+    "failedVersionIndexPoints" : 1,
+    "activeVersionAfterFailure" : 1,
+    "failedProjectionAfterReconcile" : 0,
+    "reconcileAnomalies" : [ "已清理失败版本 2 的残留向量" ]
+  }, {
+    "id" : "S2-AC-02-stale-cas",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "generation" : 2,
+    "staleActivationStatus" : 409,
+    "staleActivationReason" : "SUPERSEDED: 期望 generation=1，当前=2"
+  }, {
+    "id" : "S2-AC-02-concurrency",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "outcomes" : [ "OK-2", "OK-0", "OK-1" ],
+    "versionNos" : [ 4, 3, 2, 1 ],
+    "activeCount" : 1,
+    "generation" : 4
+  }, {
+    "id" : "S2-AC-03-delete-failure",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "oldVersionPointsStillInIndex" : 1,
+    "searchVersionNos" : [ 2 ]
+  }, {
+    "id" : "S2-AC-04-recovery",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "interruptedStatus" : "EMBEDDING",
+    "interruptedIndexPoints" : 0,
+    "firstRecovery" : [ {
+      "jobId" : "2f8ffeb3-2ca2-4cd7-b24d-4d5c37ba6058",
+      "versionId" : "6df4d2e2-54ca-4039-a4cd-f52fab146cd2",
+      "reason" : "RESUMED_AND_ACTIVATED"
+    } ],
+    "resumedStatus" : "INDEXED",
+    "generationAfterRecovery" : 2,
+    "secondRecoveryResumed" : 0
+  }, {
+    "id" : "S2-AC-04-rollback",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "targetPointsBefore" : 0,
+    "targetStatus" : "INDEXED",
+    "targetPointsAfter" : 1,
+    "generation" : 3
+  }, {
+    "id" : "S2-AC-05-reconcile",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "dryRunMissing" : [ "8158ee97-b9f8-437e-8fa5-fc68e9745982" ],
+    "dryRunOrphans" : [ "ghost-chunk" ],
+    "pointsAfterDryRun" : 0,
+    "repairActions" : [ "重写缺失向量 1 条" ],
+    "removedOrphans" : [ "ghost-chunk" ],
+    "secondRunMissing" : 0,
+    "secondRunOrphans" : 0
+  }, {
+    "id" : "S2-AC-01-scores",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "searchKeys" : [ "chunkId", "documentId", "versionId", "content", "chunkIndex", "heading", "pageNumber", "score", "scoreSource", "vectorScore", "lexicalScore" ],
+    "searchScoreSource" : "vector",
+    "searchVectorScore" : 0.5241424441337585,
+    "searchLexicalScore" : null,
+    "askConfidenceBasis" : "retrieval-score-not-probability",
+    "askScoreSource" : "vector",
+    "askRetrievalScore" : 0.3922322690486908,
+    "citationScoreSource" : "vector"
+  }, {
+    "id" : "S2-AC-06-cache-scope",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "scope1" : "d1a7f724afa3f4f1018d377790a69f10d10bc0e2a28cf234abe65ef312e84d08",
+    "scope2" : "b510877d1d2e0a8b6e1f439abd9c357400bda03f329d14db4fa03082e18dff0a",
+    "hitOldScopeWhileNewScopeMisses" : true,
+    "promptVersionIsolation" : true,
+    "scope3" : "0dc324cc6181d347db20d44d8c08c8b229f0c43678e100b87f619197427e3c83",
+    "scope4" : "b39b04efd08e7effca86c64d4daa46d06ade161f718e49cb7a18b2cbb99e7347",
+    "permissionScopeIsolation" : true
+  }, {
+    "id" : "S2-AC-06-cache-unavailable",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "lookupResult" : false,
+    "storeSwallowed" : true
+  }, {
+    "id" : "S2-AC-06-revocation",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "readerBeforeRevoke" : 200,
+    "readerAfterRevoke" : 403
+  }, {
+    "id" : "S2-AC-04-backfill-migration",
+    "db" : "jdbc:mysql://127.0.0.1:52390/kbqa_s2",
+    "searchBeforeBackfill" : 0,
+    "backfill" : {
+      "pointers" : 1,
+      "mapped" : 1,
+      "anomalies" : [ ]
+    },
+    "shadowMissing" : 1,
+    "pointsAfterShadow" : 0,
+    "statusAfterApply" : "INDEXED"
+  } ]
+}

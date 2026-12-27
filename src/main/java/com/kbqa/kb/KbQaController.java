@@ -53,7 +53,11 @@ public class KbQaController {
         resp.put("messageId", result.messageId());
         resp.put("answer", result.answer());
         resp.put("confidence", result.confidence());
-        resp.put("topScore", result.topScore());
+        // topScore 保留旧字段名（值=检索分），同时给新字段，避免把相似度当答案概率
+        resp.put("topScore", result.retrievalScore());
+        resp.put("retrievalScore", result.retrievalScore());
+        resp.put("scoreSource", result.scoreSource());
+        resp.put("confidenceBasis", result.confidenceBasis());
         resp.put("conversationId", result.conversationId());
 
         List<Map<String, Object>> citations = new ArrayList<>();
@@ -70,6 +74,7 @@ public class KbQaController {
             cm.put("versionId", c.getVersionId());
             cm.put("chunkId", c.getChunkId());
             cm.put("score", c.getScore());
+            cm.put("scoreSource", c.getScoreSource());
             citations.add(cm);
         }
         resp.put("citations", citations);
@@ -142,6 +147,7 @@ public class KbQaController {
                     m.put("versionId", c.getVersionId());
                     m.put("chunkId", c.getChunkId());
                     m.put("score", c.getScore());
+                    m.put("scoreSource", c.getScoreSource());
                     return m;
                 })
                 .toList();

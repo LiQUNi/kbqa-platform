@@ -24,9 +24,17 @@ public class Document {
     @Column(name = "mime_type")
     private String mimeType;
 
-    // pending | parsing | ready | failed
+    // pending | indexing | ready | failed
     @Column(nullable = false)
     private String status = "pending";
+
+    /** 活动版本指针：唯一的“哪个版本现在可用”事实；null 表示没有可用版本。 */
+    @Column(name = "active_version_id", length = 36)
+    private String activeVersionId;
+
+    /** 单调递增的切换代数；每次成功激活 +1，用于 CAS 与旧 worker fencing。 */
+    @Column(name = "active_generation", nullable = false)
+    private long activeGeneration;
 
     @Column(name = "creator_id")
     private String creatorId;
@@ -67,6 +75,10 @@ public class Document {
     public void setMimeType(String mimeType) { this.mimeType = mimeType; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public String getActiveVersionId() { return activeVersionId; }
+    public void setActiveVersionId(String activeVersionId) { this.activeVersionId = activeVersionId; }
+    public long getActiveGeneration() { return activeGeneration; }
+    public void setActiveGeneration(long activeGeneration) { this.activeGeneration = activeGeneration; }
     public String getCreatorId() { return creatorId; }
     public void setCreatorId(String creatorId) { this.creatorId = creatorId; }
     public Instant getCreatedAt() { return createdAt; }

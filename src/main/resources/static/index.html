@@ -706,6 +706,8 @@ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventD
 input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';});
 document.getElementById('sendBtn').addEventListener('click',sendMessage);
 
+// 注意：这里的 high/medium/low 只是“检索分档”，不是校准后的答案概率。
+// 服务端会在响应里带 confidenceBasis=retrieval-score-not-probability，UI 必须如实标注。
 function getConfidenceClass(confidence){
   if(!confidence)return 'confidence-medium';
   const c=confidence.toLowerCase();
@@ -715,11 +717,14 @@ function getConfidenceClass(confidence){
 }
 
 function getConfidenceText(confidence){
-  if(!confidence)return '置信度：中';
-  const c=confidence.toLowerCase();
-  if(c==='high'||c==='高')return '置信度：高';
-  if(c==='low'||c==='低')return '置信度：低';
-  return '置信度：中';
+  const label = (function(){
+    if(!confidence)return '中';
+    const c=confidence.toLowerCase();
+    if(c==='high'||c==='高')return '高';
+    if(c==='low'||c==='低')return '低';
+    return '中';
+  })();
+  return '检索命中：'+label+'（非答案概率）';
 }
 
 function buildCitationHtml(citations,msgId){
@@ -739,7 +744,8 @@ function buildCitationDetails(citations,msgId){
   citations.forEach((c,i)=>{
     const idx=i+1;
     const detailId='cite-'+msgId+'-'+idx;
-    const score=c.score!=null?'  相关度：'+(c.score*100).toFixed(1)+'%':'';
+    const scoreLabel = c.scoreSource==='vector' ? '向量相似度' : (c.scoreSource==='database' ? '关键词重合度' : '检索分');
+    const score=c.score!=null?'  '+scoreLabel+'：'+Number(c.score).toFixed(4)+'（原始分）':'';
     html+='<div class="citation-detail" id="'+detailId+'">'+
       '<div class="citation-doc">'+(c.documentName||'未知文档')+
         '<span class="citation-score">'+score+'</span>'+

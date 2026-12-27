@@ -162,6 +162,15 @@ agent:
     # memory: memory (dev, no Docker) | redis (prod, needs Docker)
     memory: ${MEMORY_TYPE:memory}
 
+  # 文档版本/索引一致性（S2）：启动时回填历史状态、续跑中断的索引任务
+  kb:
+    # 迁移回填：历史 ready -> UNVERIFIED，并把唯一 active 版本回填成显式活动指针
+    backfill-enabled: ${KB_BACKFILL_ENABLED:true}
+    # 崩溃恢复：续跑非终态索引任务（受 CAS/fencing 约束）
+    recovery-enabled: ${KB_RECOVERY_ENABLED:true}
+    # 索引核对后端：auto | memory | qdrant（auto 按 VectorStore 实现判断；不可枚举时只做 ack-only）
+    index-probe: ${KB_INDEX_PROBE:auto}
+
   # 模型调用网关：L1 计量 / L2 稳定性 / L3 缓存与 Prompt 治理 / L4 指标
   # 每一层都有独立开关；出问题时按开关逐个排除，不要一次全开再 debug。
   gateway:

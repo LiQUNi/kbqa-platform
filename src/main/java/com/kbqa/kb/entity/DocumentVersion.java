@@ -27,12 +27,26 @@ public class DocumentVersion {
     @Column(name = "content_hash", length = 64)
     private String contentHash;
 
-    // parsing | ready | failed
+    // UPLOADING | PARSING | EMBEDDING | INDEXED | FAILED | UNVERIFIED（见 VersionStatus）
     @Column(name = "parse_status", nullable = false)
-    private String parseStatus = "parsing";
+    private String parseStatus = "UPLOADING";
 
     @Column(nullable = false)
     private boolean active = true;
+
+    /** 该版本被激活时的文档 generation 快照；未激活为 0。 */
+    @Column(name = "version_generation", nullable = false)
+    private long generation;
+
+    /** chunk 集合内容指纹：sha256(按 chunkIndex 排序的 "chunkId:sha256(content)")。 */
+    @Column(name = "index_hash", length = 64)
+    private String indexHash;
+
+    @Column(name = "index_job_id", length = 36)
+    private String indexJobId;
+
+    @Column(name = "activated_at")
+    private Instant activatedAt;
 
     @Column(name = "chunk_count")
     private int chunkCount;
@@ -71,6 +85,14 @@ public class DocumentVersion {
     public void setParseStatus(String parseStatus) { this.parseStatus = parseStatus; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
+    public long getGeneration() { return generation; }
+    public void setGeneration(long generation) { this.generation = generation; }
+    public String getIndexHash() { return indexHash; }
+    public void setIndexHash(String indexHash) { this.indexHash = indexHash; }
+    public String getIndexJobId() { return indexJobId; }
+    public void setIndexJobId(String indexJobId) { this.indexJobId = indexJobId; }
+    public Instant getActivatedAt() { return activatedAt; }
+    public void setActivatedAt(Instant activatedAt) { this.activatedAt = activatedAt; }
     public int getChunkCount() { return chunkCount; }
     public void setChunkCount(int chunkCount) { this.chunkCount = chunkCount; }
     public Integer getRollbackFromVersion() { return rollbackFromVersion; }

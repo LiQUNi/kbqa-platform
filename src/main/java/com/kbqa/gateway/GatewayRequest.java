@@ -19,6 +19,7 @@ import java.util.List;
  * @param clientApiKey  客户端自带 Key（沿用 allow-client-model-key 逻辑，不落库不打印）
  * @param promptKey     Prompt 模板 key（L3，可空）
  * @param promptVersion Prompt 模板版本（L3，可空）
+ * @param cacheScope    缓存上下文指纹（知识版本+权限，服务端计算；可空表示不参与缓存复用）
  * @param temperature   采样温度（可空，例如协调器路由需要 0.0 提高稳定性）
  */
 public record GatewayRequest(
@@ -34,6 +35,7 @@ public record GatewayRequest(
         String clientApiKey,
         String promptKey,
         Integer promptVersion,
+        String cacheScope,
         Double temperature
 ) {
 
@@ -86,6 +88,7 @@ public record GatewayRequest(
         private String clientApiKey;
         private String promptKey;
         private Integer promptVersion;
+        private String cacheScope;
         private Double temperature;
 
         private Builder(CallScene scene) {
@@ -148,9 +151,15 @@ public record GatewayRequest(
             return this;
         }
 
+        /** 缓存上下文指纹（知识版本+权限）；为空表示不参与缓存复用。 */
+        public Builder cacheScope(String value) {
+            this.cacheScope = value;
+            return this;
+        }
+
         public GatewayRequest build() {
             return new GatewayRequest(scene, systemPrompt, userPrompt, messages, tools, modelOverride,
-                    spaceId, userId, conversationId, clientApiKey, promptKey, promptVersion, temperature);
+                    spaceId, userId, conversationId, clientApiKey, promptKey, promptVersion, cacheScope, temperature);
         }
     }
 }

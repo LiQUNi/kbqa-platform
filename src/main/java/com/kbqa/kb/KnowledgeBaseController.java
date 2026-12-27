@@ -67,13 +67,42 @@ public class KnowledgeBaseController {
 
     @PostMapping("/spaces/{spaceId}/documents")
     public Map<String, Object> uploadDocument(@PathVariable String spaceId,
-                                               @RequestParam("file") MultipartFile file) throws IOException {
+                                               @RequestParam("file") MultipartFile file,
+                                               @RequestParam(value = "jobId", required = false) String jobId) throws IOException {
         String userId = currentUserId();
         if (!permissionService.canWrite(spaceId, userId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权上传文档到该知识空间");
         }
-        Document doc = kbService.uploadDocument(spaceId, file);
-        return toDocMap(doc);
+        KnowledgeBaseService.UploadOutcome outcome = kbService.upload(spaceId, file, jobId);
+        Map<String, Object> body = toDocMap(outcome.document());
+        body.put("jobId", outcome.job() != null ? outcome.job().getId() : null);
+        body.put("jobStatus", outcome.job() != null ? outcome.job().getStatus() : null);
+        body.put("replayed", outcome.replayed());
+        if (outcome.version() != null) {
+            body.put("versionId", outcome.version().getId());
+            body.put("versionNo", outcome.version().getVersionNo());
+            body.put("versionStatus", outcome.version().getParseStatus());
+            body.put("generation", outcome.version().getGeneration());
+        }
+        return body;
+    }
+
+    @PostMapping("/spaces/{spaceId}/reconcile")
+    public Map<String, Object> reconcile(@PathVariable String spaceId,
+                                         @RequestParam(defaultValue = "true") boolean dryRun) {
+        String userId = currentUserId();
+        if (!permissionService.canAdmin(spaceId, userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "需要管理员权限");
+        }
+        IndexReconciler.Report report = kbService.reconcile(spaceId, dryRun);
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("spaceId", report.spaceId());
+        body.put("dryRun", report.dryRun());
+        body.put("at", report.at());
+        body.put("versions", report.versions());
+        body.put("anomalies", report.anomalies());
+        body.put("unresolvedCount", report.unresolvedCount());
+        return body;
     }
 
     @GetMapping("/documents/{documentId}/versions")
@@ -118,9 +147,10 @@ public class KnowledgeBaseController {
         if (query == null || query.isBlank()) {
             throw new IllegalArgumentException("query 不能为空");
         }
-        return kbService.searchChunks(spaceId, query, topK).stream()
-                .map(c -> {
+        return kbService.retrieve(spaceId, query, topK).stream()
+                .map(result -> {
                     Map<String, Object> m = new LinkedHashMap<>();
+                    var c = result.chunk();
                     m.put("chunkId", c.getId());
                     m.put("documentId", c.getDocumentId());
                     m.put("versionId", c.getVersionId());
@@ -128,6 +158,11 @@ public class KnowledgeBaseController {
                     m.put("chunkIndex", c.getChunkIndex());
                     m.put("heading", c.getHeading());
                     m.put("pageNumber", c.getPageNumber());
+                    // 分数分列：缺失为 null，不把词项分写成向量分
+                    m.put("score", result.vectorScore() != null ? result.vectorScore() : result.lexicalScore());
+                    m.put("scoreSource", result.source());
+                    m.put("vectorScore", result.vectorScore());
+                    m.put("lexicalScore", result.lexicalScore());
                     return m;
                 })
                 .toList();
@@ -230,9 +265,14 @@ public class KnowledgeBaseController {
         m.put("versionNo", v.getVersionNo());
         m.put("contentHash", v.getContentHash());
         m.put("parseStatus", v.getParseStatus());
+        m.put("status", v.getParseStatus());
         m.put("active", v.isActive());
+        m.put("generation", v.getGeneration());
         m.put("chunkCount", v.getChunkCount());
+        m.put("indexHash", v.getIndexHash());
+        m.put("indexJobId", v.getIndexJobId());
         m.put("rollbackFromVersion", v.getRollbackFromVersion());
+        m.put("activatedAt", v.getActivatedAt() != null ? v.getActivatedAt().toString() : null);
         m.put("createdAt", v.getCreatedAt() != null ? v.getCreatedAt().toString() : null);
         return m;
     }

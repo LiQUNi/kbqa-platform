@@ -12,4 +12,8 @@ public interface DocumentVersionRepository extends JpaRepository<DocumentVersion
     List<DocumentVersion> findByDocumentIdOrderByVersionNoDesc(String documentId);
     Optional<DocumentVersion> findByDocumentIdAndActiveTrue(String documentId);
     Optional<DocumentVersion> findByDocumentIdAndVersionNo(String documentId, int versionNo);
+    long countByDocumentIdAndActiveTrue(String documentId);
+    List<DocumentVersion> findByDocumentIdAndParseStatus(String documentId, String parseStatus);
+    List<DocumentVersion> findByParseStatusIn(List<String> parseStatuses);
+    List<DocumentVersion> findBySpaceId(String spaceId);
 }

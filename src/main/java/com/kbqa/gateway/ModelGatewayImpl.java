@@ -115,7 +115,8 @@ public class ModelGatewayImpl implements ModelGateway {
         if (cache != null) {
             try {
                 Optional<SemanticCache.CachedAnswer> hit =
-                        cache.lookup(request.spaceId(), request.userPrompt(), primaryModel);
+                        cache.lookup(request.spaceId(), request.userPrompt(), primaryModel,
+                                request.promptKey(), request.promptVersion(), request.cacheScope());
                 if (hit.isPresent()) {
                     SemanticCache.CachedAnswer cached = hit.get();
                     long latency = System.currentTimeMillis() - start;
@@ -436,7 +437,7 @@ public class ModelGatewayImpl implements ModelGateway {
     private void tryStoreCache(SemanticCache cache, GatewayRequest request, String modelId, String answer) {
         try {
             cache.store(request.spaceId(), request.userPrompt(), modelId, answer,
-                    request.promptKey(), request.promptVersion());
+                    request.promptKey(), request.promptVersion(), request.cacheScope());
         } catch (Exception e) {
             log.warn("语义缓存写入失败（忽略）：{}", e.toString());
         }

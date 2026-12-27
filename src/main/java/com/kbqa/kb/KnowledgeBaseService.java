@@ -1,5 +1,6 @@
 package com.kbqa.kb;
 
+import com.kbqa.gateway.SemanticCache;
 import com.kbqa.kb.entity.*;
 import com.kbqa.kb.repository.*;
 import org.slf4j.Logger;
@@ -8,48 +9,74 @@ import org.springframework.ai.reader.pdf.PagePdfDocumentReader;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.Filter;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-import org.springframework.dao.IncorrectResultSizeDataAccessException;
+import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
 
+/**
+ * 知识库入库/回滚/检索。
+ *
+ * <p>S2 起，活动版本是 DB 里的显式指针 + generation，索引是派生数据：先落意图、再写索引并核对、
+ * 最后 CAS 激活。任何一步失败都不改变当前活动版本（D-03 冻结见
+ * {@code docs/kbqa-optimization-v1/stages/s2-version-consistency/design/document-version-state-machine.md}）。
+ */
 @Service
 public class KnowledgeBaseService {
 
     private static final Logger log = LoggerFactory.getLogger(KnowledgeBaseService.class);
-    private static final int CHUNK_SIZE = 500;
-    private static final int CHUNK_OVERLAP = 100;
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
     private static final double MIN_SEARCH_SCORE = 0.0001;
+    private static final int ACTIVATION_ATTEMPTS = 3;
 
     private final KnowledgeSpaceRepository spaceRepo;
     private final DocumentRepository docRepo;
     private final DocumentVersionRepository versionRepo;
     private final ChunkRepository chunkRepo;
     private final VectorStore vectorStore;
+    private final VersionIndexStore indexStore;
+    private final IndexJobService jobs;
+    private final VersionIntentCreator intentCreator;
+    private final VersionActivationService activation;
+    private final IndexReconciler reconciler;
+    private final KnowledgeScopeService scopeService;
+    private final ObjectProvider<SemanticCache> cacheProvider;
 
-    public KnowledgeBaseService(
-            KnowledgeSpaceRepository spaceRepo,
-            DocumentRepository docRepo,
-            DocumentVersionRepository versionRepo,
-            ChunkRepository chunkRepo,
-            VectorStore vectorStore) {
+    public KnowledgeBaseService(KnowledgeSpaceRepository spaceRepo,
+                                DocumentRepository docRepo,
+                                DocumentVersionRepository versionRepo,
+                                ChunkRepository chunkRepo,
+                                VectorStore vectorStore,
+                                VersionIndexStore indexStore,
+                                IndexJobService jobs,
+                                VersionIntentCreator intentCreator,
+                                VersionActivationService activation,
+                                IndexReconciler reconciler,
+                                KnowledgeScopeService scopeService,
+                                ObjectProvider<SemanticCache> cacheProvider) {
         this.spaceRepo = spaceRepo;
         this.docRepo = docRepo;
         this.versionRepo = versionRepo;
         this.chunkRepo = chunkRepo;
         this.vectorStore = vectorStore;
+        this.indexStore = indexStore;
+        this.jobs = jobs;
+        this.intentCreator = intentCreator;
+        this.activation = activation;
+        this.reconciler = reconciler;
+        this.scopeService = scopeService;
+        this.cacheProvider = cacheProvider;
     }
 
-    @Transactional
+    // ------------------------------------------------------------------ 空间
+
     public KnowledgeSpace createSpace(String name, String description, String visibility, String embeddingModel) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("空间名称不能为空");
@@ -73,63 +100,126 @@ public class KnowledgeBaseService {
         return docRepo.findBySpaceId(spaceId);
     }
 
-    @Transactional
+    // ------------------------------------------------------------------ 入库
+
+    public record UploadOutcome(Document document, DocumentVersion version, IndexJob job, boolean replayed) {
+    }
+
     public Document uploadDocument(String spaceId, MultipartFile file) throws IOException {
+        return upload(spaceId, file, null).document();
+    }
+
+    /**
+     * 幂等入库：相同 {@code idempotencyKey} + 相同输入返回同一结果；不同输入 409。
+     */
+    public UploadOutcome upload(String spaceId, MultipartFile file, String idempotencyKey) throws IOException {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("文件不能为空");
         }
         if (file.getSize() > MAX_FILE_SIZE) {
             throw new IllegalArgumentException("文件过大 (上限 " + (MAX_FILE_SIZE / 1024 / 1024) + "MB)");
         }
-
         String filename = file.getOriginalFilename();
         String mimeType = file.getContentType();
         String content = extractText(file, filename);
         if (content == null || content.isBlank()) {
             throw new IllegalArgumentException("无法从文件中提取文本内容");
         }
-        String hash = sha256(file.getBytes());
+        byte[] bytes = file.getBytes();
+        String inputHash = sha256Hex(filename + "\n" + mimeType + "\n" + sha256Hex(new String(bytes, StandardCharsets.ISO_8859_1)));
 
-        Document doc = docRepo.findBySpaceIdAndFilename(spaceId, filename)
-                .orElseGet(() -> new Document(spaceId, filename, mimeType));
-        doc.setStatus("parsing");
-        doc = docRepo.save(doc);
-
-        List<DocumentVersion> existing = versionRepo.findByDocumentIdOrderByVersionNoDesc(doc.getId());
-        int versionNo = existing.isEmpty() ? 1 : existing.get(0).getVersionNo() + 1;
-        DocumentVersion version = new DocumentVersion(doc.getId(), spaceId, versionNo);
-        version.setActive(false);
-        version.setContentHash(hash);
-        version.setParseStatus("parsing");
-        version = versionRepo.save(version);
-
-        List<Chunk> chunks = splitIntoChunks(content, version.getId(), spaceId, doc.getId());
-        chunks.forEach(c -> c.setEnabled(false));
-        chunkRepo.saveAll(chunks);
-        version.setChunkCount(chunks.size());
-        versionRepo.save(version);
-
-        indexToVectorStore(chunks, spaceId, doc.getId(), version.getId());
-
-        // The previous version stays readable until the new external write succeeds.
-        for (DocumentVersion v : existing) {
-            v.setActive(false);
-            versionRepo.save(v);
-            disableChunksForVersion(v.getId());
+        Optional<IndexJob> existing = jobs.findByIdempotencyKey(idempotencyKey);
+        if (existing.isPresent()) {
+            IndexJob job = existing.get();
+            if (!job.getInputHash().equals(inputHash)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "同一幂等键已用于不同输入");
+            }
+            if (!IndexJob.SUCCEEDED.equals(job.getStatus())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "同一幂等键的任务尚未成功（status=" + job.getStatus() + "）");
+            }
+            Document document = docRepo.findById(job.getDocumentId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "重放任务缺少文档"));
+            DocumentVersion version = job.getVersionId() == null ? null
+                    : versionRepo.findById(job.getVersionId()).orElse(null);
+            log.info("幂等重放：job={} document={}", job.getId(), document.getId());
+            return new UploadOutcome(document, version, job, true);
         }
-        chunks.forEach(c -> c.setEnabled(true));
-        chunkRepo.saveAll(chunks);
-        version.setParseStatus("ready");
-        version.setActive(true);
-        versionRepo.save(version);
 
-        doc.setStatus("ready");
-        doc = docRepo.save(doc);
+        IndexJob job = jobs.create(spaceId, null, inputHash, idempotencyKey);
+        VersionIntentCreator.Prepared prepared;
+        try {
+            prepared = intentCreator.prepare(spaceId, filename, mimeType, content, sha256Hex(content), job.getId());
+        } catch (RuntimeException e) {
+            jobs.markFailed(job.getId(), "INTENT_FAILED:" + e.getClass().getSimpleName());
+            throw e;
+        }
+        jobs.bindVersion(job.getId(), prepared.document().getId(), prepared.version().getId());
 
-        log.info("Uploaded document '{}' to space '{}', version {}, chunks={}",
-                filename, spaceId, versionNo, chunks.size());
-        return doc;
+        try {
+            indexAndVerify(prepared.version(), prepared.chunks());
+            activateWithRetry(prepared.document().getId(), prepared.version().getId(), null);
+            jobs.markSucceeded(job.getId());
+        } catch (RuntimeException e) {
+            String reason = e instanceof ResponseStatusException status
+                    ? status.getStatusCode().value() + ":" + status.getReason()
+                    : e.getClass().getSimpleName();
+            jobs.markFailed(job.getId(), reason);
+            try {
+                intentCreator.markFailed(prepared.document().getId(), prepared.version().getId(), reason);
+            } catch (RuntimeException nested) {
+                log.warn("标记版本失败状态时出错：{}", nested.getClass().getSimpleName());
+            }
+            evictSpaceCache(spaceId);
+            throw e;
+        }
+        evictSpaceCache(spaceId);
+        Document document = docRepo.findById(prepared.document().getId()).orElse(prepared.document());
+        DocumentVersion version = versionRepo.findById(prepared.version().getId()).orElse(prepared.version());
+        log.info("入库完成：document={} version={} chunks={} status={}",
+                document.getId(), version.getVersionNo(), prepared.chunks().size(), version.getParseStatus());
+        return new UploadOutcome(document, version, job, false);
     }
+
+    private void indexAndVerify(DocumentVersion version, List<Chunk> chunks) {
+        indexStore.write(chunks);
+        VersionIndexStore.Verification verification = indexStore.verify(version.getId(), chunks);
+        if (VersionIndexStore.RESULT_STRICT_FAIL.equals(verification.result())) {
+            // 一次有界重写：Qdrant 的批量写入可能部分成功，按稳定 ID 重写是幂等的
+            indexStore.write(chunks);
+            verification = indexStore.verify(version.getId(), chunks);
+        }
+        if (VersionIndexStore.RESULT_STRICT_FAIL.equals(verification.result())) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "索引核对未通过（期望 " + verification.expectedCount() + "，实际 " + verification.actualCount() + "）");
+        }
+        intentCreator.markIndexed(version.getId());
+        if (VersionIndexStore.RESULT_ACK_ONLY.equals(verification.result())) {
+            log.warn("索引后端不可枚举，版本 {} 只做了写入确认（ack-only）", version.getId());
+        }
+    }
+
+    /**
+     * 激活重试：CAS 失败时重新读取 generation 再试（有界），旧执行者拿不到期望 generation 就退出。
+     * “目标已活动”的幂等判断在 {@link VersionActivationService#activate} 内完成（它同时修复镜像不一致）。
+     */
+    private void activateWithRetry(String documentId, String versionId, Integer rollbackFrom) {
+        ResponseStatusException last = null;
+        for (int attempt = 0; attempt < ACTIVATION_ATTEMPTS; attempt++) {
+            Document document = docRepo.findById(documentId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "文档不存在"));
+            try {
+                activation.activate(documentId, versionId, document.getActiveGeneration(), rollbackFrom);
+                return;
+            } catch (ResponseStatusException conflict) {
+                if (conflict.getStatusCode() != HttpStatus.CONFLICT) throw conflict;
+                last = conflict;
+            }
+        }
+        throw last == null ? new ResponseStatusException(HttpStatus.CONFLICT, "激活失败") : last;
+    }
+
+    // ------------------------------------------------------------------ 版本
 
     public List<DocumentVersion> getDocumentVersions(String documentId) {
         return versionRepo.findByDocumentIdOrderByVersionNoDesc(documentId);
@@ -142,13 +232,21 @@ public class KnowledgeBaseService {
     }
 
     public DocumentVersion getActiveVersion(String documentId) {
-        return versionRepo.findByDocumentIdAndActiveTrue(documentId)
+        Document document = docRepo.findById(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("文档不存在: " + documentId));
+        if (document.getActiveVersionId() == null) {
+            throw new IllegalArgumentException("文档没有活跃版本: " + documentId);
+        }
+        return versionRepo.findById(document.getActiveVersionId())
                 .orElseThrow(() -> new IllegalArgumentException("文档没有活跃版本: " + documentId));
     }
 
-    @Transactional
+    /**
+     * 回滚：先核验目标 chunk 完整性，再核验/补齐目标索引，最后 CAS 激活（generation+1）。
+     * 任一步失败都保持当前活动版本不变。
+     */
     public DocumentVersion rollbackToVersion(String documentId, int targetVersionNo) {
-        Document document = docRepo.findByIdForUpdate(documentId)
+        Document document = docRepo.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("文档不存在: " + documentId));
         List<DocumentVersion> all = versionRepo.findByDocumentIdOrderByVersionNoDesc(documentId);
         DocumentVersion target = versionRepo.findByDocumentIdAndVersionNo(documentId, targetVersionNo)
@@ -156,85 +254,109 @@ public class KnowledgeBaseService {
 
         List<Chunk> targetChunks = chunkRepo.findByVersionId(target.getId());
         if (!document.getSpaceId().equals(target.getSpaceId())
-                || !"ready".equals(target.getParseStatus()) || targetChunks.isEmpty()
+                || !VersionStatus.isIndexed(target.getParseStatus()) || targetChunks.isEmpty()
                 || targetChunks.size() != target.getChunkCount()
                 || targetChunks.stream().anyMatch(c -> !documentId.equals(c.getDocumentId())
-                    || !target.getSpaceId().equals(c.getSpaceId()) || !target.getId().equals(c.getVersionId())
-                    || c.getContent() == null || c.getContent().isBlank())) {
+                || !target.getSpaceId().equals(c.getSpaceId()) || !target.getId().equals(c.getVersionId())
+                || c.getContent() == null || c.getContent().isBlank())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "回滚目标内容不完整或未就绪");
         }
-        if (target.isActive() && targetChunks.stream().allMatch(Chunk::isEnabled)
-                && all.stream().noneMatch(v -> !v.getId().equals(target.getId()) && v.isActive())) return target;
-        indexToVectorStore(targetChunks, target.getSpaceId(), documentId, target.getId());
-
+        if (target.getIndexHash() != null
+                && !target.getIndexHash().equals(VersionIntentCreator.indexHash(targetChunks))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "回滚目标内容指纹不一致");
+        }
         int previousActiveNo = all.stream()
                 .filter(DocumentVersion::isActive)
                 .mapToInt(DocumentVersion::getVersionNo)
                 .findFirst()
                 .orElse(0);
-
-        for (DocumentVersion v : all) {
-            if (v.getId().equals(target.getId())) continue;
-            v.setActive(false);
-            versionRepo.save(v);
-            disableChunksForVersion(v.getId());
+        // 目标已是活动版本且镜像/启用状态一致：幂等返回，不做无意义重写
+        if (target.getId().equals(document.getActiveVersionId())
+                && versionRepo.countByDocumentIdAndActiveTrue(documentId) == 1
+                && targetChunks.stream().allMatch(Chunk::isEnabled)) {
+            return target;
         }
-
-        target.setActive(true);
-        target.setRollbackFromVersion(previousActiveNo);
-        versionRepo.save(target);
-        targetChunks.forEach(c -> c.setEnabled(true));
-        chunkRepo.saveAll(targetChunks);
-
-        log.info("Rolled back document '{}' to version {}", documentId, targetVersionNo);
-        return target;
+        ensureIndexReady(target, targetChunks);
+        activateWithRetry(documentId, target.getId(), previousActiveNo);
+        evictSpaceCache(document.getSpaceId());
+        DocumentVersion reloaded = versionRepo.findById(target.getId()).orElse(target);
+        log.info("回滚完成：document={} targetVersion={} generation={}",
+                documentId, targetVersionNo, reloaded.getGeneration());
+        return reloaded;
     }
 
+    private void ensureIndexReady(DocumentVersion version, List<Chunk> chunks) {
+        VersionIndexStore.Verification verification = indexStore.verify(version.getId(), chunks);
+        if (!verification.strictOk()) {
+            // 严格核对不通过（或后端不可枚举）：先幂等重写目标版本，再核对一次。
+            Set<String> missingIds = verification.missing();
+            List<Chunk> missing = verification.missing().isEmpty() ? chunks
+                    : chunks.stream().filter(c -> missingIds.contains(c.getId())).toList();
+            indexStore.write(missing);
+            verification = indexStore.verify(version.getId(), chunks);
+        }
+        if (VersionIndexStore.RESULT_STRICT_FAIL.equals(verification.result())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "回滚目标索引不完整（缺失 " + verification.missing().size() + "，多余 " + verification.extra().size() + "）");
+        }
+    }
+
+    public IndexReconciler.Report reconcile(String spaceId, boolean dryRun) {
+        return reconciler.reconcile(spaceId, dryRun);
+    }
+
+    // ------------------------------------------------------------------ 检索
+
     public List<Chunk> searchChunks(String spaceId, String query, int topK) {
+        return retrieve(spaceId, query, topK).stream().map(RetrievedChunk::chunk).toList();
+    }
+
+    /**
+     * 检索并保留分数来源：向量命中带原始向量分；DB 回落只有词项分；缺失即 {@code null}。
+     */
+    public List<RetrievedChunk> retrieve(String spaceId, String query, int topK) {
+        List<RetrievedChunk> fromVector = new ArrayList<>();
         try {
             Filter.Expression filterExpr = new Filter.Expression(
-                    Filter.ExpressionType.EQ,
-                    new Filter.Key("space_id"),
-                    new Filter.Value(spaceId));
-
+                    Filter.ExpressionType.EQ, new Filter.Key("space_id"), new Filter.Value(spaceId));
             SearchRequest request = SearchRequest.builder()
                     .query(query)
                     .topK(topK)
                     .filterExpression(filterExpr)
                     .build();
-
             List<org.springframework.ai.document.Document> results = vectorStore.similaritySearch(request);
-            if (results == null || results.isEmpty()) {
-                // MySQL keeps chunks across restarts, while the in-process vector store
-                // starts empty. Fall back to persisted chunks instead of returning no answer.
-                return searchChunksFromDb(spaceId, query, topK);
+            if (results != null) {
+                for (org.springframework.ai.document.Document document : results) {
+                    Chunk chunk = chunkFromDocument(document, spaceId);
+                    if (chunk != null) {
+                        fromVector.add(RetrievedChunk.fromVector(chunk, document.getScore()));
+                    }
+                }
             }
-            List<Chunk> verified = results.stream()
-                    .map(doc -> chunkFromDocument(doc, spaceId))
-                    .filter(Objects::nonNull)
-                    .toList();
-            return verified.isEmpty() ? searchChunksFromDb(spaceId, query, topK) : verified;
         } catch (Exception e) {
-            log.warn("Vector store search failed; using database validation ({})", e.getClass().getSimpleName());
-            return searchChunksFromDb(spaceId, query, topK);
+            log.warn("向量检索失败，改用数据库核验路径（{}）", e.getClass().getSimpleName());
         }
+        if (!fromVector.isEmpty()) {
+            return fromVector;
+        }
+        // MySQL 保留 chunk、进程内向量库重启后为空：回落 DB，但同样按活动版本/空间复核
+        return retrieveFromDatabase(spaceId, query, topK);
     }
 
-    private List<Chunk> searchChunksFromDb(String spaceId, String query, int topK) {
-        List<Chunk> spaceChunks = chunkRepo.findBySpaceIdAndEnabledTrue(spaceId);
+    private List<RetrievedChunk> retrieveFromDatabase(String spaceId, String query, int topK) {
         String queryLower = query.toLowerCase();
-        return spaceChunks.stream()
-                .filter(c -> isCurrentChunk(c, spaceId))
-                .map(c -> Map.entry(c, scoreSimilarity(c.getContent().toLowerCase(), queryLower)))
-                .filter(e -> e.getValue() >= MIN_SEARCH_SCORE)
+        return chunkRepo.findBySpaceIdAndEnabledTrue(spaceId).stream()
+                .filter(chunk -> isCurrentChunk(chunk, spaceId, new HashMap<>()))
+                .map(chunk -> Map.entry(chunk, scoreSimilarity(chunk.getContent().toLowerCase(), queryLower)))
+                .filter(entry -> entry.getValue() >= MIN_SEARCH_SCORE)
                 .sorted((a, b) -> Double.compare(b.getValue(), a.getValue()))
                 .limit(topK)
-                .map(Map.Entry::getKey)
+                .map(entry -> RetrievedChunk.fromDatabase(entry.getKey(), entry.getValue()))
                 .toList();
     }
 
-    private Chunk chunkFromDocument(org.springframework.ai.document.Document doc, String requestedSpaceId) {
-        Map<String, Object> meta = doc.getMetadata();
+    private Chunk chunkFromDocument(org.springframework.ai.document.Document document, String requestedSpaceId) {
+        Map<String, Object> meta = document.getMetadata();
         String chunkId = meta.get("chunk_id") != null ? String.valueOf(meta.get("chunk_id")) : null;
         String versionId = meta.get("version_id") != null ? String.valueOf(meta.get("version_id")) : null;
         String spaceId = meta.get("space_id") != null ? String.valueOf(meta.get("space_id")) : null;
@@ -242,29 +364,47 @@ public class KnowledgeBaseService {
         if (chunkId == null || versionId == null || !requestedSpaceId.equals(spaceId) || documentId == null) {
             return null;
         }
-
         return chunkRepo.findById(chunkId)
-                .filter(c -> versionId.equals(c.getVersionId()) && documentId.equals(c.getDocumentId()))
-                .filter(c -> isCurrentChunk(c, requestedSpaceId))
+                .filter(chunk -> versionId.equals(chunk.getVersionId()) && documentId.equals(chunk.getDocumentId()))
+                .filter(chunk -> isCurrentChunk(chunk, requestedSpaceId, new HashMap<>()))
                 .orElse(null);
     }
 
-    private boolean isCurrentChunk(Chunk chunk, String spaceId) {
+    /**
+     * 最终上下文资格：chunk 启用 + 空间/文档归属一致 + 文档活动指针指向该版本 + 唯一 active 镜像 +
+     * 版本 INDEXED 且空间一致。任何一项不满足就丢弃（fail-closed，不扩大到其它版本/空间）。
+     */
+    private boolean isCurrentChunk(Chunk chunk, String spaceId, Map<String, Boolean> documentCache) {
         if (!chunk.isEnabled() || !spaceId.equals(chunk.getSpaceId())) return false;
-        boolean documentMatches = docRepo.findById(chunk.getDocumentId())
-                .map(d -> spaceId.equals(d.getSpaceId())).orElse(false);
-        if (!documentMatches) return false;
-        boolean valid = versionRepo.findById(chunk.getVersionId())
-                .filter(v -> spaceId.equals(v.getSpaceId()) && chunk.getDocumentId().equals(v.getDocumentId()))
-                .map(v -> v.isActive() && "ready".equals(v.getParseStatus())).orElse(false);
-        if (!valid) return false;
+        Document document = docRepo.findById(chunk.getDocumentId()).orElse(null);
+        if (document == null || !spaceId.equals(document.getSpaceId())) return false;
+        if (!chunk.getVersionId().equals(document.getActiveVersionId())) return false;
+        Boolean singleActive = documentCache.computeIfAbsent(document.getId(),
+                id -> versionRepo.countByDocumentIdAndActiveTrue(id) == 1);
+        if (!Boolean.TRUE.equals(singleActive)) return false;
+        return versionRepo.findById(chunk.getVersionId())
+                .filter(version -> version.isActive()
+                        && VersionStatus.isIndexed(version.getParseStatus())
+                        && spaceId.equals(version.getSpaceId())
+                        && chunk.getDocumentId().equals(version.getDocumentId()))
+                .isPresent();
+    }
+
+    // ------------------------------------------------------------------ 内部
+
+    private void evictSpaceCache(String spaceId) {
+        SemanticCache cache = cacheProvider.getIfAvailable();
+        if (cache == null) return;
         try {
-            return versionRepo.findByDocumentIdAndActiveTrue(chunk.getDocumentId())
-                    .map(v -> chunk.getVersionId().equals(v.getId())).orElse(false);
-        } catch (IncorrectResultSizeDataAccessException ambiguousLegacyVersions) {
-            // Preserve inconsistent legacy rows for investigation, but never choose one arbitrarily.
-            return false;
+            cache.evictSpace(spaceId);
+        } catch (Exception e) {
+            log.warn("清理空间 {} 语义缓存失败（派生数据，忽略）：{}", spaceId, e.getClass().getSimpleName());
         }
+    }
+
+    /** 供缓存 scope 计算使用（S2-AC-06）。 */
+    public String cacheScope(String spaceId, String userId) {
+        return scopeService.scopeFor(spaceId, userId);
     }
 
     private String extractText(MultipartFile file, String filename) throws IOException {
@@ -313,66 +453,10 @@ public class KnowledgeBaseService {
         return (c >= '\u4E00' && c <= '\u9FFF') || (c >= '\u3400' && c <= '\u4DBF');
     }
 
-    private List<Chunk> splitIntoChunks(String text, String versionId, String spaceId, String docId) {
-        List<Chunk> chunks = new ArrayList<>();
-        if (text.length() <= CHUNK_SIZE) {
-            chunks.add(new Chunk(versionId, spaceId, docId, text, 0));
-            return chunks;
-        }
-        int start = 0;
-        int idx = 0;
-        while (start < text.length()) {
-            int end = Math.min(start + CHUNK_SIZE, text.length());
-            chunks.add(new Chunk(versionId, spaceId, docId, text.substring(start, end), idx));
-            start += CHUNK_SIZE - CHUNK_OVERLAP;
-            idx++;
-        }
-        return chunks;
-    }
-
-    private void indexToVectorStore(List<Chunk> chunks, String spaceId, String docId, String versionId) {
-        try {
-            List<org.springframework.ai.document.Document> aiDocs = new ArrayList<>();
-            for (Chunk c : chunks) {
-                Map<String, Object> meta = new HashMap<>();
-                meta.put("space_id", spaceId);
-                meta.put("document_id", docId);
-                meta.put("version_id", versionId);
-                meta.put("chunk_id", c.getId() != null ? c.getId() : "");
-                meta.put("chunk_index", c.getChunkIndex());
-                if (c.getHeading() != null) meta.put("heading", c.getHeading());
-                aiDocs.add(new org.springframework.ai.document.Document(c.getId(), c.getContent(), meta));
-            }
-            vectorStore.add(aiDocs);
-        } catch (Exception e) {
-            log.warn("Vector store indexing failed; version switch cancelled");
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "索引写入失败，版本未切换");
-        }
-    }
-
-    private void disableChunksForVersion(String versionId) {
-        List<Chunk> chunks = chunkRepo.findByVersionId(versionId);
-        for (Chunk c : chunks) {
-            c.setEnabled(false);
-        }
-        chunkRepo.saveAll(chunks);
-
-        // Delete vectors for this version from vector store
-        try {
-            Filter.Expression filterExpr = new Filter.Expression(
-                    Filter.ExpressionType.EQ,
-                    new Filter.Key("version_id"),
-                    new Filter.Value(versionId));
-            vectorStore.delete(filterExpr);
-        } catch (Exception e) {
-            log.warn("Old vector cleanup failed; database validation remains authoritative ({})", e.getClass().getSimpleName());
-        }
-    }
-
-    private String sha256(byte[] data) {
+    private String sha256Hex(String value) {
         try {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest(data);
+            byte[] hash = md.digest(value.getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
             for (byte b : hash) sb.append(String.format("%02x", b));
             return sb.toString();

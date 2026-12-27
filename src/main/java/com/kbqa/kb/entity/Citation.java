@@ -30,6 +30,10 @@ public class Citation {
     @Column(nullable = false)
     private double score;
 
+    /** 分数来源：vector（向量原始分）或 database（DB 词项分）；缺失为 null，不填 0。 */
+    @Column(name = "score_source", length = 16)
+    private String scoreSource;
+
     @Column(name = "space_id", nullable = false)
     private String spaceId;
 
@@ -45,12 +49,18 @@ public class Citation {
     public Citation() {}
 
     public Citation(String messageId, String spaceId, String documentId, String versionId, String chunkId, double score) {
+        this(messageId, spaceId, documentId, versionId, chunkId, score, null);
+    }
+
+    public Citation(String messageId, String spaceId, String documentId, String versionId, String chunkId,
+                    double score, String scoreSource) {
         this.messageId = messageId;
         this.spaceId = spaceId;
         this.documentId = documentId;
         this.versionId = versionId;
         this.chunkId = chunkId;
         this.score = score;
+        this.scoreSource = scoreSource;
     }
 
     public String getId() { return id; }
@@ -59,6 +69,7 @@ public class Citation {
     public String getVersionId() { return versionId; }
     public String getChunkId() { return chunkId; }
     public double getScore() { return score; }
+    public String getScoreSource() { return scoreSource; }
     public String getSpaceId() { return spaceId; }
     public Instant getCreatedAt() { return createdAt; }
 }

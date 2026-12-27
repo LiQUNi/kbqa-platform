@@ -44,6 +44,7 @@ public class SemanticCacheService implements SemanticCache {
     static final String META_MODEL_ID = "model_id";
     static final String META_PROMPT_KEY = "prompt_key";
     static final String META_PROMPT_VERSION = "prompt_version";
+    static final String META_CACHE_SCOPE = "cache_scope";
     static final String META_CACHE_KEY = "cache_key";
     static final String META_ANSWER = "answer";
     static final String META_EXPIRES_AT = "expires_at";
@@ -62,7 +63,8 @@ public class SemanticCacheService implements SemanticCache {
     }
 
     @Override
-    public Optional<CachedAnswer> lookup(String spaceId, String question, String modelId) {
+    public Optional<CachedAnswer> lookup(String spaceId, String question, String modelId,
+                                         String promptKey, Integer promptVersion, String cacheScope) {
         if (!properties.getCache().isEnabled() || spaceId == null || question == null || question.isBlank()) {
             return Optional.empty();
         }
@@ -72,7 +74,7 @@ public class SemanticCacheService implements SemanticCache {
                     .query(question)
                     .topK(1)
                     .similarityThreshold(threshold)
-                    .filterExpression(spaceFilter(spaceId, modelId))
+                    .filterExpression(scopeFilter(spaceId, modelId, promptKey, promptVersion, cacheScope))
                     .build();
             List<Document> hits = cacheVectorStore.similaritySearch(request);
             if (hits == null || hits.isEmpty()) {
@@ -92,13 +94,13 @@ public class SemanticCacheService implements SemanticCache {
             if (answer == null || answer.toString().isBlank()) {
                 return Optional.empty();
             }
-            Object promptKey = top.getMetadata().get(META_PROMPT_KEY);
-            Object promptVersion = top.getMetadata().get(META_PROMPT_VERSION);
+            Object cachedPromptKey = top.getMetadata().get(META_PROMPT_KEY);
+            Object cachedPromptVersion = top.getMetadata().get(META_PROMPT_VERSION);
             log.info("语义缓存命中：space={}, model={}, score={}", spaceId, modelId, score);
             return Optional.of(new CachedAnswer(answer.toString(),
                     modelId,
-                    promptKey == null ? null : promptKey.toString(),
-                    promptVersion instanceof Number number ? number.intValue() : null));
+                    cachedPromptKey == null ? null : cachedPromptKey.toString(),
+                    cachedPromptVersion instanceof Number number ? number.intValue() : null));
         } catch (Exception e) {
             // 缓存是加速手段，坏了不能让正常问答跟着坏
             log.warn("语义缓存查询失败（按未命中处理）：{}", e.toString());
@@ -108,7 +110,7 @@ public class SemanticCacheService implements SemanticCache {
 
     @Override
     public void store(String spaceId, String question, String modelId, String answer,
-                      String promptKey, Integer promptVersion) {
+                      String promptKey, Integer promptVersion, String cacheScope) {
         if (!properties.getCache().isEnabled() || spaceId == null || question == null || answer == null) {
             return;
         }
@@ -128,15 +130,19 @@ public class SemanticCacheService implements SemanticCache {
             if (promptVersion != null) {
                 metadata.put(META_PROMPT_VERSION, promptVersion);
             }
+            if (cacheScope != null) {
+                metadata.put(META_CACHE_SCOPE, cacheScope);
+            }
             metadata.put(META_ANSWER, answer);
             metadata.put(META_CACHE_KEY, cacheKey(spaceId, modelId, promptKey, promptVersion, question));
             metadata.put(META_EXPIRES_AT, expiresAtEpochSecond());
 
             // 注意：Qdrant 的 point id 必须是 UUID 或整数，不能直接放 64 位 sha256 字符串
             // （真实环境里会报 "UUID string too large"，而且写入失败会被上面的 catch 吞掉，很难发现）。
-            // 这里用 sha256 派生一个确定性 UUID：同样的问题 → 同样的 id → 重复写入是覆盖，不会膨胀。
+            // 这里用 sha256 派生一个确定性 UUID：同样的上下文+问题 → 同样的 id → 重复写入是覆盖，不会膨胀。
             Document document = new Document(
-                    pointId(cacheKey(spaceId, modelId, promptKey, promptVersion, question)), question, metadata);
+                    pointId(scopeKey(spaceId, modelId, promptKey, promptVersion, cacheScope, question)),
+                    question, metadata);
             cacheVectorStore.add(List.of(document));
         } catch (Exception e) {
             log.warn("语义缓存写入失败（忽略）：{}", e.toString());
@@ -144,6 +150,7 @@ public class SemanticCacheService implements SemanticCache {
     }
 
     /** 知识空间内容变更时主动清缓存（例如上传了文档、回滚了版本）。 */
+    @Override
     public void evictSpace(String spaceId) {
         try {
             cacheVectorStore.delete(new Filter.Expression(Filter.ExpressionType.EQ,
@@ -159,8 +166,21 @@ public class SemanticCacheService implements SemanticCache {
      * 用 sha256 是为了让"相同问题"在向量库里有稳定的 id（重复写入即覆盖，不会无限膨胀）。
      */
     public String cacheKey(String spaceId, String modelId, String promptKey, Integer promptVersion, String question) {
-        String normalized = question == null ? "" : question.trim().replaceAll("\\s+", " ");
-        String raw = spaceId + "|" + modelId + "|" + promptKey + "|" + promptVersion + "|" + normalized;
+        String raw = spaceId + "|" + modelId + "|" + promptKey + "|" + promptVersion + "|" + normalize(question);
+        return sha256Hex(raw);
+    }
+
+    /** 条目定位用的 key：在 cacheKey 基础上再带上下文指纹，切换后不会覆盖旧上下文条目。 */
+    String scopeKey(String spaceId, String modelId, String promptKey, Integer promptVersion,
+                    String cacheScope, String question) {
+        return sha256Hex(cacheKey(spaceId, modelId, promptKey, promptVersion, question) + "|" + cacheScope);
+    }
+
+    private String normalize(String question) {
+        return question == null ? "" : question.trim().replaceAll("\\s+", " ");
+    }
+
+    private String sha256Hex(String raw) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             return HexFormat.of().formatHex(digest.digest(raw.getBytes(StandardCharsets.UTF_8)));
@@ -174,15 +194,26 @@ public class SemanticCacheService implements SemanticCache {
         return java.util.UUID.nameUUIDFromBytes(cacheKey.getBytes(StandardCharsets.UTF_8)).toString();
     }
 
-    private Filter.Expression spaceFilter(String spaceId, String modelId) {
-        Filter.Expression bySpace = new Filter.Expression(Filter.ExpressionType.EQ,
+    /**
+     * 命中过滤：空间必选；模型 / Prompt key / Prompt 版本 / 上下文指纹全部等值匹配。
+     * 任何一项不同都 miss —— 尤其是 cache_scope（知识版本+权限），这是 S2-AC-06 的核心。
+     */
+    private Filter.Expression scopeFilter(String spaceId, String modelId, String promptKey,
+                                         Integer promptVersion, String cacheScope) {
+        Filter.Expression expression = new Filter.Expression(Filter.ExpressionType.EQ,
                 new Filter.Key(META_SPACE_ID), new Filter.Value(spaceId));
-        if (modelId == null || modelId.isBlank()) {
-            return bySpace;
-        }
-        Filter.Expression byModel = new Filter.Expression(Filter.ExpressionType.EQ,
-                new Filter.Key(META_MODEL_ID), new Filter.Value(modelId));
-        return new Filter.Expression(Filter.ExpressionType.AND, bySpace, byModel);
+        expression = and(expression, META_MODEL_ID, modelId);
+        expression = and(expression, META_PROMPT_KEY, promptKey);
+        expression = and(expression, META_PROMPT_VERSION, promptVersion);
+        expression = and(expression, META_CACHE_SCOPE, cacheScope);
+        return expression;
+    }
+
+    private Filter.Expression and(Filter.Expression left, String key, Object value) {
+        if (value == null || (value instanceof String text && text.isBlank())) return left;
+        Filter.Expression right = new Filter.Expression(Filter.ExpressionType.EQ,
+                new Filter.Key(key), new Filter.Value(value));
+        return new Filter.Expression(Filter.ExpressionType.AND, left, right);
     }
 
     private boolean isExpired(Document document) {

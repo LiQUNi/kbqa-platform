@@ -341,7 +341,7 @@ class ModelGatewayImplTest {
     @Test
     void cacheHitReturnsCachedAnswerWithoutCallingModel() {
         SemanticCache cache = mock(SemanticCache.class);
-        when(cache.lookup(eq("space-1"), eq("问题"), eq(PRIMARY)))
+        when(cache.lookup(eq("space-1"), eq("问题"), eq(PRIMARY), any(), any(), any()))
                 .thenReturn(java.util.Optional.of(new SemanticCache.CachedAnswer("缓存答案", PRIMARY, "kb_qa_plain", 1)));
 
         ChatClient client = mock(ChatClient.class);   // 不该被用到
@@ -364,26 +364,26 @@ class ModelGatewayImplTest {
     @Test
     void refusalAnswerIsNotCached() {
         SemanticCache cache = mock(SemanticCache.class);
-        when(cache.lookup(anyString(), anyString(), anyString())).thenReturn(java.util.Optional.empty());
+        when(cache.lookup(anyString(), anyString(), anyString(), any(), any(), any())).thenReturn(java.util.Optional.empty());
         ChatClient client = GatewayTestSupport.chatClient(
                 responseWithUsage("知识库中未找到相关内容，请补充文档。", 5, 5));
         ModelGatewayImpl gateway = gateway(client, false, provider(cache), provider(null));
 
         gateway.call(kbRequest("库里没有的问题"));
 
-        verify(cache, never()).store(any(), any(), any(), any(), any(), any());
+        verify(cache, never()).store(any(), any(), any(), any(), any(), any(), any());
     }
 
     @Test
     void normalAnswerIsWrittenToCache() {
         SemanticCache cache = mock(SemanticCache.class);
-        when(cache.lookup(anyString(), anyString(), anyString())).thenReturn(java.util.Optional.empty());
+        when(cache.lookup(anyString(), anyString(), anyString(), any(), any(), any())).thenReturn(java.util.Optional.empty());
         ChatClient client = GatewayTestSupport.chatClient(responseWithUsage("正常答案", 5, 5));
         ModelGatewayImpl gateway = gateway(client, false, provider(cache), provider(null));
 
         gateway.call(kbRequest("问题"));
 
-        verify(cache).store(eq("space-1"), eq("问题"), eq(PRIMARY), eq("正常答案"), any(), any());
+        verify(cache).store(eq("space-1"), eq("问题"), eq(PRIMARY), eq("正常答案"), any(), any(), any());
     }
 
     @Test
@@ -395,8 +395,8 @@ class ModelGatewayImplTest {
         gateway.call(GatewayRequest.builder(CallScene.KB_QA)
                 .userPrompt("问题").spaceId("space-1").clientApiKey("sk-user-key").build());
 
-        verify(cache, never()).lookup(any(), any(), any());
-        verify(cache, never()).store(any(), any(), any(), any(), any(), any());
+        verify(cache, never()).lookup(any(), any(), any(), any(), any(), any());
+        verify(cache, never()).store(any(), any(), any(), any(), any(), any(), any());
     }
 
     // ---------------------------------------------------------------- 路由解析

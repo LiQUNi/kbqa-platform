@@ -1,0 +1,206 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -----------------------< com.kbqa:kbqa-platform >-----------------------
+[INFO] Building ��֪ʶ�ռ��ʴ����ĵ��汾����ϵͳ 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ kbqa-platform ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ kbqa-platform ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ kbqa-platform ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ kbqa-platform ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 46 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] ��������·���з�����һ�����������������������
+  ��ע������δ�����а�� javac ���ܻ������ע������
+  �������ٰ�����ָ����һ���������� (-processor)��
+  ��ָ��������·�� (--processor-path, --processor-module-path)��
+  ����ʽ��������ע���� (-proc:only, -proc:full)��
+  ��ʹ�� -Xlint:-options ���ش���Ϣ��
+  ��ʹ�� -proc:none ������ע������
+[INFO] /D:/project/ai-agent/src/test/java/com/kbqa/gateway/support/GatewayTestSupport.java: ĳЩ�����ļ�ʹ����δ�����򲻰�ȫ�Ĳ�����
+[INFO] /D:/project/ai-agent/src/test/java/com/kbqa/gateway/support/GatewayTestSupport.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:unchecked ���±��롣
+[INFO]
+[INFO] --- surefire:3.5.2:test (default-test) @ kbqa-platform ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.kbqa.kb.S2RealComponentsIT
+21:20:25.299 [main] WARN io.qdrant.client.QdrantGrpcClient -- Qdrant client version 1.13.0 is incompatible with server version 1.20.3. Major versions should match and minor version difference must not exceed 1. Set checkCompatibility=false to skip version check.
+21:20:26.868 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.kbqa.KbqaPlatformApplication for test class com.kbqa.kb.S2RealComponentsIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.4)
+
+2026-12-27T21:20:29.246+08:00  INFO 30064 --- [           main] com.kbqa.kb.S2RealComponentsIT           : Starting S2RealComponentsIT using Java 21.0.11 with PID 30064 (started by l in D:\project\ai-agent)
+2026-12-27T21:20:29.251+08:00  INFO 30064 --- [           main] com.kbqa.kb.S2RealComponentsIT           : No active profile set, falling back to 1 default profile: "default"
+2026-12-27T21:20:36.628+08:00  INFO 30064 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-27T21:20:36.641+08:00  INFO 30064 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-27T21:20:37.892+08:00  INFO 30064 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 1199 ms. Found 14 JPA repository interfaces.
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-27T21:20:47.125+08:00  INFO 30064 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-27T21:20:47.722+08:00  INFO 30064 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.11.Final
+2026-12-27T21:20:47.980+08:00  INFO 30064 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-27T21:20:49.079+08:00  INFO 30064 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-27T21:20:49.311+08:00  INFO 30064 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-27T21:20:50.142+08:00  INFO 30064 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@32c57012
+2026-12-27T21:20:50.151+08:00  INFO 30064 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-27T21:20:50.637+08:00  INFO 30064 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.4.13
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-27T21:20:55.514+08:00  INFO 30064 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-27T21:20:56.392+08:00  INFO 30064 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-27T21:21:00.308+08:00  INFO 30064 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-27T21:21:03.153+08:00  WARN 30064 --- [           main] io.qdrant.client.QdrantGrpcClient        : Qdrant client version 1.13.0 is incompatible with server version 1.20.3. Major versions should match and minor version difference must not exceed 1. Set checkCompatibility=false to skip version check.
+2026-12-27T21:21:07.723+08:00  WARN 30064 --- [           main] c.kbqa.config.SecretsStartupValidator    : ��Կ�Լ�δͨ����AGENT_API_KEY ����С�� 16��JWT_SECRET ��ΪĬ��ֵ�����ؿ����ɼ���������������ǰ�����޸ġ�
+2026-12-27T21:21:07.745+08:00  INFO 30064 --- [           main] com.kbqa.config.SecurityConfig           : SecurityConfig initialized: protected=/api/**, public(GET only)=/api/chat/models,/api/chat/tools,/api/chat/storage-status,/api/auth/**, rateLimit=100000/min
+2026-12-27T21:21:08.192+08:00  INFO 30064 --- [           main] com.kbqa.config.VectorStoreConfig        : ���建��ʹ�ö��� collection��s2_kb_cache��֪ʶ�� collection��s2_kb_chunks��
+2026-12-27T21:21:08.374+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : ���建�������ã�collection=s2_kb_cache�����ƶ���ֵ=0.5��TTL=24Сʱ
+2026-12-27T21:21:10.530+08:00  WARN 30064 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-27T21:21:12.141+08:00  INFO 30064 --- [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-12-27T21:21:14.894+08:00  INFO 30064 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-27T21:21:15.634+08:00  INFO 30064 --- [           main] com.kbqa.config.SecurityConfig           : CORS allowed origins: [http://localhost:8080, http://localhost:3000, http://127.0.0.1:8080]
+2026-12-27T21:21:16.175+08:00  INFO 30064 --- [           main] com.kbqa.gateway.ResilienceConfig        : ��·��ָ���Ѱ󶨵� Micrometer��TaggedCircuitBreakerMetrics
+2026-12-27T21:21:26.223+08:00  INFO 30064 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-27T21:21:26.223+08:00  INFO 30064 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-27T21:21:26.225+08:00  INFO 30064 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-27T21:21:26.818+08:00  INFO 30064 --- [           main] com.kbqa.kb.S2RealComponentsIT           : Started S2RealComponentsIT in 59.244 seconds (process running for 67.265)
+2026-12-27T21:21:27.418+08:00  INFO 30064 --- [           main] c.kbqa.gateway.GatewayStartupReporter    : AI ���ؿ���״̬��master=on | L1 ����=on | L2 �ȶ���=off����ʱ 30s / ÿģ������ 5/s / ���� 2 �Σ� | L3 ����=on | L3 Prompt���=on | L4 ָ��=on
+2026-12-27T21:21:27.419+08:00  INFO 30064 --- [           main] c.kbqa.gateway.GatewayStartupReporter    : ���建�棺���ã�collection=s2_kb_cache����ֵ=0.5
+2026-12-27T21:21:27.438+08:00  INFO 30064 --- [           main] com.kbqa.gateway.ModelRouteService       : ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+2026-12-27T21:21:27.671+08:00  INFO 30064 --- [           main] com.kbqa.gateway.ModelRouteService       : ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+2026-12-27T21:21:27.679+08:00  INFO 30064 --- [           main] com.kbqa.gateway.ModelRouteInitializer   : ģ��·�ɳ�ʼ����ɣ��½� 2 ��Ĭ��·�ɣ���ǰ·��=[kb_qa, default_chat]
+2026-12-27T21:21:27.679+08:00  INFO 30064 --- [           main] com.kbqa.user.AdminAccountInitializer    : δ������������Ա��BOOTSTRAP_ADMIN_USERNAME / BOOTSTRAP_ADMIN_PASSWORD����/api/admin/** ��Ҫ ADMIN ��ɫ������ ADMIN_USERNAMES ��������������Ա����øý�ɫ
+2026-12-27T21:21:27.699+08:00  INFO 30064 --- [           main] c.k.gateway.PromptTemplateInitializer    : Prompt ģ���ѳ�ʼ����kb_qa_with_history v1
+2026-12-27T21:21:27.709+08:00  INFO 30064 --- [           main] c.k.gateway.PromptTemplateInitializer    : Prompt ģ���ѳ�ʼ����kb_qa_plain v1
+2026-12-27T21:21:28.184+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=cd0dddf4-718d-421c-ba6b-8c07db26f9e1 version=1 chunks=2
+2026-12-27T21:21:29.101+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=cd0dddf4-718d-421c-ba6b-8c07db26f9e1 version=df3aae7d-e658-4de6-a5ed-c6ff0b3837b0 generation=1
+2026-12-27T21:21:29.148+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� f9c2b21d-ea35-413f-80a2-2af3f3bfa811 �����建��
+2026-12-27T21:21:29.164+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=cd0dddf4-718d-421c-ba6b-8c07db26f9e1 version=1 chunks=2 status=INDEXED
+2026-12-27T21:21:29.205+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=cd0dddf4-718d-421c-ba6b-8c07db26f9e1 version=2 chunks=2
+2026-12-27T21:21:29.254+08:00  WARN 30064 --- [           main] com.kbqa.kb.IndexJobService              : �������� d22c7a5e-e8d4-4421-8a9b-dca487675f11 ʧ�ܣ�503:�����˶�δͨ�������� 2��ʵ�� 1��
+2026-12-27T21:21:29.270+08:00  WARN 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : �汾 9e82fc6e-722d-47b2-8ede-15395772154c ��� FAILED��503:�����˶�δͨ�������� 2��ʵ�� 1��
+2026-12-27T21:21:29.279+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� f9c2b21d-ea35-413f-80a2-2af3f3bfa811 �����建��
+2026-12-27T21:21:29.560+08:00  INFO 30064 --- [           main] com.kbqa.kb.IndexReconciler              : ������ɣ�space=f9c2b21d-ea35-413f-80a2-2af3f3bfa811 dryRun=false �汾��=1 δ�޸�=0 �ռ�¶�=0
+2026-12-27T21:21:29.648+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=02b8505f-e5da-4758-b057-b39cd36044c4 version=1 chunks=1
+2026-12-27T21:21:29.708+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=02b8505f-e5da-4758-b057-b39cd36044c4 version=9d85177e-eecf-4036-aaf4-f5b95b5d6687 generation=1
+2026-12-27T21:21:29.729+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� 34635f2b-884f-46ab-ae32-7e6c8d413882 �����建��
+2026-12-27T21:21:29.744+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=02b8505f-e5da-4758-b057-b39cd36044c4 version=1 chunks=1 status=INDEXED
+2026-12-27T21:21:29.771+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=02b8505f-e5da-4758-b057-b39cd36044c4 version=2 chunks=1
+2026-12-27T21:21:29.829+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=02b8505f-e5da-4758-b057-b39cd36044c4 version=5612aa0c-f6f0-4a12-9540-fd4c4f90af8a generation=2
+2026-12-27T21:21:29.856+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� 34635f2b-884f-46ab-ae32-7e6c8d413882 �����建��
+2026-12-27T21:21:29.869+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=02b8505f-e5da-4758-b057-b39cd36044c4 version=2 chunks=1 status=INDEXED
+2026-12-27T21:21:29.963+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=599a1a41-d88d-4655-9b02-04220db80efc version=1 chunks=1
+2026-12-27T21:21:30.014+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=599a1a41-d88d-4655-9b02-04220db80efc version=00ccdb63-da74-4577-9bc0-55b30cb651e9 generation=1
+2026-12-27T21:21:30.033+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� eef6345d-ec30-4a30-86ef-2635c4be981c �����建��
+2026-12-27T21:21:30.046+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=599a1a41-d88d-4655-9b02-04220db80efc version=1 chunks=1 status=INDEXED
+2026-12-27T21:21:30.063+08:00  INFO 30064 --- [pool-6-thread-3] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=599a1a41-d88d-4655-9b02-04220db80efc version=2 chunks=1
+2026-12-27T21:21:30.077+08:00  INFO 30064 --- [pool-6-thread-1] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=599a1a41-d88d-4655-9b02-04220db80efc version=3 chunks=1
+2026-12-27T21:21:30.090+08:00  INFO 30064 --- [pool-6-thread-2] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=599a1a41-d88d-4655-9b02-04220db80efc version=4 chunks=1
+2026-12-27T21:21:30.139+08:00  INFO 30064 --- [pool-6-thread-3] com.kbqa.kb.VersionActivationService     : ��汾�л���document=599a1a41-d88d-4655-9b02-04220db80efc version=e4666878-c582-4d8b-b90a-9b98cae4dc77 generation=2
+2026-12-27T21:21:30.162+08:00  INFO 30064 --- [pool-6-thread-3] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� eef6345d-ec30-4a30-86ef-2635c4be981c �����建��
+2026-12-27T21:21:30.174+08:00  INFO 30064 --- [pool-6-thread-3] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=599a1a41-d88d-4655-9b02-04220db80efc version=2 chunks=1 status=INDEXED
+2026-12-27T21:21:30.218+08:00  INFO 30064 --- [pool-6-thread-1] com.kbqa.kb.VersionActivationService     : ��汾�л���document=599a1a41-d88d-4655-9b02-04220db80efc version=ebef7919-8cf2-4e50-823e-4a8c2e050025 generation=3
+2026-12-27T21:21:30.245+08:00  INFO 30064 --- [pool-6-thread-1] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� eef6345d-ec30-4a30-86ef-2635c4be981c �����建��
+2026-12-27T21:21:30.261+08:00  INFO 30064 --- [pool-6-thread-1] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=599a1a41-d88d-4655-9b02-04220db80efc version=3 chunks=1 status=INDEXED
+2026-12-27T21:21:30.299+08:00  INFO 30064 --- [pool-6-thread-2] com.kbqa.kb.VersionActivationService     : ��汾�л���document=599a1a41-d88d-4655-9b02-04220db80efc version=3ac1f2c9-ee02-4489-b93e-a884817d0e5d generation=4
+2026-12-27T21:21:30.316+08:00  INFO 30064 --- [pool-6-thread-2] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� eef6345d-ec30-4a30-86ef-2635c4be981c �����建��
+2026-12-27T21:21:30.328+08:00  INFO 30064 --- [pool-6-thread-2] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=599a1a41-d88d-4655-9b02-04220db80efc version=4 chunks=1 status=INDEXED
+2026-12-27T21:21:30.432+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=172a0788-e17e-4575-977f-d7f419e3ae36 version=1 chunks=1
+2026-12-27T21:21:30.493+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=172a0788-e17e-4575-977f-d7f419e3ae36 version=706cc416-1613-47c1-b526-e6f0fd187dff generation=1
+2026-12-27T21:21:30.515+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� c8d877c4-4168-4660-aa71-f8a6cd8e3d6b �����建��
+2026-12-27T21:21:30.531+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=172a0788-e17e-4575-977f-d7f419e3ae36 version=1 chunks=1 status=INDEXED
+2026-12-27T21:21:30.584+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=172a0788-e17e-4575-977f-d7f419e3ae36 version=2 chunks=1
+2026-12-27T21:21:30.659+08:00  WARN 30064 --- [           main] com.kbqa.kb.VersionIndexStore            : �ɰ汾 706cc416-1613-47c1-b526-e6f0fd187dff ��������ʧ�ܣ�DB ��汾����Ȩ��
+2026-12-27T21:21:30.660+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=172a0788-e17e-4575-977f-d7f419e3ae36 version=c9ff5b5a-d417-4c3e-8817-7eb074ac049f generation=2
+2026-12-27T21:21:30.689+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� c8d877c4-4168-4660-aa71-f8a6cd8e3d6b �����建��
+2026-12-27T21:21:30.707+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=172a0788-e17e-4575-977f-d7f419e3ae36 version=2 chunks=1 status=INDEXED
+2026-12-27T21:21:30.840+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=ed94afb2-d19e-4e08-8e44-e8d56107b17c version=1 chunks=1
+2026-12-27T21:21:30.909+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=ed94afb2-d19e-4e08-8e44-e8d56107b17c version=a303eecd-71fa-4c7d-80be-f19e1d88fddc generation=1
+2026-12-27T21:21:30.929+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� 94efb046-873f-48cf-b7cb-105999c594d9 �����建��
+2026-12-27T21:21:30.943+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=ed94afb2-d19e-4e08-8e44-e8d56107b17c version=1 chunks=1 status=INDEXED
+2026-12-27T21:21:30.964+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=ed94afb2-d19e-4e08-8e44-e8d56107b17c version=2 chunks=1
+2026-12-27T21:21:31.067+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=ed94afb2-d19e-4e08-8e44-e8d56107b17c version=6df4d2e2-54ca-4039-a4cd-f52fab146cd2 generation=2
+2026-12-27T21:21:31.156+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=356c6a9e-75bf-4d14-b5c7-2ee1d0557c91 version=1 chunks=1
+2026-12-27T21:21:31.203+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=356c6a9e-75bf-4d14-b5c7-2ee1d0557c91 version=afb2f30c-9f5a-40ee-a2ae-4966a5a0554d generation=1
+2026-12-27T21:21:31.224+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� c08e5475-2c50-45bf-b8ea-1e8b8ebf2973 �����建��
+2026-12-27T21:21:31.234+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=356c6a9e-75bf-4d14-b5c7-2ee1d0557c91 version=1 chunks=1 status=INDEXED
+2026-12-27T21:21:31.261+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=356c6a9e-75bf-4d14-b5c7-2ee1d0557c91 version=2 chunks=1
+2026-12-27T21:21:31.313+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=356c6a9e-75bf-4d14-b5c7-2ee1d0557c91 version=4f654bb9-5b99-490a-92fa-3bec6ca8ab42 generation=2
+2026-12-27T21:21:31.332+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� c08e5475-2c50-45bf-b8ea-1e8b8ebf2973 �����建��
+2026-12-27T21:21:31.342+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=356c6a9e-75bf-4d14-b5c7-2ee1d0557c91 version=2 chunks=1 status=INDEXED
+2026-12-27T21:21:31.414+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=356c6a9e-75bf-4d14-b5c7-2ee1d0557c91 version=afb2f30c-9f5a-40ee-a2ae-4966a5a0554d generation=3
+2026-12-27T21:21:31.426+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� c08e5475-2c50-45bf-b8ea-1e8b8ebf2973 �����建��
+2026-12-27T21:21:31.433+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �ع���ɣ�document=356c6a9e-75bf-4d14-b5c7-2ee1d0557c91 targetVersion=1 generation=3
+2026-12-27T21:21:31.504+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=97ec9251-2f3f-4336-a756-266cba91cf0c version=1 chunks=1
+2026-12-27T21:21:31.547+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=97ec9251-2f3f-4336-a756-266cba91cf0c version=78e9ac03-d4c8-411b-8475-0c34f2231612 generation=1
+2026-12-27T21:21:31.564+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� c3cdc146-41f6-4b36-b84b-3dd016a60f04 �����建��
+2026-12-27T21:21:31.577+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=97ec9251-2f3f-4336-a756-266cba91cf0c version=1 chunks=1 status=INDEXED
+2026-12-27T21:21:31.623+08:00  INFO 30064 --- [           main] com.kbqa.kb.IndexReconciler              : ������ɣ�space=c3cdc146-41f6-4b36-b84b-3dd016a60f04 dryRun=true �汾��=1 δ�޸�=1 �ռ�¶�=1
+2026-12-27T21:21:31.666+08:00  INFO 30064 --- [           main] com.kbqa.kb.IndexReconciler              : ������ɣ�space=c3cdc146-41f6-4b36-b84b-3dd016a60f04 dryRun=false �汾��=1 δ�޸�=0 �ռ�¶�=1
+2026-12-27T21:21:31.706+08:00  INFO 30064 --- [           main] com.kbqa.kb.IndexReconciler              : ������ɣ�space=c3cdc146-41f6-4b36-b84b-3dd016a60f04 dryRun=false �汾��=1 δ�޸�=0 �ռ�¶�=0
+2026-12-27T21:21:31.740+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=a6aa5721-09a8-4499-8e02-c1015c3127b2 version=1 chunks=1
+2026-12-27T21:21:31.784+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=a6aa5721-09a8-4499-8e02-c1015c3127b2 version=22518f26-e671-4546-a588-35f2bc025dee generation=1
+2026-12-27T21:21:31.800+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� 7cc7084d-7e6c-4aa2-a100-7ec732b32bf8 �����建��
+2026-12-27T21:21:31.812+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=a6aa5721-09a8-4499-8e02-c1015c3127b2 version=1 chunks=1 status=INDEXED
+2026-12-27T21:21:33.231+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=c9bff406-1a57-4575-ad6c-6d1df9ea9536 version=1 chunks=1
+2026-12-27T21:21:33.279+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=c9bff406-1a57-4575-ad6c-6d1df9ea9536 version=b958aabb-4d56-413e-bdca-bfbcc1fbb42b generation=1
+2026-12-27T21:21:33.295+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� a4b658a3-1c7b-4400-9912-de851f1141ca �����建��
+2026-12-27T21:21:33.307+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=c9bff406-1a57-4575-ad6c-6d1df9ea9536 version=1 chunks=1 status=INDEXED
+2026-12-27T21:21:33.326+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : ���建�����У�space=a4b658a3-1c7b-4400-9912-de851f1141ca, model=model-a, score=1.0
+2026-12-27T21:21:33.340+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=c9bff406-1a57-4575-ad6c-6d1df9ea9536 version=2 chunks=1
+2026-12-27T21:21:33.394+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=c9bff406-1a57-4575-ad6c-6d1df9ea9536 version=256d8fb8-80d8-4594-bc2d-0009e6b5f6f4 generation=2
+2026-12-27T21:21:33.417+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� a4b658a3-1c7b-4400-9912-de851f1141ca �����建��
+2026-12-27T21:21:33.428+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=c9bff406-1a57-4575-ad6c-6d1df9ea9536 version=2 chunks=1 status=INDEXED
+2026-12-27T21:21:33.454+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : ���建�����У�space=a4b658a3-1c7b-4400-9912-de851f1141ca, model=model-a, score=1.0
+2026-12-27T21:21:33.514+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=c9bff406-1a57-4575-ad6c-6d1df9ea9536 version=b958aabb-4d56-413e-bdca-bfbcc1fbb42b generation=3
+2026-12-27T21:21:33.527+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� a4b658a3-1c7b-4400-9912-de851f1141ca �����建��
+2026-12-27T21:21:33.532+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �ع���ɣ�document=c9bff406-1a57-4575-ad6c-6d1df9ea9536 targetVersion=1 generation=3
+2026-12-27T21:21:33.583+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : ���建�������ã�collection=s2_kb_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+2026-12-27T21:21:33.584+08:00  WARN 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : ���建���ѯʧ�ܣ���δ���д�������java.lang.IllegalStateException: synthetic cache store down
+2026-12-27T21:21:33.584+08:00  WARN 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : ���建���ѯʧ�ܣ���δ���д�������java.lang.IllegalStateException: synthetic cache store down
+2026-12-27T21:21:33.584+08:00  WARN 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : ���建��д��ʧ�ܣ����ԣ���java.lang.IllegalStateException: synthetic cache store down
+2026-12-27T21:21:33.612+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=1436e6b9-3767-4602-bdd3-12fd52878f0a version=1 chunks=1
+2026-12-27T21:21:33.654+08:00  INFO 30064 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=1436e6b9-3767-4602-bdd3-12fd52878f0a version=ca178a9e-0cdf-4252-a58d-9f04e737f8db generation=1
+2026-12-27T21:21:33.670+08:00  INFO 30064 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� ae302a0a-ebfd-4a31-be59-483c8ce85003 �����建��
+2026-12-27T21:21:33.681+08:00  INFO 30064 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=1436e6b9-3767-4602-bdd3-12fd52878f0a version=1 chunks=1 status=INDEXED
+2026-12-27T21:21:33.811+08:00  WARN 30064 --- [           main] com.kbqa.config.GlobalExceptionHandler   : Response status 403 FORBIDDEN: ��Ȩ���ʸ�֪ʶ�ռ�
+2026-12-27T21:21:34.123+08:00  INFO 30064 --- [           main] com.kbqa.kb.IndexReconciler              : ������ɣ�space=adba081f-d870-494e-a04f-871a9567cef2 dryRun=true �汾��=1 δ�޸�=1 �ռ�¶�=0
+2026-12-27T21:21:34.204+08:00  INFO 30064 --- [           main] com.kbqa.kb.IndexReconciler              : ������ɣ�space=adba081f-d870-494e-a04f-871a9567cef2 dryRun=false �汾��=1 δ�޸�=0 �ռ�¶�=0
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 72.57 s -- in com.kbqa.kb.S2RealComponentsIT
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:51 min
+[INFO] Finished at: 2026-12-27T21:21:35+08:00
+[INFO] ------------------------------------------------------------------------

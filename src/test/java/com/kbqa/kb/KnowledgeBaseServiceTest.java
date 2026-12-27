@@ -5,18 +5,25 @@ import com.kbqa.kb.repository.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
+/**
+ * 单元级：只验证编排与失败语义（不证明基础设施行为，真实组件证据见 S2 集成测试）。
+ */
 class KnowledgeBaseServiceTest {
 
     private KnowledgeBaseService kbService;
@@ -25,40 +32,55 @@ class KnowledgeBaseServiceTest {
     private DocumentVersionRepository versionRepo;
     private ChunkRepository chunkRepo;
     private VectorStore vectorStore;
+    private VersionIndexStore indexStore;
+    private IndexJobService jobs;
+    private VersionIntentCreator intentCreator;
+    private VersionActivationService activation;
+    private IndexReconciler reconciler;
 
     @BeforeEach
+    @SuppressWarnings("unchecked")
     void setUp() {
         spaceRepo = mock(KnowledgeSpaceRepository.class);
         docRepo = mock(DocumentRepository.class);
         versionRepo = mock(DocumentVersionRepository.class);
         chunkRepo = mock(ChunkRepository.class);
         vectorStore = mock(VectorStore.class);
+        indexStore = mock(VersionIndexStore.class);
+        jobs = mock(IndexJobService.class);
+        intentCreator = mock(VersionIntentCreator.class);
+        activation = mock(VersionActivationService.class);
+        reconciler = mock(IndexReconciler.class);
+        ObjectProvider<com.kbqa.gateway.SemanticCache> cacheProvider = mock(ObjectProvider.class);
 
-        doNothing().when(vectorStore).add(anyList());
+        kbService = new KnowledgeBaseService(spaceRepo, docRepo, versionRepo, chunkRepo, vectorStore,
+                indexStore, jobs, intentCreator, activation, reconciler, mock(KnowledgeScopeService.class),
+                cacheProvider);
 
-        kbService = new KnowledgeBaseService(spaceRepo, docRepo, versionRepo, chunkRepo, vectorStore);
-
-        // Simulate JPA save behavior
         when(spaceRepo.save(any(KnowledgeSpace.class))).thenAnswer(inv -> {
-            KnowledgeSpace s = inv.getArgument(0);
-            ReflectionTestUtils.setField(s, "id", "space-001");
-            return s;
+            KnowledgeSpace space = inv.getArgument(0);
+            ReflectionTestUtils.setField(space, "id", "space-001");
+            return space;
         });
         when(docRepo.save(any(Document.class))).thenAnswer(inv -> {
-            Document d = inv.getArgument(0);
-            ReflectionTestUtils.setField(d, "id", "doc-001");
-            return d;
+            Document document = inv.getArgument(0);
+            if (document.getId() == null) ReflectionTestUtils.setField(document, "id", "doc-001");
+            return document;
         });
         when(versionRepo.save(any(DocumentVersion.class))).thenAnswer(inv -> {
-            DocumentVersion v = inv.getArgument(0);
-            ReflectionTestUtils.setField(v, "id", String.format("ver-%03d", v.getVersionNo()));
-            return v;
+            DocumentVersion version = inv.getArgument(0);
+            if (version.getId() == null) ReflectionTestUtils.setField(version, "id", "ver-001");
+            return version;
         });
         when(chunkRepo.saveAll(anyList())).thenAnswer(inv -> {
             List<Chunk> values = inv.getArgument(0);
-            values.forEach(c -> { if (c.getId() == null) c.setId(java.util.UUID.randomUUID().toString()); });
+            values.forEach(chunk -> {
+                if (chunk.getId() == null) chunk.setId(java.util.UUID.randomUUID().toString());
+            });
             return values;
         });
+        when(indexStore.verify(anyString(), anyList()))
+                .thenReturn(new VersionIndexStore.Verification(VersionIndexStore.RESULT_STRICT_OK, 1, 1, Set.of(), Set.of()));
     }
 
     @Test
@@ -67,7 +89,6 @@ class KnowledgeBaseServiceTest {
         assertNotNull(space);
         assertEquals("Test Space", space.getName());
         assertEquals("team", space.getVisibility());
-        verify(spaceRepo).save(any(KnowledgeSpace.class));
     }
 
     @Test
@@ -76,135 +97,163 @@ class KnowledgeBaseServiceTest {
     }
 
     @Test
-    void uploadDocumentCreatesDocVersionAndChunks() throws IOException {
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "test.txt", "text/plain", "Hello world content".getBytes());
-
-        Document doc = kbService.uploadDocument("space-001", file);
-
-        assertNotNull(doc);
-        assertEquals("test.txt", doc.getFilename());
-        assertEquals("ready", doc.getStatus());
-        verify(docRepo, org.mockito.Mockito.atLeast(1)).save(any(Document.class));
-        verify(versionRepo, org.mockito.Mockito.atLeast(1)).save(any(DocumentVersion.class));
-        verify(chunkRepo, atLeastOnce()).saveAll(anyList());
-        verify(vectorStore).add(anyList());
+    void uploadEmptyFileFails() {
+        MockMultipartFile file = new MockMultipartFile("file", "empty.txt", "text/plain", new byte[0]);
+        assertThrows(IllegalArgumentException.class, () -> kbService.uploadDocument("space-001", file));
     }
 
     @Test
-    void uploadSameFileTwiceCreatesVersion2() throws IOException {
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "test.txt", "text/plain", "Second version content".getBytes());
-
-        // First version already exists
-        DocumentVersion v1 = new DocumentVersion("doc-001", "space-001", 1);
-        ReflectionTestUtils.setField(v1, "id", "ver-001");
-        when(versionRepo.findByDocumentIdOrderByVersionNoDesc("doc-001"))
-                .thenReturn(List.of(v1));
-        when(chunkRepo.findByVersionIdAndEnabledTrue("ver-001"))
-                .thenReturn(List.of());
-
-        Document doc = kbService.uploadDocument("space-001", file);
-
-        // Version 2 should be created
-        verify(versionRepo, atLeast(2)).save(any(DocumentVersion.class));
-    }
-
-    @Test
-    void rollbackDeactivatesCurrentAndActivatesTarget() {
-        DocumentVersion v1 = new DocumentVersion("doc-001", "space-001", 1);
-        ReflectionTestUtils.setField(v1, "id", "ver-001");
-        v1.setActive(false);
-        v1.setParseStatus("ready");
-        v1.setChunkCount(1);
-        Chunk old = new Chunk("ver-001", "space-001", "doc-001", "Original content", 0);
-        old.setId("chunk-original");
-        when(chunkRepo.findByVersionId("ver-001")).thenReturn(List.of(old));
-        Document document = new Document("space-001", "test.txt", "text/plain");
+    void uploadCommitsIntentThenIndexesThenActivates() throws IOException {
+        IndexJob job = new IndexJob("space-001", null, "hash", null);
+        job.setId("job-001");
+        when(jobs.create(any(), any(), any(), any())).thenReturn(job);
+        Document document = new Document("space-001", "policy.txt", "text/plain");
         document.setId("doc-001");
-        when(docRepo.findByIdForUpdate("doc-001")).thenReturn(java.util.Optional.of(document));
+        DocumentVersion version = new DocumentVersion("doc-001", "space-001", 1);
+        version.setId("ver-001");
+        version.setChunkCount(1);
+        version.setParseStatus(VersionStatus.EMBEDDING);
+        Chunk chunk = new Chunk("ver-001", "space-001", "doc-001", "合成内容", 0);
+        chunk.setId("chunk-001");
+        when(intentCreator.prepare(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new VersionIntentCreator.Prepared(document, version, List.of(chunk), 0L, 0));
+        when(versionRepo.findByDocumentIdOrderByVersionNoDesc("doc-001")).thenReturn(List.of(version));
+        when(docRepo.findById("doc-001")).thenReturn(Optional.of(document));
+        when(versionRepo.findById("ver-001")).thenReturn(Optional.of(version));
 
-        DocumentVersion v2 = new DocumentVersion("doc-001", "space-001", 2);
-        ReflectionTestUtils.setField(v2, "id", "ver-002");
-        v2.setActive(true);
+        KnowledgeBaseService.UploadOutcome outcome = kbService.upload("space-001",
+                new MockMultipartFile("file", "policy.txt", "text/plain", "合成内容".getBytes()), null);
 
-        when(versionRepo.findByDocumentIdOrderByVersionNoDesc("doc-001"))
-                .thenReturn(List.of(v2, v1));
-        when(versionRepo.findByDocumentIdAndVersionNo("doc-001", 1))
-                .thenReturn(java.util.Optional.of(v1));
-        when(chunkRepo.findByVersionIdAndEnabledTrue("ver-001"))
-                .thenReturn(List.of());
-        when(chunkRepo.findByVersionIdAndEnabledTrue("ver-002"))
-                .thenReturn(List.of());
-
-        DocumentVersion rolled = kbService.rollbackToVersion("doc-001", 1);
-
-        assertEquals(1, rolled.getVersionNo());
-        assertTrue(rolled.isActive());
-        assertEquals(2, rolled.getRollbackFromVersion());
+        assertEquals("doc-001", outcome.document().getId());
+        assertFalse(outcome.replayed());
+        verify(indexStore).write(anyList());
+        verify(intentCreator).markIndexed("ver-001");
+        verify(activation).activate(eq("doc-001"), eq("ver-001"), eq(0L), isNull());
+        verify(jobs).markSucceeded("job-001");
     }
 
     @Test
-    void searchChunksReturnsResults() {
-        org.springframework.ai.document.Document d1 = new org.springframework.ai.document.Document("Java virtual threads guide", Map.of(
-                "space_id", "space-001",
-                "document_id", "doc-001",
-                "version_id", "ver-001",
-                "chunk_id", "chunk-001",
-                "chunk_index", 0
-        ));
-        org.springframework.ai.document.Document d2 = new org.springframework.ai.document.Document("Python data science", Map.of(
-                "space_id", "space-001",
-                "document_id", "doc-002",
-                "version_id", "ver-001",
-                "chunk_id", "chunk-002",
-                "chunk_index", 0
-        ));
+    void indexVerificationFailureMarksJobFailedAndKeepsActiveVersion() throws IOException {
+        IndexJob job = new IndexJob("space-001", null, "hash", null);
+        job.setId("job-001");
+        when(jobs.create(any(), any(), any(), any())).thenReturn(job);
+        Document document = new Document("space-001", "policy.txt", "text/plain");
+        document.setId("doc-001");
+        DocumentVersion version = new DocumentVersion("doc-001", "space-001", 2);
+        version.setId("ver-002");
+        version.setChunkCount(2);
+        version.setParseStatus(VersionStatus.EMBEDDING);
+        Chunk chunk = new Chunk("ver-002", "space-001", "doc-001", "合成内容", 0);
+        chunk.setId("chunk-002");
+        when(intentCreator.prepare(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new VersionIntentCreator.Prepared(document, version, List.of(chunk), 0L, 1));
+        when(indexStore.verify(anyString(), anyList()))
+                .thenReturn(new VersionIndexStore.Verification(VersionIndexStore.RESULT_STRICT_FAIL, 2, 1,
+                        Set.of("chunk-002"), Set.of()));
+        when(docRepo.findById("doc-001")).thenReturn(Optional.of(document));
+        when(versionRepo.findById("ver-001")).thenReturn(Optional.of(new DocumentVersion("doc-001", "space-001", 1)));
 
+        ResponseStatusException error = assertThrows(ResponseStatusException.class, () -> kbService.upload("space-001",
+                new MockMultipartFile("file", "policy.txt", "text/plain", "合成内容".getBytes()), null));
+
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.getStatusCode());
+        verify(activation, never()).activate(any(), any(), anyLong(), any());
+        verify(jobs).markFailed(eq("job-001"), contains("503"));
+        verify(intentCreator).markFailed(eq("doc-001"), eq("ver-002"), any());
+    }
+
+    @Test
+    void idempotentReplayReturnsSameResultWithoutNewVersion() throws IOException {
+        IndexJob job = new IndexJob("space-001", null, "hash", "key-1");
+        job.setId("job-001");
+        when(jobs.create(any(), any(), any(), any())).thenReturn(job);
+        Document document = new Document("space-001", "policy.txt", "text/plain");
+        document.setId("doc-001");
+        DocumentVersion version = new DocumentVersion("doc-001", "space-001", 1);
+        version.setId("ver-001");
+        version.setChunkCount(1);
+        version.setParseStatus(VersionStatus.EMBEDDING);
+        Chunk chunk = new Chunk("ver-001", "space-001", "doc-001", "合成内容", 0);
+        chunk.setId("chunk-001");
+        when(intentCreator.prepare(any(), any(), any(), any(), any(), any()))
+                .thenReturn(new VersionIntentCreator.Prepared(document, version, List.of(chunk), 0L, 0));
+        when(versionRepo.findByDocumentIdOrderByVersionNoDesc("doc-001")).thenReturn(List.of(version));
+        when(docRepo.findById("doc-001")).thenReturn(Optional.of(document));
+        when(versionRepo.findById("ver-001")).thenReturn(Optional.of(version));
+
+        MockMultipartFile file = new MockMultipartFile("file", "policy.txt", "text/plain", "合成内容".getBytes());
+        KnowledgeBaseService.UploadOutcome first = kbService.upload("space-001", file, null);
+        assertFalse(first.replayed());
+
+        org.mockito.ArgumentCaptor<String> hashCaptor = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(jobs).create(eq("space-001"), isNull(), hashCaptor.capture(), isNull());
+        job.setInputHash(hashCaptor.getValue());
+        job.setDocumentId("doc-001");
+        job.setVersionId("ver-001");
+        job.setStatus(IndexJob.SUCCEEDED);
+        when(jobs.findByIdempotencyKey("key-1")).thenReturn(Optional.of(job));
+
+        clearInvocations(intentCreator, activation);
+        KnowledgeBaseService.UploadOutcome replay = kbService.upload("space-001",
+                new MockMultipartFile("file", "policy.txt", "text/plain", "合成内容".getBytes()), "key-1");
+        assertTrue(replay.replayed());
+        assertEquals("ver-001", replay.version().getId());
+        verify(intentCreator, never()).prepare(any(), any(), any(), any(), any(), any());
+        verify(activation, never()).activate(any(), any(), anyLong(), any());
+    }
+
+    @Test
+    void idempotencyKeyWithDifferentInputConflicts() throws IOException {
+        IndexJob job = new IndexJob("space-001", "doc-001", "other-hash", "key-1");
+        job.setId("job-001");
+        job.setStatus(IndexJob.SUCCEEDED);
+        when(jobs.findByIdempotencyKey("key-1")).thenReturn(Optional.of(job));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class, () -> kbService.upload("space-001",
+                new MockMultipartFile("file", "policy.txt", "text/plain", "完全不同的内容".getBytes()), "key-1"));
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
+    }
+
+    @Test
+    void retrieveKeepsVectorScoreSourceAndFallsBackToDatabase() {
+        org.springframework.ai.document.Document hit = mock(org.springframework.ai.document.Document.class);
+        when(hit.getMetadata()).thenReturn(new java.util.HashMap<>(Map.of(
+                "space_id", "space-001", "document_id", "doc-001", "version_id", "ver-001", "chunk_id", "chunk-001")));
+        when(hit.getScore()).thenReturn(0.83);
         when(vectorStore.similaritySearch(any(org.springframework.ai.vectorstore.SearchRequest.class)))
-                .thenReturn(List.of(d1, d2));
-        Chunk canonical = new Chunk("ver-001", "space-001", "doc-001", "Java virtual threads guide", 0);
+                .thenReturn(List.of(hit));
+        Chunk canonical = new Chunk("ver-001", "space-001", "doc-001", "Java threads", 0);
         canonical.setId("chunk-001");
-        when(chunkRepo.findById("chunk-001")).thenReturn(java.util.Optional.of(canonical));
+        when(chunkRepo.findById("chunk-001")).thenReturn(Optional.of(canonical));
         current(canonical);
 
-        List<Chunk> results = kbService.searchChunks("space-001", "Java threads", 5);
-        assertFalse(results.isEmpty());
-        assertTrue(results.get(0).getContent().contains("Java"));
-        assertEquals("chunk-001", results.get(0).getId());
-    }
+        List<RetrievedChunk> results = kbService.retrieve("space-001", "Java threads", 5);
+        assertEquals(1, results.size());
+        assertEquals(RetrievedChunk.SOURCE_VECTOR, results.get(0).source());
+        assertEquals(0.83, results.get(0).vectorScore());
+        assertNull(results.get(0).lexicalScore());
 
-    @Test
-    void searchChunksFallsBackToDatabaseWhenVectorStoreIsEmpty() {
-        Chunk persisted = new Chunk("ver-001", "space-001", "doc-001",
-                "Java virtual threads are useful for IO-bound workloads", 0);
-        persisted.setId("chunk-persisted");
         when(vectorStore.similaritySearch(any(org.springframework.ai.vectorstore.SearchRequest.class)))
                 .thenReturn(List.of());
-        when(chunkRepo.findBySpaceIdAndEnabledTrue("space-001"))
-                .thenReturn(List.of(persisted));
-        current(persisted);
-
-        List<Chunk> results = kbService.searchChunks("space-001", "Java threads", 5);
-
-        assertFalse(results.isEmpty());
-        assertEquals("chunk-persisted", results.get(0).getId());
+        when(chunkRepo.findBySpaceIdAndEnabledTrue("space-001")).thenReturn(List.of(canonical));
+        List<RetrievedChunk> fallback = kbService.retrieve("space-001", "Java threads", 5);
+        assertEquals(1, fallback.size());
+        assertEquals(RetrievedChunk.SOURCE_DATABASE, fallback.get(0).source());
+        assertNull(fallback.get(0).vectorScore());
+        assertNotNull(fallback.get(0).lexicalScore());
     }
 
     private void current(Chunk chunk) {
         Document document = new Document(chunk.getSpaceId(), "test.txt", "text/plain");
         document.setId(chunk.getDocumentId());
-        when(docRepo.findById(document.getId())).thenReturn(java.util.Optional.of(document));
+        document.setActiveVersionId(chunk.getVersionId());
+        when(docRepo.findById(document.getId())).thenReturn(Optional.of(document));
         DocumentVersion version = new DocumentVersion(document.getId(), document.getSpaceId(), 1);
-        version.setId(chunk.getVersionId());version.setParseStatus("ready");
-        when(versionRepo.findById(version.getId())).thenReturn(java.util.Optional.of(version));
-        when(versionRepo.findByDocumentIdAndActiveTrue(document.getId())).thenReturn(java.util.Optional.of(version));
-    }
-
-    @Test
-    void uploadEmptyFileFails() {
-        MockMultipartFile file = new MockMultipartFile(
-                "file", "empty.txt", "text/plain", new byte[0]);
-        assertThrows(IllegalArgumentException.class, () -> kbService.uploadDocument("space-001", file));
+        version.setId(chunk.getVersionId());
+        version.setParseStatus(VersionStatus.INDEXED);
+        version.setActive(true);
+        when(versionRepo.findById(version.getId())).thenReturn(Optional.of(version));
+        when(versionRepo.findByDocumentIdAndActiveTrue(document.getId())).thenReturn(Optional.of(version));
+        when(versionRepo.countByDocumentIdAndActiveTrue(document.getId())).thenReturn(1L);
     }
 }

@@ -130,7 +130,13 @@ class S0MinimalRepairTest {
         Document doc=upload("synthetic policy old");String old=kb.getActiveVersion(doc.getId()).getId();
         doThrow(new IllegalStateException("synthetic index failure")).when(vector).add(anyList());
         http.perform(multipart("/api/kb/spaces/"+a+"/documents").file(file("synthetic policy new")).header("X-API-Key","s0-repair-key").header("Authorization","Bearer "+token("owner-a"))).andExpect(status().isServiceUnavailable());
-        assertEquals(old,kb.getActiveVersion(doc.getId()).getId());assertEquals(1,kb.getDocumentVersions(doc.getId()).size());assertTrue(chunks.findByVersionId(old).stream().allMatch(Chunk::isEnabled));
+        assertEquals(old,kb.getActiveVersion(doc.getId()).getId());
+        // S2 起失败尝试保留为 FAILED 版本记录（可恢复/可审计），但绝不可用；活动版本不变
+        var all=kb.getDocumentVersions(doc.getId());
+        assertEquals(2,all.size());
+        assertEquals(1,all.stream().filter(DocumentVersion::isActive).count());
+        assertTrue(all.stream().anyMatch(v->VersionStatus.FAILED.equals(v.getParseStatus())&&!v.isActive()));
+        assertTrue(chunks.findByVersionId(old).stream().allMatch(Chunk::isEnabled));
     }
     @Test void activationWaitsForSuccessfulIndex()throws Exception{
         Document doc=upload("synthetic policy old");String old=kb.getActiveVersion(doc.getId()).getId();
@@ -178,7 +184,11 @@ class S0MinimalRepairTest {
         http.perform(multipart("/api/kb/spaces/"+a+"/documents").file(file("synthetic policy orphan")).header("X-API-Key","s0-repair-key").header("Authorization","Bearer "+token("owner-a"))).andExpect(status().isServiceUnavailable());
         when(vector.similaritySearch(any(SearchRequest.class))).thenReturn(orphan);
         var found=kb.searchChunks(a,"synthetic policy",5);assertFalse(found.isEmpty());assertTrue(found.stream().allMatch(c->active.equals(c.getVersionId())));
-        assertTrue(orphan.stream().allMatch(d->chunks.findById(d.getMetadata().get("chunk_id").toString()).isEmpty()));
+        // S2 起“意图事务”先提交 chunk，所以丢确认的向量对应的是失败版本的真实 chunk；
+        // 关键不变量是：它们不进入检索（只有活动版本可服务），并可由对账清理（IndexReconciler）。
+        assertTrue(orphan.stream().allMatch(d->chunks.findById(d.getMetadata().get("chunk_id").toString())
+                .map(c->!c.getVersionId().equals(active)).orElse(true)));
+        assertTrue(kb.searchChunks(a,"synthetic policy",5).stream().allMatch(c->active.equals(c.getVersionId())));
     }
     @Test void indexingUsesStableChunkIdsAndCurrentRollbackIsIdempotent()throws Exception{
         Document doc=upload("synthetic policy current");var capture=ArgumentCaptor.forClass(List.class);verify(vector).add(capture.capture());
@@ -188,7 +198,14 @@ class S0MinimalRepairTest {
     @Test void firstUploadFailureLeavesNoReadyDocument()throws Exception{
         doThrow(new IllegalStateException("synthetic first upload failure")).when(vector).add(anyList());
         http.perform(multipart("/api/kb/spaces/"+a+"/documents").file(file("synthetic first policy")).header("X-API-Key","s0-repair-key").header("Authorization","Bearer "+token("owner-a"))).andExpect(status().isServiceUnavailable());
-        assertTrue(kb.listDocuments(a).isEmpty());
+        // S2 起首次上传失败会留下“失败文档 + FAILED 版本”用于恢复/审计，但不得有 ready/active 版本
+        var docs=kb.listDocuments(a);
+        assertEquals(1,docs.size());
+        assertEquals("failed",docs.getFirst().getStatus());
+        assertNull(docs.getFirst().getActiveVersionId());
+        var all=kb.getDocumentVersions(docs.getFirst().getId());
+        assertTrue(all.stream().allMatch(v->VersionStatus.FAILED.equals(v.getParseStatus())&&!v.isActive()));
+        assertTrue(kb.searchChunks(a,"synthetic first policy",5).isEmpty());
     }
     @Test void vectorPayloadCannotReplaceCanonicalText()throws Exception{
         Document doc=upload("synthetic policy canonical");Chunk original=chunks.findByVersionId(kb.getActiveVersion(doc.getId()).getId()).getFirst();

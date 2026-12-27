@@ -2,7 +2,13 @@ package com.kbqa.eval;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kbqa.config.VectorStoreConfig;
+import com.kbqa.kb.IndexJobService;
+import com.kbqa.kb.IndexReconciler;
 import com.kbqa.kb.KnowledgeBaseService;
+import com.kbqa.kb.KnowledgeScopeService;
+import com.kbqa.kb.VersionActivationService;
+import com.kbqa.kb.VersionIndexStore;
+import com.kbqa.kb.VersionIntentCreator;
 import com.kbqa.kb.entity.Chunk;
 import com.kbqa.kb.repository.ChunkRepository;
 import org.junit.jupiter.api.Test;
@@ -30,7 +36,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>这个测试同时是复跑入口：`mvn -Dtest=ProtocolBaselineRunTest test`。
  */
 @DataJpaTest
-@Import({KnowledgeBaseService.class, ProtocolBaselineRunTest.InMemoryVectorStoreConfig.class})
+@Import({KnowledgeBaseService.class, VersionIndexStore.class, IndexJobService.class,
+        VersionIntentCreator.class, VersionActivationService.class, IndexReconciler.class,
+        KnowledgeScopeService.class, ProtocolBaselineRunTest.InMemoryVectorStoreConfig.class})
 class ProtocolBaselineRunTest {
 
     private static final Path DATA_DIR = Path.of("docs", "kbqa-optimization-v1", "data");

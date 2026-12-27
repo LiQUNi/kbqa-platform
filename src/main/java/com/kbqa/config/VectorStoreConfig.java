@@ -112,6 +112,11 @@ public class VectorStoreConfig {
             return similaritySearch(SearchRequest.builder().query(query).topK(5).build());
         }
 
+        /** 仅供索引核对/对账读取：返回当前库内文档快照（含 metadata，不改动任何条目）。 */
+        public List<Document> snapshot() {
+            return new ArrayList<>(store.values());
+        }
+
         @Override
         public List<Document> similaritySearch(SearchRequest request) {
             if (store.isEmpty()) return Collections.emptyList();

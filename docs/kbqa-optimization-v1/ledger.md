@@ -993,3 +993,56 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 组件跨 S2-A/B/C 复用，标签与 ID 记录在 [environment/resources.json](evidence/s2-a/environment/resources.json)；S2-C 结束后按 `scripts/components.ps1 -Action Remove` 清理。
 - 现场：分支 v1-s1-corpus-eval，HEAD=34ca877；本批新增 7 个文档/证据文件 + 修改 ledger、README；无源码/pom 改动；未暂存、未提交。
 - 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 校验 staged 清单/diff --check/stat 与敏感内容 → 本地提交并核验 SHA → 进入 S2-B。
+
+<a id="cp-033"></a>
+## CP-033 V1-S2-B 索引恢复与活动版本切换
+
+触发：S2-A 交付后按固定顺序进入 S2-B（工作卡与完成合并记录；实现与测试同一批完成）。
+
+### 工作卡
+
+- 授权：同 CP-031（用户“授权进入 s2，完整执行完”，含验收通过后的本地 commit）。
+- 入口/调用链：`KnowledgeBaseController.upload/rollback/search` → `KnowledgeBaseService` → `Document/DocumentVersion/Chunk` 及 Repository → `VectorStore`；`KbQaService`、`Citation`、`SemanticCache/ModelGateway`。
+- 允许文件：`com.kbqa.kb` 下版本/索引相关新增类与实体/Repository、`KnowledgeBaseService/Controller`、`Composition/VectorStoreConfig`、`application.yml`、对应测试；文档与证据在本版本目录。
+- 排除：S3+ 能力、Hybrid/Rerank、向量模型更换、权限语义放宽、数据删除、在用资源、远端发布。
+
+### 交付
+
+| 文件 | 职责 |
+|---|---|
+| `VersionStatus` | 状态常量与历史值映射（`ready`→`UNVERIFIED`） |
+| `VersionIntentCreator` | 意图事务：锁文档行、分配版本号、落 chunk、算 `index_hash`、置 `EMBEDDING` |
+| `VersionIndexStore` | 索引读写 + **计数/ID 集合核对**（Qdrant scroll/count、内存快照；不可枚举后端只给 ack-only）、按版本/ID 删除、空间级 ID 列举 |
+| `VersionActivationService` | 事务内 CAS 激活：`expectedGeneration` 不匹配即 409，镜像/chunk 启用/旧向量清理/`generation` 递增 |
+| `IndexJobService` + `IndexJob` | 持久任务与幂等键（`REQUIRES_NEW`，失败也留痕） |
+| `IndexRecoveryRunner` | 启动续跑非终态任务（仍是最新版本 + CAS 双约束） |
+| `IndexReconciler` | missing/orphan/duplicate/contentMismatch，`dryRun` 只读，修复只作用于派生投影 |
+| `VersionStateBackfill` | 历史状态映射与唯一活动指针回填，异常只记录不猜不删 |
+| `KnowledgeBaseService` | 三段式入库、回滚先补齐再切换、检索按活动版本/唯一 active/INDEXED 复核 |
+
+### 证据与判定
+
+- 真实 MySQL 8.4.13 + 真实 Qdrant：`S2RealComponentsIT` **12/12 通过**（[real-components.json](evidence/s2-bc/real-components.json)、[运行日志](evidence/s2-bc/real-components-run.log)）。
+- 关键结果：部分写入 → 503 且不激活（V2 `FAILED`、chunkCount=2/indexPoints=1、活动仍 V1）；陈旧 CAS → 409 `SUPERSEDED: 期望 generation=1，当前=2`；3 并发上传 → 版本 `[4,3,2,1]`、单 active、generation=4、同文档多 active=0；崩溃恢复 → `EMBEDDING`(0 点) → `INDEXED`(1 点)、generation+1、二次恢复 0 次；回滚补齐 0→1 点、generation=3、切后新写保留；对账 dryRun 只读、应用后修复、二次运行无新增、误清理有效 chunk=0；失败版本残留投影被清理；真实 MySQL 历史 `ready` → `UNVERIFIED` → 影子核对 → `INDEXED` 可检索。
+- 全部 H2 回归：`mvnw -B test` 319 项 0 失败 0 错误 12 条件跳过（[full-suite-summary.txt](evidence/s2-bc/full-suite-summary.txt)）。
+- 语义变化（有意）：失败尝试保留 `FAILED` 版本记录与失败文档行（可恢复/可审计），因此 `S0MinimalRepairTest` 的两处断言按新不变量更新（无 ready/active 版本、旧活动版本不变、旧向量不进入检索）。
+- S2-AC-02/03/04/05 本批判定 PASS（证据同上）；S2-AC-01/06 由 CP-034 补齐。
+
+<a id="cp-034"></a>
+## CP-034 V1-S2-C 检索分数、缓存快照与端到端闭环
+
+触发：S2-B 完成后按固定顺序进入 S2-C（工作卡与完成合并记录）。
+
+- 交付：`RetrievedChunk`（分数来源不可混淆，缺失为 null）、`KnowledgeBaseService.retrieve`、`KnowledgeScopeService`（知识版本+权限指纹）、`SemanticCache` 新签名（Prompt 版本 + `cacheScope` 等值过滤）、`SemanticCacheService` 条目 key/元数据与 `evictSpace`、`KbQaService`（引用分与 `confidenceBasis`）、`KbQaController`/`KnowledgeBaseController` DTO、`index.html` 文案、`GatewayRequest.cacheScope`。
+- 证据（同一真实组件运行，见 CP-033 引用）：`/search` 返回 `scoreSource/vectorScore/lexicalScore`；`/ask` 返回 `confidenceBasis=retrieval-score-not-probability` 且引用带来源；UI 负例 `置信度：`=0、`score*100`=0（[ui-labels.txt](evidence/s2-bc/ui-labels.txt)）；缓存 scope 在知识切换/回滚/角色变化后四值互异，“旧 scope 有条目但新 scope miss”成立，Prompt 版本互不命中，知识变更后旧条目被清理，缓存异常按 miss；撤权后 403。
+- 判定：S2-AC-01、S2-AC-06 PASS；连同 CP-033，S2-AC-01~06 全部 PASS。
+- 适用性：无 LIVE 模型、确定性 embedding 替身（不证明语义质量）；Redis 只承载 `/api/chat` 会话记忆，KB 缓存落在 Qdrant，故 AC-06 证据为 Qdrant + 权限 E2E；单 JVM 并发（未声明多实例）；生产 ALTER 脚本未交付，仅演练回填/影子核对/切后新写。
+
+<a id="cp-035"></a>
+## CP-035 V1-S2 阶段收尾、环境清理与提交
+
+- 环境：本轮隔离资源全部按 ID 清理（3 容器 + 1 网络，0 卷，未触碰既有资源），证据 [cleanup.json](evidence/s2-bc/environment/cleanup.json)。
+- 阶段复核：S2-AC-01~06 均 PASS；受影响回归（版本/权限/缓存/引用/普通用户流程）已跑；纯文档改动不额外跑应用测试。
+- 已知遗留：`ProtocolBaselineRunTest` 每次运行会重写 `docs/.../eval/baseline-s1-metrics-*`；本轮已恢复这些 S1 证据再提交，该副作用未在 S2 修复（另案）。
+- 现场：分支 `v1-s1-corpus-eval`，base `d756b81`（S2-A 提交）；本批源码/测试/文档/证据未暂存未提交。
+- 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → `git diff --cached --name-only/--check/--stat` 与敏感内容检查 → 本地提交（S2-B 与 S2-C 的源码改动共享同一批文件，故为一个提交，边界由本两份检查点与测试类名界定）→ 追加 CP-036 记录真实 SHA → 仅到 S2 终点，不 push/不进入 S3。

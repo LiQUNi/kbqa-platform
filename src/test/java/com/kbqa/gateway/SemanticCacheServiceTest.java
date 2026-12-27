@@ -120,7 +120,9 @@ class SemanticCacheServiceTest {
         // （真实 Qdrant 报 "UUID string too large"，mock 向量库发现不了）
         assertDoesNotThrow(() -> java.util.UUID.fromString(document.getId()),
                 "缓存条目的 id 必须是合法 UUID，否则 Qdrant 会拒绝写入");
-        assertEquals(SemanticCacheService.pointId(service.cacheKey(SPACE, MODEL, "kb_qa_plain", 2, "问题")),
+        // S2 起条目 id 还包含上下文指纹（cache_scope），旧调用传 null 表示不约束该维度
+        assertEquals(SemanticCacheService.pointId(
+                        service.scopeKey(SPACE, MODEL, "kb_qa_plain", 2, null, "问题")),
                 document.getId());
         assertEquals(service.cacheKey(SPACE, MODEL, "kb_qa_plain", 2, "问题"),
                 document.getMetadata().get(SemanticCacheService.META_CACHE_KEY));

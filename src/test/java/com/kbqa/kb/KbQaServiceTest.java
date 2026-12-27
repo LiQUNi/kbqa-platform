@@ -61,8 +61,8 @@ class KbQaServiceTest {
         Chunk c2 = new Chunk("ver-001", "space-001", "doc-001", "Virtual threads simplify async programming", 1);
         ReflectionTestUtils.setField(c2, "id", "chunk-002");
 
-        when(kbService.searchChunks("space-001", "What are virtual threads?", 5))
-                .thenReturn(List.of(c1, c2));
+        when(kbService.retrieve("space-001", "What are virtual threads?", 5))
+                .thenReturn(retrieved(c1, c2));
 
         KbQaService.QaResult result = qaService.ask("space-001", "What are virtual threads?", "space-001:default", "user-001");
 
@@ -75,7 +75,7 @@ class KbQaServiceTest {
 
     @Test
     void askWithNoChunksReturnsLowConfidence() {
-        when(kbService.searchChunks(any(), any(), anyInt()))
+        when(kbService.retrieve(any(), any(), anyInt()))
                 .thenReturn(List.of());
 
         KbQaService.QaResult result = qaService.ask("space-001", "unknown topic", "conv-1", "user-001");
@@ -137,8 +137,8 @@ class KbQaServiceTest {
         Chunk c1 = new Chunk("ver-001", "space-001", "doc-001", "Java virtual threads are lightweight concurrency units", 0);
         ReflectionTestUtils.setField(c1, "id", "chunk-001");
 
-        when(kbService.searchChunks("space-001", "What are virtual threads?", 5))
-                .thenReturn(List.of(c1));
+        when(kbService.retrieve("space-001", "What are virtual threads?", 5))
+                .thenReturn(retrieved(c1));
 
         KbQaService.QaResult result = qaService.ask("space-001", "What are virtual threads?", "conv-msg-test", "user-001");
 
@@ -171,7 +171,7 @@ class KbQaServiceTest {
 
     @Test
     void askWithNoChunksStillSavesBothMessages() {
-        when(kbService.searchChunks(any(), any(), anyInt()))
+        when(kbService.retrieve(any(), any(), anyInt()))
                 .thenReturn(List.of());
 
         KbQaService.QaResult result = qaService.ask("space-001", "unknown topic", "conv-empty", "user-001");
@@ -211,8 +211,8 @@ class KbQaServiceTest {
         Chunk c1 = new Chunk("ver-001", "space-001", "doc-001", "Java virtual threads are lightweight", 0);
         ReflectionTestUtils.setField(c1, "id", "chunk-001");
 
-        when(kbService.searchChunks("space-001", "question?", 5))
-                .thenReturn(List.of(c1));
+        when(kbService.retrieve("space-001", "question?", 5))
+                .thenReturn(retrieved(c1));
 
         KbQaService.QaResult result = qaService.ask("space-001", "question?", "conv-cit", "user-001");
 
@@ -239,8 +239,8 @@ class KbQaServiceTest {
 
         Chunk c1 = new Chunk("ver-001", "space-001", "doc-001", "deploy with mvn spring-boot:run on port 8080", 0);
         ReflectionTestUtils.setField(c1, "id", "chunk-001");
-        when(kbService.searchChunks("space-001", "启动后应该访问哪个端口", 5))
-                .thenReturn(List.of(c1));
+        when(kbService.retrieve("space-001", "启动后应该访问哪个端口", 5))
+                .thenReturn(retrieved(c1));
 
         qaService.ask("space-001", "启动后应该访问哪个端口", "conv-multi", "user-001");
 
@@ -259,8 +259,8 @@ class KbQaServiceTest {
     void modelApiKeyForwardedToGateway() {
         Chunk c1 = new Chunk("ver-001", "space-001", "doc-001", "some content", 0);
         ReflectionTestUtils.setField(c1, "id", "chunk-001");
-        when(kbService.searchChunks(any(), any(), anyInt()))
-                .thenReturn(List.of(c1));
+        when(kbService.retrieve(any(), any(), anyInt()))
+                .thenReturn(retrieved(c1));
 
         qaService.ask("space-001", "question", "conv-key-test", "user-001", "sk-user-provided-key");
 
@@ -274,8 +274,8 @@ class KbQaServiceTest {
     void gatewayRequestCarriesSceneAndIdentifiers() {
         Chunk c1 = new Chunk("ver-001", "space-001", "doc-001", "some content", 0);
         ReflectionTestUtils.setField(c1, "id", "chunk-001");
-        when(kbService.searchChunks(any(), any(), anyInt()))
-                .thenReturn(List.of(c1));
+        when(kbService.retrieve(any(), any(), anyInt()))
+                .thenReturn(retrieved(c1));
 
         qaService.ask("space-001", "question", "conv-meta", "user-001");
 
@@ -286,6 +286,14 @@ class KbQaServiceTest {
         assertEquals("space-001", request.spaceId());
         assertEquals("user-001", request.userId());
         assertEquals("conv-meta", request.conversationId());
+    }
+
+    private static List<RetrievedChunk> retrieved(Chunk... chunks) {
+        List<RetrievedChunk> list = new java.util.ArrayList<>();
+        for (Chunk chunk : chunks) {
+            list.add(RetrievedChunk.fromDatabase(chunk, 0.5));
+        }
+        return list;
     }
 
     private static GatewayResponse gatewayResponse(String content) {
@@ -310,8 +318,8 @@ class KbQaServiceTest {
 
         Chunk chunk = new Chunk("ver-001", "space-001", "doc-001", "latest content", 0);
         ReflectionTestUtils.setField(chunk, "id", "chunk-001");
-        when(kbService.searchChunks("space-001", "latest question", 5))
-                .thenReturn(List.of(chunk));
+        when(kbService.retrieve("space-001", "latest question", 5))
+                .thenReturn(retrieved(chunk));
 
         qaService.ask("space-001", "latest question", "conv-history", "user-001");
 

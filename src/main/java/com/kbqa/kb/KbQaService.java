@@ -22,6 +22,8 @@ public class KbQaService {
     private static final int SEARCH_TOP_K = 5;
     private static final double HIGH_THRESHOLD = 0.6;
     private static final double MEDIUM_THRESHOLD = 0.3;
+    /** 明确告诉调用方：confidence 只是检索分档，不是校准后的答案概率。 */
+    public static final String CONFIDENCE_BASIS = "retrieval-score-not-probability";
 
     private final KnowledgeBaseService kbService;
     private final CitationRepository citationRepo;
@@ -99,7 +101,8 @@ public class KbQaService {
                 .filter(m -> !userMessageId.equals(m.getMessageId()))
                 .toList();
 
-        List<Chunk> chunks = kbService.searchChunks(spaceId, question, SEARCH_TOP_K);
+        List<RetrievedChunk> retrieved = kbService.retrieve(spaceId, question, SEARCH_TOP_K);
+        List<Chunk> chunks = retrieved.stream().map(RetrievedChunk::chunk).toList();
 
         if (chunks.isEmpty()) {
             String noContentAnswer = buildNoContentAnswer(question, recentHistory);
@@ -107,7 +110,8 @@ public class KbQaService {
             KbMessage assistantMsg = new KbMessage(spaceId, conversationId, msgId, userId,
                     "assistant", noContentAnswer, "low", 0.0);
             messageRepo.save(assistantMsg);
-            return new QaResult(msgId, noContentAnswer, Collections.emptyList(), "low", 0.0, conversationId);
+            return new QaResult(msgId, noContentAnswer, Collections.emptyList(), "low", null, conversationId,
+                    null, CONFIDENCE_BASIS);
         }
 
         String context = buildContext(chunks);
@@ -122,6 +126,7 @@ public class KbQaService {
         String augmentedPrompt = prompt.text();
 
         String answer;
+        String cacheScope = kbService.cacheScope(spaceId, userId);
         try {
             // 模型调用收口到网关：这里不再关心用哪个模型、有没有 Key、要不要计量
             answer = modelGateway.call(GatewayRequest.builder(CallScene.KB_QA)
@@ -131,6 +136,7 @@ public class KbQaService {
                     .conversationId(conversationId)
                     .clientApiKey(modelApiKey)
                     .promptTemplate(prompt.templateKey(), prompt.version())
+                    .cacheScope(cacheScope)
                     .build()).content();
         } catch (Exception e) {
             log.error("LLM call failed for space '{}'", spaceId);
@@ -141,24 +147,28 @@ public class KbQaService {
             answer = "AI 返回了空回复，请重试。";
         }
 
-        double topScore = scoreSimilarity(chunks.get(0).getContent(), question);
-        String confidence = computeConfidence(topScore, chunks.size());
+        RetrievedChunk top = retrieved.get(0);
+        Double retrievalScore = top.vectorScore() != null ? top.vectorScore() : top.lexicalScore();
+        String scoreSource = top.source();
+        String confidence = labelSimilarity(retrievalScore);
 
         String messageId = UUID.randomUUID().toString();
         List<Citation> citations = new ArrayList<>();
-        for (int i = 0; i < chunks.size(); i++) {
-            Chunk c = chunks.get(i);
-            double score = scoreSimilarity(c.getContent(), question);
-            Citation cit = new Citation(messageId, spaceId, c.getDocumentId(), c.getVersionId(), c.getId(), score);
+        for (RetrievedChunk item : retrieved) {
+            Chunk c = item.chunk();
+            Double score = item.vectorScore() != null ? item.vectorScore() : item.lexicalScore();
+            Citation cit = new Citation(messageId, spaceId, c.getDocumentId(), c.getVersionId(), c.getId(),
+                    score == null ? 0.0 : score, item.source());
             citations.add(citationRepo.save(cit));
         }
 
         // Save assistant message after generation
         KbMessage assistantMsg = new KbMessage(spaceId, conversationId, messageId, userId,
-                "assistant", answer, confidence, topScore);
+                "assistant", answer, confidence, retrievalScore);
         messageRepo.save(assistantMsg);
 
-        return new QaResult(messageId, answer, citations, confidence, topScore, conversationId);
+        return new QaResult(messageId, answer, citations, confidence, retrievalScore, conversationId,
+                scoreSource, CONFIDENCE_BASIS);
     }
 
     public List<KbMessage> getMessages(String spaceId, String conversationId) {
@@ -217,39 +227,15 @@ public class KbQaService {
         return "知识库中未找到与当前问题直接相关的内容。根据对话上下文，请尝试更具体的提问，或上传相关文档以补充知识库。";
     }
 
-    private String computeConfidence(double topScore, int chunkCount) {
-        if (topScore >= HIGH_THRESHOLD && chunkCount >= 2) return "high";
-        if (topScore >= MEDIUM_THRESHOLD) return "medium";
+    /**
+     * 只给“检索分档”，不是答案正确概率：分数来源见 {@link RetrievedChunk#source()}，
+     * 前端与 DTO 必须同时带 {@link #CONFIDENCE_BASIS}，避免把相似度当校准概率。
+     */
+    private String labelSimilarity(Double retrievalScore) {
+        if (retrievalScore == null) return "low";
+        if (retrievalScore >= HIGH_THRESHOLD) return "high";
+        if (retrievalScore >= MEDIUM_THRESHOLD) return "medium";
         return "low";
-    }
-
-    private double scoreSimilarity(String text, String query) {
-        String textLower = text.toLowerCase();
-        String queryLower = query.toLowerCase();
-        Set<String> textTokens = tokenize(textLower);
-        Set<String> queryTokens = tokenize(queryLower);
-        if (queryTokens.isEmpty() || textTokens.isEmpty()) return 0;
-        long matches = queryTokens.stream().filter(textTokens::contains).count();
-        return (double) matches / Math.sqrt(textTokens.size() * queryTokens.size());
-    }
-
-    private Set<String> tokenize(String text) {
-        Set<String> tokens = new HashSet<>();
-        for (String word : text.split("\\s+")) {
-            if (word.isBlank()) continue;
-            for (char c : word.toCharArray()) {
-                if (isCjk(c)) {
-                    tokens.add(String.valueOf(c));
-                } else if (Character.isLetterOrDigit(c)) {
-                    tokens.add(String.valueOf(Character.toLowerCase(c)));
-                }
-            }
-        }
-        return tokens;
-    }
-
-    private boolean isCjk(char c) {
-        return (c >= '\u4E00' && c <= '\u9FFF') || (c >= '\u3400' && c <= '\u4DBF');
     }
 
     public record QaResult(
@@ -257,7 +243,9 @@ public class KbQaService {
             String answer,
             List<Citation> citations,
             String confidence,
-            double topScore,
-            String conversationId
+            Double retrievalScore,
+            String conversationId,
+            String scoreSource,
+            String confidenceBasis
     ) {}
 }
