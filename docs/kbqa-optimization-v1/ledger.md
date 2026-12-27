@@ -1434,3 +1434,46 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 真实提交：`<提交后回填>`；父 `ddc6c0c`；分支 `v1-s1-corpus-eval`。
 - 门禁：显式 pathspec、`--check`、敏感扫描、提交后工作区干净。
 - 下一动作：S5-B。
+
+<a id="cp-054"></a>
+## CP-054 V1-S5-B 完成：D-06 落地、真实组件与撤权证据
+
+触发：S5-A 提交 `0e6b97d` 后继续 S5-B（授权同 CP-046，本地 commit）。
+开工现场：分支 `v1-s1-corpus-eval`；工作区干净。
+
+### 工作卡
+
+- 允许文件：`kb/PermissionService`、`kb/KnowledgeBaseService`、`kb/KnowledgeBaseController`、`kb/KbQaService`、`kb/KbQaController`、对应测试、`evidence/s5-b/**`、台账/README。
+- 排除：审计/注入（S5-C）、在用库与卷、外部模型、push/merge/deploy。
+- 不变量：不改变既有角色语义（reader/writer/admin/denied）；不新增认证方式；S1/S3 证据不改。
+
+### 实现
+
+1. `canRead/canDiscover`：成员记录优先，`denied` 覆盖 `public`（D-06-1）。
+2. `findDocumentSpaceId` + 控制器统一 403：不再因不存在文档抛 `IllegalArgumentException`（D-06-2）。
+3. 成员列表非管理员隐藏 `denied`（D-06-3）。
+4. `getMessagesForUser`：会话归属校验进服务层（D-06-4）。
+
+### 结果
+
+- `.\mvnw.cmd -B test` → **419 项 0 失败 0 错误**，跳过 13（LIVE-only）。
+- 真实组件：MySQL 8.0.46 + Qdrant 16434 + Redis 16479，`S5RealComponentsIT` **4 项通过**：
+  - 双账号 documents/versions/ask 全 403，所有者 200；
+  - public+denied 403、无成员 200、列表不含；
+  - 撤权前后 scope 不同，撤权后缓存 miss；
+  - Redis 会话隔离；16 并发竞态 9×200 + 7×403 + 0×5xx，撤权后 12 并发全 403。
+- 容器按名删除（`kbqa-s5-mysql/qdrant/redis`），未复用在用实例；外部模型调用 0 次。
+- 证据：[S5-B 报告](evidence/s5-b/report.md)、[real-components.json](evidence/s5-b/real-components.json)、[counterexamples-after.json](evidence/s5-b/counterexamples-after.json)。
+- 全量测试重刷的 `eval/*` 产物已 `git restore`（保持已归档证据）。
+
+### 判定
+
+- S5-AC-01/02/03 → PASS（自动证据）；S5-AC-04/05 待 S5-C。
+- 下一动作：本地提交 S5-B → S5-C。
+
+<a id="cp-055"></a>
+## CP-055 V1-S5-B 本地提交核验
+
+- 真实提交：`<提交后回填>`；父 `0e6b97d`；分支 `v1-s1-corpus-eval`。
+- 门禁：显式 pathspec、`--check`、敏感扫描（本次含容器端口/账号为临时测试值）、提交后工作区干净。
+- 下一动作：S5-C。

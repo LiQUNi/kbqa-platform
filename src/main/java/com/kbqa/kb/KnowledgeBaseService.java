@@ -279,6 +279,17 @@ public class KnowledgeBaseService {
                 .orElseThrow(() -> new IllegalArgumentException("文档不存在: " + documentId));
     }
 
+    /**
+     * 文档所属空间（D-06-2）：不存在时返回空，由控制器统一映射成 403，
+     * 不向调用方泄露“文档是否存在”。
+     */
+    public java.util.Optional<String> findDocumentSpaceId(String documentId) {
+        if (documentId == null || documentId.isBlank()) {
+            return java.util.Optional.empty();
+        }
+        return docRepo.findById(documentId).map(Document::getSpaceId);
+    }
+
     public DocumentVersion getActiveVersion(String documentId) {
         Document document = docRepo.findById(documentId)
                 .orElseThrow(() -> new IllegalArgumentException("文档不存在: " + documentId));

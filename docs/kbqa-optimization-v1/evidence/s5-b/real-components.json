@@ -1,0 +1,39 @@
+{
+  "kind" : "s5-real-components",
+  "revision" : "0e6b97d",
+  "database" : [ {
+    "db" : "kbqa_s5",
+    "serverVersion" : "8.0.46"
+  } ],
+  "qdrantPort" : "16434",
+  "redisPort" : "16479",
+  "memoryBackend" : "redis",
+  "facts" : [ {
+    "id" : "S5-AC-02-direct-id",
+    "spaceA" : "22790f09-481b-4fc8-8eb6-cd8528a35354",
+    "spaceB" : "9b7eced2-39da-4850-9e84-35bd60769519",
+    "forbidden" : [ "documents", "versions", "ask" ],
+    "ownerReadStatus" : 200
+  }, {
+    "id" : "S5-AC-02-public-denied",
+    "space" : "d5cfe792-d1ed-4fd9-b8fa-27b3de74c231",
+    "deniedStatus" : 403,
+    "outsiderStatus" : 200,
+    "deniedSeesInList" : false
+  }, {
+    "id" : "S5-AC-03-cache-scope",
+    "scopeBefore" : "442ec0046edaf2d20555f3fae4b93b665ebc4a1cb682a394e8cae97647e6d59d",
+    "scopeAfter" : "9c77807f66e714821bef87ef84d4e4e0e0427fe94ce57b0d652b9a7d65c35f3d",
+    "hitBefore" : true,
+    "hitAfter" : false
+  }, {
+    "id" : "S5-AC-03-redis-and-race",
+    "memoryBackend" : "redis",
+    "redisIsolated" : true,
+    "concurrentOkBeforeRevoke" : 9,
+    "concurrentForbidden" : 7,
+    "concurrentServerErrors" : 0,
+    "postRevokeForbidden" : 12,
+    "postRevokeStatus" : 403
+  } ]
+}

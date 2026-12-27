@@ -264,6 +264,19 @@ public class KbQaService {
         return messageRepo.findBySpaceIdAndConversationIdOrderByCreatedAtAsc(spaceId, conversationId);
     }
 
+    /**
+     * 会话读取（D-06-4）：非管理员只能读自己 userId 的消息；
+     * 空会话不返回“存在/不存在”差异。授权在服务层完成，控制器不再自行拼装。
+     */
+    public List<KbMessage> getMessagesForUser(String spaceId, String conversationId,
+                                              String userId, boolean admin) {
+        List<KbMessage> messages = getMessages(spaceId, conversationId);
+        if (!admin && messages.stream().anyMatch(message -> !userId.equals(message.getUserId()))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权查看他人会话");
+        }
+        return messages;
+    }
+
     @Transactional
     public Feedback submitFeedback(String messageId, String spaceId, String thumbs, String reason, String correction) {
         if (!"up".equals(thumbs) && !"down".equals(thumbs) && !"comment".equals(thumbs)) {

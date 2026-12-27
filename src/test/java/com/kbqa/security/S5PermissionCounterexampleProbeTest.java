@@ -1,5 +1,6 @@
 package com.kbqa.security;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kbqa.kb.KnowledgeBaseController;
 import com.kbqa.kb.KnowledgeBaseService;
 import com.kbqa.kb.PermissionService;
@@ -7,13 +8,22 @@ import com.kbqa.kb.entity.KnowledgeSpace;
 import com.kbqa.kb.entity.SpaceMember;
 import com.kbqa.kb.repository.KnowledgeSpaceRepository;
 import com.kbqa.kb.repository.SpaceMemberRepository;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -23,43 +33,26 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * S5-A 反例探针：记录 D-06 收紧之前的真实行为（不修产品代码）。
+ * S5 反例翻转：D-06 收紧后，public+denied、denied 发现、未知文档泄漏三个反例必须被拦住。
  *
- * <p>三个反例：
- * <ol>
- *   <li>public 空间里被显式 denied 的成员仍可读；</li>
- *   <li>被 denied 的成员仍可在空间列表中“发现”该空间；</li>
- *   <li>直接传不存在的 documentId 时抛 IllegalArgumentException（400/500 语义），
- *       与“无权限 403”不一致，可被用来枚举文档是否存在。</li>
- * </ol>
- *
- * <p>修复后（S5-B）本类断言翻转。修复前证据见 evidence/s5-a/counterexamples-before.json。
+ * <p>改造前证据保留在 evidence/s5-a/counterexamples-before.json；本类只断言修复后的行为。
  */
 class S5PermissionCounterexampleProbeTest {
 
-    private static final java.util.List<java.util.Map<String, Object>> OBSERVATIONS = new java.util.ArrayList<>();
+    private static final List<Map<String, Object>> OBSERVATIONS = new ArrayList<>();
 
-    @org.junit.jupiter.api.AfterAll
+    @AfterAll
     static void writeEvidence() throws java.io.IOException {
         String dir = System.getProperty("s5.evidence");
         if (dir == null) return;
-        java.nio.file.Path path = java.nio.file.Path.of(dir);
-        java.nio.file.Files.createDirectories(path);
-        java.util.Map<String, Object> payload = new java.util.LinkedHashMap<>();
-        payload.put("kind", "s5-counterexamples-before");
+        Path path = Path.of(dir);
+        Files.createDirectories(path);
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("kind", "s5-counterexamples-after");
         payload.put("observations", OBSERVATIONS);
-        java.nio.file.Files.writeString(path.resolve("counterexamples-before.json"),
-                new com.fasterxml.jackson.databind.ObjectMapper()
-                        .writerWithDefaultPrettyPrinter().writeValueAsString(payload),
-                java.nio.charset.StandardCharsets.UTF_8);
-    }
-
-    private PermissionService permissionService(KnowledgeSpace space, SpaceMember member) {
-        KnowledgeSpaceRepository spaceRepo = mock(KnowledgeSpaceRepository.class);
-        SpaceMemberRepository memberRepo = mock(SpaceMemberRepository.class);
-        when(spaceRepo.findById(any())).thenReturn(Optional.of(space));
-        when(memberRepo.findBySpaceIdAndUserId(any(), any())).thenReturn(Optional.ofNullable(member));
-        return new PermissionService(spaceRepo, memberRepo);
+        Files.writeString(path.resolve("counterexamples-after.json"),
+                new ObjectMapper().writerWithDefaultPrettyPrinter().writeValueAsString(payload),
+                StandardCharsets.UTF_8);
     }
 
     @AfterEach
@@ -68,19 +61,16 @@ class S5PermissionCounterexampleProbeTest {
     }
 
     @Test
-    void deniedMemberOfPublicSpaceCanStillReadBeforeFix() {
+    void deniedMemberOfPublicSpaceIsBlocked() {
         KnowledgeSpace space = new KnowledgeSpace("Public", "test");
         space.setVisibility("public");
         ReflectionTestUtils.setField(space, "id", "space-1");
-        SpaceMember denied = new SpaceMember("space-1", "user-1", "denied");
+        PermissionService service = permissionService(space, new SpaceMember("space-1", "user-1", "denied"));
 
-        PermissionService service = permissionService(space, denied);
+        assertThat(service.canRead("space-1", "user-1")).isFalse();
+        assertThat(service.canDiscover("space-1", "user-1")).isFalse();
 
-        assertThat(service.canRead("space-1", "user-1"))
-                .as("改造前：public 先于 denied 判断，被拒绝的成员仍可读")
-                .isTrue();
-        assertThat(service.canDiscover("space-1", "user-1")).isTrue();
-        java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
+        Map<String, Object> row = new LinkedHashMap<>();
         row.put("case", "public+denied");
         row.put("canRead", service.canRead("space-1", "user-1"));
         row.put("canDiscover", service.canDiscover("space-1", "user-1"));
@@ -88,40 +78,46 @@ class S5PermissionCounterexampleProbeTest {
     }
 
     @Test
-    void deniedMemberCanStillDiscoverSpaceBeforeFix() {
+    void deniedMemberCannotDiscoverSpace() {
         KnowledgeSpace space = new KnowledgeSpace("Team", "test");
         space.setVisibility("team");
         ReflectionTestUtils.setField(space, "id", "space-1");
-        SpaceMember denied = new SpaceMember("space-1", "user-1", "denied");
+        PermissionService service = permissionService(space, new SpaceMember("space-1", "user-1", "denied"));
 
-        PermissionService service = permissionService(space, denied);
+        assertThat(service.canDiscover("space-1", "user-1")).isFalse();
 
-        assertThat(service.canDiscover("space-1", "user-1"))
-                .as("改造前：只要存在成员记录就能发现空间，denied 也算")
-                .isTrue();
-        java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
+        Map<String, Object> row = new LinkedHashMap<>();
         row.put("case", "denied-discover");
         row.put("canDiscover", service.canDiscover("space-1", "user-1"));
         OBSERVATIONS.add(row);
     }
 
     @Test
-    void unknownDocumentLeaksExistenceThroughIllegalArgument() {
+    void unknownDocumentIsUniformForbidden() {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken("user-1", "n/a", List.of()));
         KnowledgeBaseService kbService = mock(KnowledgeBaseService.class);
-        when(kbService.getDocumentSpaceId("doc-missing"))
-                .thenThrow(new IllegalArgumentException("文档不存在: doc-missing"));
+        when(kbService.findDocumentSpaceId("doc-missing")).thenReturn(Optional.empty());
         KnowledgeBaseController controller = new KnowledgeBaseController(kbService, mock(PermissionService.class));
 
         assertThatThrownBy(() -> controller.getVersions("doc-missing"))
-                .as("改造前：不存在文档抛 IllegalArgumentException（与无权限 403 不一致）")
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("文档不存在");
-        java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode())
+                        .isEqualTo(HttpStatus.FORBIDDEN))
+                .hasMessageContaining("无权访问该文档");
+
+        Map<String, Object> row = new LinkedHashMap<>();
         row.put("case", "unknown-document");
-        row.put("exception", "IllegalArgumentException");
-        row.put("message", "文档不存在: doc-missing");
+        row.put("status", 403);
+        row.put("message", "无权访问该文档");
         OBSERVATIONS.add(row);
+    }
+
+    private PermissionService permissionService(KnowledgeSpace space, SpaceMember member) {
+        KnowledgeSpaceRepository spaceRepo = mock(KnowledgeSpaceRepository.class);
+        SpaceMemberRepository memberRepo = mock(SpaceMemberRepository.class);
+        when(spaceRepo.findById(any())).thenReturn(Optional.of(space));
+        when(memberRepo.findBySpaceIdAndUserId(any(), any())).thenReturn(Optional.ofNullable(member));
+        return new PermissionService(spaceRepo, memberRepo);
     }
 }

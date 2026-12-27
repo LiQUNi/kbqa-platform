@@ -22,21 +22,35 @@ public class PermissionService {
         this.memberRepo = memberRepo;
     }
 
+    /**
+     * 读权限（D-06-1）：显式 {@code denied} 优先于 public。
+     *
+     * <p>先看成员记录：存在且为 denied → 拒绝；存在且非 denied → 允许；
+     * 无成员记录时才回落到空间可见性。这样“公开空间里被拉黑的人”不会被 public 放行。
+     */
     public boolean canRead(String spaceId, String userId) {
         KnowledgeSpace space = spaceRepo.findById(spaceId).orElse(null);
         if (space == null) return false;
-        if ("public".equals(space.getVisibility())) return true;
-        if (userId == null || userId.isBlank()) return false;
-        Optional<SpaceMember> member = memberRepo.findBySpaceIdAndUserId(spaceId, userId);
-        return member.isPresent() && !"denied".equals(member.get().getRole());
+        if (userId != null && !userId.isBlank()) {
+            Optional<SpaceMember> member = memberRepo.findBySpaceIdAndUserId(spaceId, userId);
+            if (member.isPresent()) {
+                return !"denied".equals(member.get().getRole());
+            }
+        }
+        return "public".equals(space.getVisibility());
     }
 
+    /** 可发现（D-06-1）：denied 成员不应在空间列表里看到该空间。 */
     public boolean canDiscover(String spaceId, String userId) {
         KnowledgeSpace space = spaceRepo.findById(spaceId).orElse(null);
         if (space == null) return false;
-        if ("public".equals(space.getVisibility())) return true;
-        if (userId == null || userId.isBlank()) return false;
-        return memberRepo.findBySpaceIdAndUserId(spaceId, userId).isPresent();
+        if (userId != null && !userId.isBlank()) {
+            Optional<SpaceMember> member = memberRepo.findBySpaceIdAndUserId(spaceId, userId);
+            if (member.isPresent()) {
+                return !"denied".equals(member.get().getRole());
+            }
+        }
+        return "public".equals(space.getVisibility());
     }
 
     public boolean canWrite(String spaceId, String userId) {

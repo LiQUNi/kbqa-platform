@@ -108,20 +108,14 @@ public class KnowledgeBaseController {
     @GetMapping("/documents/{documentId}/versions")
     public List<Map<String, Object>> getVersions(@PathVariable String documentId) {
         String userId = currentUserId();
-        String spaceId = kbService.getDocumentSpaceId(documentId);
-        if (!permissionService.canRead(spaceId, userId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权访问该文档");
-        }
+        String spaceId = requireDocumentSpaceReadable(documentId, userId);
         return kbService.getDocumentVersions(documentId).stream().map(this::toVersionMap).toList();
     }
 
     @GetMapping("/documents/{documentId}/versions/active")
     public Map<String, Object> getActiveVersion(@PathVariable String documentId) {
         String userId = currentUserId();
-        String spaceId = kbService.getDocumentSpaceId(documentId);
-        if (!permissionService.canRead(spaceId, userId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权访问该文档");
-        }
+        requireDocumentSpaceReadable(documentId, userId);
         return toVersionMap(kbService.getActiveVersion(documentId));
     }
 
@@ -129,11 +123,24 @@ public class KnowledgeBaseController {
     public Map<String, Object> rollback(@PathVariable String documentId,
                                          @PathVariable int versionNo) {
         String userId = currentUserId();
-        String spaceId = kbService.getDocumentSpaceId(documentId);
+        String spaceId = kbService.findDocumentSpaceId(documentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "无权访问该文档"));
         if (!permissionService.canWrite(spaceId, userId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权回滚文档");
         }
         return toVersionMap(kbService.rollbackToVersion(documentId, versionNo));
+    }
+
+    /**
+     * D-06-2：文档不存在与无权限返回同一个 403，避免用 documentId 枚举存在性。
+     */
+    private String requireDocumentSpaceReadable(String documentId, String userId) {
+        String spaceId = kbService.findDocumentSpaceId(documentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "无权访问该文档"));
+        if (!permissionService.canRead(spaceId, userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权访问该文档");
+        }
+        return spaceId;
     }
 
     @GetMapping("/spaces/{spaceId}/search")
@@ -218,7 +225,10 @@ public class KnowledgeBaseController {
         if (!permissionService.canRead(spaceId, userId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权访问该知识空间");
         }
+        // D-06-3：denied 成员条目只对管理员可见
+        boolean admin = permissionService.canAdmin(spaceId, userId);
         return permissionService.listMembers(spaceId).stream()
+                .filter(m -> admin || !"denied".equals(m.getRole()))
                 .map(m -> {
                     Map<String, Object> member = new LinkedHashMap<>();
                     member.put("id", m.getId());

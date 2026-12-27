@@ -69,7 +69,7 @@ class PermissionServiceTest {
     }
 
     @Test
-    void deniedMemberCanDiscoverButCannotRead() {
+    void deniedMemberCannotDiscoverOrRead() {
         KnowledgeSpace space = new KnowledgeSpace("Admin only", "test");
         space.setVisibility("team");
         ReflectionTestUtils.setField(space, "id", "space-001");
@@ -79,10 +79,29 @@ class PermissionServiceTest {
         when(memberRepo.findBySpaceIdAndUserId("space-001", "user-001"))
                 .thenReturn(Optional.of(member));
 
-        assertTrue(permissionService.canDiscover("space-001", "user-001"));
+        // D-06-1：显式 denied 优先，不能发现、不能读、不能写
+        assertFalse(permissionService.canDiscover("space-001", "user-001"));
         assertFalse(permissionService.canRead("space-001", "user-001"));
         assertFalse(permissionService.canWrite("space-001", "user-001"));
         assertFalse(permissionService.canAdmin("space-001", "user-001"));
+    }
+
+    @Test
+    void deniedMemberOfPublicSpaceIsStillBlocked() {
+        KnowledgeSpace space = new KnowledgeSpace("Public", "test");
+        space.setVisibility("public");
+        ReflectionTestUtils.setField(space, "id", "space-001");
+        when(spaceRepo.findById("space-001")).thenReturn(Optional.of(space));
+        when(memberRepo.findBySpaceIdAndUserId("space-001", "user-001"))
+                .thenReturn(Optional.of(new SpaceMember("space-001", "user-001", "denied")));
+
+        // D-06-1：denied 优先于 public
+        assertFalse(permissionService.canRead("space-001", "user-001"));
+        assertFalse(permissionService.canDiscover("space-001", "user-001"));
+        // 没有成员记录的其它用户仍可按 public 读取
+        when(memberRepo.findBySpaceIdAndUserId("space-001", "user-002"))
+                .thenReturn(Optional.empty());
+        assertTrue(permissionService.canRead("space-001", "user-002"));
     }
 
     @Test

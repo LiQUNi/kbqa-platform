@@ -1,0 +1,15 @@
+{
+  "kind" : "s5-counterexamples-after",
+  "observations" : [ {
+    "case" : "denied-discover",
+    "canDiscover" : false
+  }, {
+    "case" : "unknown-document",
+    "status" : 403,
+    "message" : "无权访问该文档"
+  }, {
+    "case" : "public+denied",
+    "canRead" : false,
+    "canDiscover" : false
+  } ]
+}

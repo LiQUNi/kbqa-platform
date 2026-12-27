@@ -188,16 +188,9 @@ public class KbQaController {
         if (!permissionService.canRead(spaceId, userId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权访问该知识空间");
         }
-        // Non-admin users can only view their own conversations
+        // Non-admin users can only view their own conversations (service 层统一校验)
         boolean isAdmin = permissionService.canAdmin(spaceId, userId);
-        List<KbMessage> messages = qaService.getMessages(spaceId, conversationId);
-        if (!isAdmin) {
-            boolean ownsConversation = messages.stream()
-                    .allMatch(m -> userId.equals(m.getUserId()));
-            if (!ownsConversation && !messages.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权查看他人会话");
-            }
-        }
+        List<KbMessage> messages = qaService.getMessagesForUser(spaceId, conversationId, userId, isAdmin);
         return messages.stream()
                 .map(m -> {
                     Map<String, Object> msg = new LinkedHashMap<>();
