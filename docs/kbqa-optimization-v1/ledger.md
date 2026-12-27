@@ -812,3 +812,108 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 
 - 172 条中 171 条通过、1 条（trav-022）存疑，已如实登记；不宣称“全部通过”。S1-AC-02/04 仍为部分覆盖（用户已查看 7 条），不记通过。
 - 下一动作：trav-022 已按用户决定结案，冻结数据不变；S1-C 实现基线沿用现冻结数据（HEAD 不变）。本轮仅 review-record.md、dataset-card.md、ledger.md 3 个文档变更，待用户决定是否本地提交；提交前不宣称已入库。
+
+<a id="cp-027"></a>
+## CP-027 CP-026 文档本地提交完成
+
+触发：用户“按显式清单本地 commit 并核验 SHA”，提交门执行后核验（同一停点）。本检查点为提交后补录，尚未入库。
+
+- 真实提交：02f2ba9ae6a9eb353e0f3317164530bbdea00803，父 cfba31ce1f6f344d0f9766aa8f28d481fd4c0771，分支 v1-s1-corpus-eval。
+- 文件范围：3 个，均 docs/kbqa-optimization-v1/ 下——eval/dataset-card.md、eval/review-record.md、ledger.md；79 插入 / 2 删除。
+- 门禁：显式 3 项 pathspec 暂存（未用 git add . / -A）；staged 名称=3、多余与缺失=0；`git diff --cached --check` 退出 0；敏感格式扫描命中 0；提交后 `git status` 干净。
+- 冻结数据：dev/holdout/qrels/split-manifest/evidence 未改，hash 不变。
+- 状态：HEAD=02f2ba9；未 push/merge/tag/deploy。trav-022 按用户决定保留不可答并补理由，已入库。
+- 追记：本 CP-027 自身是提交后补录，留在工作区，随下一次文档提交一起入库（不为自引用再提交、不 amend）。下一动作：可继续 S1-C，沿用现冻结数据。
+
+<a id="cp-028"></a>
+## CP-028 S1-C 工作卡收敛（指标实现 + 同协议未改造对照）
+
+触发：用户“你把 s1 剩下的都做完，除了人工审核”。范围据此收敛为 S1-AC-05（指标实现与手算可反证单测）与 S1-AC-06（同协议未改造对照重跑 + 可重放清单）；S1-AC-02/04（逐题人工复核，复核人 D-02=用户本人）明确排除，本批不因任何自动化结果改判，不把 AI 核对记作人工复核。
+
+### 授权与终点
+
+- 授权原文：“你把 s1 剩下的都做完，除了人工审核。”叠加此前阶段授权（S1+S2，含验收通过后本地提交、不 push/merge/tag/deploy）。预算上限沿用 S1 的 10 元、8 元停止阈值；本批为 memory 词法检索，实测 0 外部调用、0 成本。
+- 终点：AC-05/AC-06 有可复跑证据后写检查点、按显式清单暂存并本地提交；AC-02/04 保持“部分覆盖、不记通过”。
+
+### 现场
+
+- 仓库 d:/project/ai-agent，分支 v1-s1-corpus-eval，HEAD=02f2ba9ae6a9eb353e0f3317164530bbdea00803。
+- 开工时工作区仅 `docs/kbqa-optimization-v1/ledger.md` 未提交（CP-027 补录），本检查点追加其上；无暂存、无其他未跟踪文件。冻结数据 dev/holdout/qrels/protocol/evidence/split-manifest 未改。
+
+### 工作卡（具体文件清单）
+
+- 入口/调用链：`ProtocolEvalRunner`（新）→ `KnowledgeBaseService.searchChunks(spaceId, query, 5)`（未改造检索实现）→ memory 词法 `VectorStoreConfig.InMemoryVectorStore`；证据映射用 `ChunkEvidenceMatcher`（chunkIndex×400 字符窗口 vs evidence 行区间）；指标用 `RetrievalMetrics`。
+- 新增文件（仅此 6 个 main + 3 个 test + 4 个报告，见下）：`src/main/java/com/kbqa/eval/RetrievalMetrics.java`、`ProtocolCase.java`、`ProtocolEvidence.java`、`ProtocolDataset.java`（含 loader 与校验）、`ChunkEvidenceMatcher.java`、`ProtocolEvalRunner.java`；`src/test/java/com/kbqa/eval/RetrievalMetricsTest.java`、`ChunkEvidenceMatcherTest.java`、`ProtocolBaselineRunTest.java`；`docs/kbqa-optimization-v1/eval/baseline-s1-metrics-dev.jsonl`、`baseline-s1-metrics-holdout.jsonl`、`baseline-s1-metrics-report.md`、`baseline-s1-metrics-manifest.json`。
+- 兼容边界：不改 `EvalCase`/`EvalSetLoader`/`EvalRunner`/`EvalReport` 与旧 `eval/eval_set.jsonl` 路径；不改业务模块、pom、Prompt、检索参数、冻结数据、.env、在用库/卷。
+- 输入/输出：输入为冻结 protocol（K=5、s1-metrics-v1）、dev 133/holdout 46、qrels 181、evidence 73、corpus-manifest 16 文档；输出为逐题轨迹 JSONL、聚合报告、可重放 manifest（代码/数据哈希、检索组件与参数、查询拼接规则、播种顺序）。
+- 口径（显式，避免用相似度冒充命中）：chunk 命中证据 = 两者在原文件字符区间重叠长度/证据长度 ≥ 0.5；Recall/Precision/MRR/nDCG 按 §11；多跳完整覆盖按“≥2 条必需证据全部命中”，与 Recall 并列；旧 Hit@5 为文档级另报；零分母与 IDCG=0 排除并单列；不足 K 单列；多轮用例查询=各 turn 按换行拼接后单次 top5。
+- 数据 owner 与不变量：语料/qrels/证据为只读冻结输入，本批只读并校验 hash；发现不一致即阻塞，不改数据迎合指标。
+- 环境与隔离：单元测试（手算对照）与 `@DataJpaTest`（H2 内存库 + memory 向量库）本地运行；不启动现有 compose、不触在用实例；无外部模型调用。
+- 风险/退出：chunk 与证据映射若不成立（例如上传文本与证据行号不同源）会导致 Recall 失真——先做映射自检样例再跑全量；失败写阻塞检查点，不用 fake 或相似度顶替真实成绩。
+
+下一动作：实现指标类与 matcher → 手算单测 → 全量 dev/holdout 对照 → 写报告与 manifest → 更新 ledger。
+
+<a id="cp-029"></a>
+## CP-029 S1-C 完成：指标手算单测 + 同协议未改造对照（S1-AC-05/AC-06）
+
+触发：CP-028 工作卡实施完成，测试与产物已落盘（同一停点：实现、跑批、证据、判定合并记录）。
+
+### 实现与文件
+
+- 新增 main 6 个（均在 `src/main/java/com/kbqa/eval/`）：`RetrievalMetrics`（Recall/Precision/MRR/nDCG/多跳完整覆盖/P95）、`ChunkEvidenceMatcher`（证据行区间↔chunk 字符区间，重叠率≥0.5 判命中）、`ProtocolCase`、`ProtocolEvidence`、`ProtocolDataset`（加载即校验引用/qrels 一致性/语料 sha256）、`ProtocolEvalRunner`（播种、逐题检索、指标、JSONL/report/manifest）。
+- 新增 test 3 个：`RetrievalMetricsTest`（11 条手算对照）、`ChunkEvidenceMatcherTest`（5 条区间换算对照）、`ProtocolBaselineRunTest`（`@DataJpaTest` + H2 内存库 + memory 词法向量库，播种 6 空间后跑 dev+holdout，校验对齐与可复跑）。
+- 旧的 `EvalCase/EvalSetLoader/EvalRunner/EvalReport` 与 `eval/eval_set.jsonl` 路径零改动；pom 零改动；业务模块零改动。
+
+### 命令与结果
+
+- `mvn -Dtest="RetrievalMetricsTest,ChunkEvidenceMatcherTest,ProtocolBaselineRunTest" test` → Tests run 17, Failures 0, Errors 0, Skipped 0，BUILD SUCCESS。
+- 受影响回归 `mvn -Dtest="Eval*Test,KnowledgeBaseServiceTest,InMemoryVectorStoreTest" test` → 31 通过，0 失败，BUILD SUCCESS。
+- 环境：`src/test/resources/application.yml` 的 H2 内存库 + `VectorStoreConfig.InMemoryVectorStore`（词法、无 embedding）；不启动 Web、不加载 .env、无外部模型调用；成本 0 元、外部调用 0 次。
+- 对齐自检：34 个 chunk（活跃 32 + release 历史版本 2）逐个断言“库内 chunk 文本 == 原文对应字符区间”，全部通过；证明窗口参数（500/100）与编码未漂移。
+
+### S1-AC-05 判定：PASS
+
+- 手算对照覆盖协议要求的全部反例：零分母（`recallAtK`/`ndcgAtK` 直接抛错，不静默记 0）、同一 chunkId 重复（去重且后续排名前移）、多跳缺一证据（不完整、Recall=0.5）、IDCG=0、命中在 K 之外不计、不足 K 仍以 K 为 Precision 分母、MRR 未中为 0、P95 nearest-rank（n=20→第 19 项）。
+- 手算在实现过程中反证出 1 个真实缺陷：同一 chunk 覆盖多条证据时原先叠加多份增益，导致 trav-007 的 nDCG=1.0614>1。已改为“一个 chunk 占一个排名、取首次覆盖证据的最大 grade”，并补单测钉住 nDCG≤1。
+- 独立复算（不依赖被测代码）：`ev-refund-004` 行区间 24–32 → 字符 [376,586)，与 chunk0 [0,500) 重叠 0.5905、chunk1 [400,900) 重叠 0.8857，与轨迹一致。
+
+### S1-AC-06 判定：PASS
+
+同协议（`s1-metrics-v1`、K=5）未改造检索对照，产物在 `docs/kbqa-optimization-v1/eval/`：
+
+| 产物 | sha256（本次运行） |
+|---|---|
+| baseline-s1-metrics-dev.jsonl | 274f5e12d62105de7ababe0e2815f6d75dc2e4de8e282ec40dd17aebe2fd785b |
+| baseline-s1-metrics-holdout.jsonl | fc48a3fcc89ff16a798328a336a3cd081bbcfa8a9eb5f23d10a38fdadc5d87d9 |
+| baseline-s1-metrics-report.md | bc7b92c31ed170286d17ac6aa730a1323ced5c8852cdad4d33e1d250396a8709 |
+| baseline-s1-metrics-manifest.json | 37e439ac9bf63ecfa59e74954818facf64086001699e090b2784df267b6457c8 |
+
+实测（未改造 memory 词法检索，未做任何调参）：
+
+| 指标 | dev（133 例，可答 123） | holdout（46 例，可答 41） |
+|---|---|---|
+| Recall@5 | 0.9959 | 1.0000 |
+| Precision@5 | 0.2390 | 0.2585 |
+| MRR@5 | 0.9424 | 0.8841 |
+| nDCG@5 | 0.9347 | 0.8828 |
+| 旧 Hit@5（文档级，另报） | 1.0000 | 1.0000 |
+| 多跳完整覆盖 | 11/12 | 4/4 |
+| 零分母/IDCG=0 排除 | 10 | 5 |
+| 检索结果不足 K 的请求 | 45 | 20 |
+| P95 延迟 | 8ms（n=133） | 4ms（n=46） |
+
+- 可重放 manifest 记录：协议/数据集版本、K、检索组件（vectorstore=memory-lexical、embeddingModel=none、prompt=none）、chunk 参数、命中口径与阈值、nDCG 归属规则、多轮拼接规则、6 个空间按协议顺序的 seedDocKeys 及每份文档 chunk 数、7 个数据文件 sha256、8 个代码文件 sha256、externalCalls=0、costMicros=0。数据 hash 与 CP-023 冻结值一致（dev 30b657b5…c40c43、holdout acc307b7…e6fd55）。
+- 可复跑：同一环境内重跑 dev，Recall/Precision/MRR/nDCG/有命中用例数完全一致（测试断言）；复跑命令 `mvn -Dtest=ProtocolBaselineRunTest test`。
+
+### 口径与限制（不掩饰）
+
+- 命中不靠相似度：chunk 原文字符区间与证据行区间的重叠长度÷证据长度≥0.5；nDCG 一个 chunk 一个排名。
+- 每个空间仅 2–13 个 chunk，K=5 覆盖比例高；Recall 偏高达 0.996–1.0 主要来自语料规模小与查询-原文词面重合，**不代表语义检索能力，也不是优化后的目标值**。Precision@5 仅 0.24–0.26，说明 top-5 里多数 chunk 不相关。
+- memory 向量库同分并列顺序取决于哈希表遍历；报告记录的是本次实际轨迹，未做美化。
+
+### 验收与现场
+
+- S1-AC-05 PASS、S1-AC-06 PASS；S1-AC-01/03 维持 PASS（CP-022）。
+- S1-AC-02/04 仍为**部分覆盖，不记通过**：人工逐题复核属用户本人（D-02），本批自动化结果不替代人工，也不把“用户已查看 7 条”改写为通过。
+- 现场：分支 v1-s1-corpus-eval，HEAD=02f2ba9；工作区 modified=ledger.md（含 CP-028/CP-029），untracked=上述 13 个新文件（6 main + 3 test + 4 报告）；冻结数据、pom、业务代码未改；未暂存、未提交、未 push。
+- 状态：READY_TO_COMMIT。下一动作：按显式清单暂存 14 个文件（13 新增 + ledger），核查 staged 清单/diff --check/stat 与敏感内容后本地提交并核验 SHA；不 push/merge/tag/deploy。

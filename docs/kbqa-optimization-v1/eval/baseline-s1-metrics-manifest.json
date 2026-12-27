@@ -1,0 +1,150 @@
+{
+  "generatedAt" : "2026-12-27T11:49:53.731995Z",
+  "protocolVersion" : "s1-metrics-v1",
+  "datasetVersion" : "s1.0",
+  "k" : 5,
+  "retrieval" : {
+    "vectorStore" : "memory-lexical",
+    "embeddingModel" : "none",
+    "prompt" : "none",
+    "topK" : 5,
+    "chunkSize" : 500,
+    "chunkOverlap" : 100,
+    "hitRule" : "char-offset-overlap",
+    "minOverlapRatio" : 0.5,
+    "ndcgAttribution" : "one chunk per rank; max grade among newly covered evidence; evidence credited once",
+    "multiTurnQuery" : "turns joined by \\n, single top-K retrieval",
+    "p95" : "nearest-rank over all executed queries"
+  },
+  "spaces" : [ {
+    "spaceKey" : "travel",
+    "spaceName" : "eval-travel",
+    "seedDocKeys" : [ "travel-ota/refund-change-policy-v2/refund-change-policy", "travel-ota/customer-service-escalation", "travel-ota/regulatory-baseline", "ops/ticket-change-and-name-correction", "ops/hotel-cancellation-guarantee" ],
+    "documents" : [ {
+      "docKey" : "travel-ota/refund-change-policy-v2/refund-change-policy",
+      "path" : "docs/demo-data/travel-ota/refund-change-policy-v2/refund-change-policy.md",
+      "sha256" : "ed563fee93d34ae21296c84a9abbb4b88a52ef25534c3fa72490678f608efff9",
+      "activeVersionChunkCount" : 3
+    }, {
+      "docKey" : "travel-ota/customer-service-escalation",
+      "path" : "docs/demo-data/travel-ota/customer-service-escalation.md",
+      "sha256" : "f50bc8f1e0e652c816d7e94ecb3e49ef5f77210262c7aa3f2567174f11fcc807",
+      "activeVersionChunkCount" : 2
+    }, {
+      "docKey" : "travel-ota/regulatory-baseline",
+      "path" : "docs/demo-data/travel-ota/regulatory-baseline.md",
+      "sha256" : "1bc46e2a00c25a229a80e12286015873b8f17dc9ec46957787192149aa1e0103",
+      "activeVersionChunkCount" : 4
+    }, {
+      "docKey" : "ops/ticket-change-and-name-correction",
+      "path" : "docs/kbqa-optimization-v1/data/corpus/ticket-change-and-name-correction.md",
+      "sha256" : "038d7b4a5bc2c5ef7c55af0abfd186d102524902e8fa7e8e78a30739228a8142",
+      "activeVersionChunkCount" : 2
+    }, {
+      "docKey" : "ops/hotel-cancellation-guarantee",
+      "path" : "docs/kbqa-optimization-v1/data/corpus/hotel-cancellation-guarantee.md",
+      "sha256" : "a03a9928858310782377d56a4e357e66fa82a63e736e15d1c61d27cb1081c4d8",
+      "activeVersionChunkCount" : 2
+    } ]
+  }, {
+    "spaceKey" : "ops",
+    "spaceName" : "eval-ops",
+    "seedDocKeys" : [ "ops/baggage-and-oversale", "ops/invoice-and-settlement", "ops/quality-audit-and-recording", "ops/privacy-data-request" ],
+    "documents" : [ {
+      "docKey" : "ops/baggage-and-oversale",
+      "path" : "docs/kbqa-optimization-v1/data/corpus/baggage-and-oversale.md",
+      "sha256" : "e07e158c1899d4c27085d46b28df61a3b47087a33801d8bea036797cff70bf0a",
+      "activeVersionChunkCount" : 3
+    }, {
+      "docKey" : "ops/invoice-and-settlement",
+      "path" : "docs/kbqa-optimization-v1/data/corpus/invoice-and-settlement.md",
+      "sha256" : "fdafa6365572fed4480ff08870e79320bfde7e4c752f43d2def4e697c39a8884",
+      "activeVersionChunkCount" : 2
+    }, {
+      "docKey" : "ops/quality-audit-and-recording",
+      "path" : "docs/kbqa-optimization-v1/data/corpus/quality-audit-and-recording.md",
+      "sha256" : "5280d7fe9f4275d8a23ceed0306f73621b2bbee94a290b9a54ec54378f861b4d",
+      "activeVersionChunkCount" : 1
+    }, {
+      "docKey" : "ops/privacy-data-request",
+      "path" : "docs/kbqa-optimization-v1/data/corpus/privacy-data-request.md",
+      "sha256" : "6036dd802342328939b5cbcdc49d20599a630bb1fc2d3232162705826980a327",
+      "activeVersionChunkCount" : 2
+    } ]
+  }, {
+    "spaceKey" : "member",
+    "spaceName" : "eval-member",
+    "seedDocKeys" : [ "ops/loyalty-and-coupon" ],
+    "documents" : [ {
+      "docKey" : "ops/loyalty-and-coupon",
+      "path" : "docs/kbqa-optimization-v1/data/corpus/loyalty-and-coupon.md",
+      "sha256" : "189710b6a696349d53611741d4ad7e779a24e2d79c25ae279d809735583eec36",
+      "activeVersionChunkCount" : 2
+    } ]
+  }, {
+    "spaceKey" : "service",
+    "spaceName" : "eval-service",
+    "seedDocKeys" : [ "ops/special-passenger-service", "ops/insurance-and-visa-assist" ],
+    "documents" : [ {
+      "docKey" : "ops/special-passenger-service",
+      "path" : "docs/kbqa-optimization-v1/data/corpus/special-passenger-service.md",
+      "sha256" : "9981f616e59bc89593021ab2c4ca7d7461d71ef8bb7fbd7a62d50614750c567b",
+      "activeVersionChunkCount" : 2
+    }, {
+      "docKey" : "ops/insurance-and-visa-assist",
+      "path" : "docs/kbqa-optimization-v1/data/corpus/insurance-and-visa-assist.md",
+      "sha256" : "d785987d334a11aeb1f5e9da6de04c6561bd1c8b659ae9520535108efe5485a2",
+      "activeVersionChunkCount" : 2
+    } ]
+  }, {
+    "spaceKey" : "release",
+    "spaceName" : "eval-release-v2",
+    "seedDocKeys" : [ "release-manual-v1/release-manual", "release-manual-v2/release-manual" ],
+    "documents" : [ {
+      "docKey" : "release-manual-v1/release-manual",
+      "path" : "docs/demo-data/release-manual-v1/release-manual.md",
+      "sha256" : "658ea7539467c74ab31b1ca8c146889ce52d379bb55934a842c4f4b8fadf49b5",
+      "activeVersionChunkCount" : 2
+    }, {
+      "docKey" : "release-manual-v2/release-manual",
+      "path" : "docs/demo-data/release-manual-v2/release-manual.md",
+      "sha256" : "2e30f4f3aa3d219aae3444d266f508001a5a7d58aa89e7f001d44cb4fc8a3acc",
+      "activeVersionChunkCount" : 2
+    } ]
+  }, {
+    "spaceKey" : "handbook",
+    "spaceName" : "eval-handbook",
+    "seedDocKeys" : [ "employee-handbook" ],
+    "documents" : [ {
+      "docKey" : "employee-handbook",
+      "path" : "docs/demo-data/employee-handbook.md",
+      "sha256" : "6ae934675a36b44cfefe3505e43fdb2df74648b34498f047ae9703ee90e9d3b8",
+      "activeVersionChunkCount" : 3
+    } ]
+  } ],
+  "caseCounts" : {
+    "dev" : 133,
+    "holdout" : 46
+  },
+  "dataFiles" : {
+    "eval/qrels.jsonl" : "922d9637d9f83b7a9bc60bb8c9c6909e603ca6c73abe8537727f5e98550c6892",
+    "eval/protocol.json" : "275755f0dac5bcc249f87e330f2eab3b0c17bc4b334e3c56e381b70c159e9023",
+    "eval/evidence.jsonl" : "4f8ae95a1b0cc087950d2283bded66299883d7c6904b14f636e7c6cbbcf772f8",
+    "corpus-manifest.json" : "aa9c6782172ae1d4634576ad8f69781a44f16b2be3f7acdb2f6f8efbb5d6fb5b",
+    "eval/dev.jsonl" : "30b657b56465ed984b2657ed15aa86b448dd4fe2c82e402ae7579e33c6640c43",
+    "eval/split-manifest.json" : "1a3135a1cde1c2e85cc59eb1f477d2dcaa42b9b99c9ff61d25988dd85b249f3a",
+    "eval/holdout.jsonl" : "acc307b7a526125388f7f0ccf408921d6ac03db3337a13761c71acaa62e6fd55"
+  },
+  "codeFiles" : {
+    "src/main/java/com/kbqa/eval/RetrievalMetrics.java" : "39b4b0e78d20d9017f0104b16d1876e3853eea65645303f9975b198186b822af",
+    "src/main/java/com/kbqa/eval/ProtocolCase.java" : "c0280ffe30d3579a1861a1a4e75954a7a8622d1431a929ec982b6f16a1302989",
+    "src/main/java/com/kbqa/eval/ProtocolEvidence.java" : "86b4abf3c189789f7c71f87662128f29c82d147cce3c553c852606b7a43866f5",
+    "src/main/java/com/kbqa/eval/ProtocolDataset.java" : "f9d3330b3c275614e55d8d809085eb8cc715117bed3efac178263ec11f6386f3",
+    "src/main/java/com/kbqa/eval/ChunkEvidenceMatcher.java" : "6b3cf86bcac4c0668d464b022df928b62e1ad54aa478e9966c8eaa1299c22c0d",
+    "src/main/java/com/kbqa/eval/ProtocolEvalRunner.java" : "685e039aea4971c436ca3015661d584900e2bc60c9e135951a070b16674d3203",
+    "src/main/java/com/kbqa/kb/KnowledgeBaseService.java" : "0c1a7583740f3f48f650fc16ff1286faeccd7d00d359f783b7d4c3225e1e248a",
+    "src/main/java/com/kbqa/config/VectorStoreConfig.java" : "fe21b09012a015ec6c55ae00b7d27afeec46008cbe91d183b8ea01eafb12f986"
+  },
+  "externalCalls" : 0,
+  "costMicros" : 0
+}
