@@ -1,0 +1,2 @@
+chat:memory:55673072-ff3c-47f5-a949-6509d3af7763::s0-redis
+chat:conversations:index

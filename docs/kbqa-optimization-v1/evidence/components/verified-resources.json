@@ -1,0 +1,78 @@
+{
+  "runId": "s0-20261227-131034",
+  "resources": [
+    {
+      "component": "qdrant",
+      "id": "85b2238845b3a23bceeee060f9fbec81233a12b171d7cf9fc2b4c724c48566a8",
+      "name": "s0-20261227-131034-qdrant",
+      "owner": "s0-20261227-131034",
+      "status": "running",
+      "image": "sha256:688a2aad51c5d5321b475f797ba54d706c712988b80a20d4a56bc70b321f3649",
+      "ports": {
+        "6333/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "62620"
+          }
+        ],
+        "6334/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "62619"
+          }
+        ]
+      },
+      "tmpfs": {
+        "/qdrant/storage": "rw,size=256m"
+      },
+      "mounts": [],
+      "memoryBytes": 536870912,
+      "nanoCpus": 1000000000
+    },
+    {
+      "component": "redis",
+      "id": "03f6871fdf5a12e2746841317b27b822e904abacb99e4d9110dee059f22c2f16",
+      "name": "s0-20261227-131034-redis",
+      "owner": "s0-20261227-131034",
+      "status": "running",
+      "image": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "ports": {
+        "6379/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "62621"
+          }
+        ]
+      },
+      "tmpfs": {
+        "/data": "rw,size=32m"
+      },
+      "mounts": [],
+      "memoryBytes": 134217728,
+      "nanoCpus": 500000000
+    },
+    {
+      "component": "mysql",
+      "id": "9c2ccf5599296620bfb872ff6f42b964d37d9d92516e5a6282ef35ad6ac09c1e",
+      "name": "s0-20261227-131034-mysql",
+      "owner": "s0-20261227-131034",
+      "status": "running",
+      "image": "sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378",
+      "ports": {
+        "3306/tcp": [
+          {
+            "HostIp": "127.0.0.1",
+            "HostPort": "62622"
+          }
+        ]
+      },
+      "tmpfs": {
+        "/var/lib/mysql": "rw,size=512m"
+      },
+      "mounts": [],
+      "memoryBytes": 1073741824,
+      "nanoCpus": 1000000000
+    }
+  ],
+  "capturedAt": "2026-12-27T05:18:22.9327454Z"
+}

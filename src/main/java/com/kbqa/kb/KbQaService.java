@@ -10,6 +10,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.*;
 
@@ -66,14 +68,24 @@ public class KbQaService {
             throw new IllegalArgumentException("userId 不能为空");
         }
 
-        // Save user message before retrieval
+        if (conversationId == null || conversationId.isBlank()) {
+            throw new IllegalArgumentException("conversationId 不能为空");
+        }
+        if (messageRepo.existsByConversationIdAndSpaceIdNot(conversationId, spaceId)
+                || messageRepo.existsByConversationIdAndUserIdNot(conversationId, userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权使用该会话");
+        }
+        // Scope the query itself as well: concurrent first writes must not mix histories.
+        List<KbMessage> history = messageRepo.findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc(
+                spaceId, conversationId, userId);
+
+        // Save user message only after the ownership check.
         String userMessageId = UUID.randomUUID().toString();
         KbMessage userMsg = new KbMessage(spaceId, conversationId, userMessageId, userId,
                 "user", question, null, null);
         messageRepo.save(userMsg);
 
         // Read conversation history for multi-turn context (last 10 messages, excluding failed assistant responses)
-        List<KbMessage> history = messageRepo.findByConversationIdOrderByCreatedAtAsc(conversationId);
         List<KbMessage> recentHistory = history.stream()
                 .filter(m -> !"assistant".equals(m.getRole()) || (m.getContent() != null && !m.getContent().isBlank()
                         && !m.getContent().startsWith("回答生成失败")))
@@ -149,8 +161,11 @@ public class KbQaService {
         return new QaResult(messageId, answer, citations, confidence, topScore, conversationId);
     }
 
-    public List<KbMessage> getMessages(String conversationId) {
-        return messageRepo.findByConversationIdOrderByCreatedAtAsc(conversationId);
+    public List<KbMessage> getMessages(String spaceId, String conversationId) {
+        if (messageRepo.existsByConversationIdAndSpaceIdNot(conversationId, spaceId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权访问该会话");
+        }
+        return messageRepo.findBySpaceIdAndConversationIdOrderByCreatedAtAsc(spaceId, conversationId);
     }
 
     @Transactional

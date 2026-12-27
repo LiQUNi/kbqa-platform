@@ -1,0 +1,32 @@
+{
+  "start": "2026-12-27T07:06:41.738Z",
+  "end": "2026-12-27T07:08:41.786Z",
+  "mavenVersion": "3.9.16",
+  "launcher": "direct JVM, same wrapper distribution",
+  "args": [
+    "-Dmaven.multiModuleProjectDirectory=D:\\CodexData\\kbqa-runs\\repair-post-20261227-150153",
+    "-Dmaven.home=C:\\Users\\l\\.m2\\wrapper\\dists\\apache-maven-3.9.16\\0daed3be3ebd1c706f0e69e8b07c6b73f5cc4ea3dfce72a8d0ec2e849ca2ddb0",
+    "-Dclassworlds.conf=C:\\Users\\l\\.m2\\wrapper\\dists\\apache-maven-3.9.16\\0daed3be3ebd1c706f0e69e8b07c6b73f5cc4ea3dfce72a8d0ec2e849ca2ddb0\\bin\\m2.conf",
+    "-classpath",
+    "C:\\Users\\l\\.m2\\wrapper\\dists\\apache-maven-3.9.16\\0daed3be3ebd1c706f0e69e8b07c6b73f5cc4ea3dfce72a8d0ec2e849ca2ddb0\\boot\\plexus-classworlds-2.11.0.jar",
+    "org.codehaus.plexus.classworlds.launcher.Launcher",
+    "-B",
+    "test",
+    "--no-transfer-progress",
+    "-DargLine=-Xmx1024m",
+    "-Dprobe.provider.usage=false",
+    "-Dprobe.tool.trace=false",
+    "-Dqdrant.it=false",
+    "-Dtest=S0MinimalRepairTest",
+    "-Ds0.qdrant.port=52361",
+    "-Ds0.db.url=jdbc:mysql://127.0.0.1:52374/kbqa_s0?useSSL=false&allowPublicKeyRetrieval=true",
+    "-Ds0.db.driver=com.mysql.cj.jdbc.Driver",
+    "-Ds0.db.user=s0user",
+    "-Ds0.db.password=s0-synthetic-db",
+    "-Ds0.evidence=D:/project/ai-agent/docs/kbqa-optimization-v1/repair/evidence/verify-current-repair"
+  ],
+  "code": 0,
+  "signal": null,
+  "buildSuccessMarker": true,
+  "credentials": "synthetic only"
+}

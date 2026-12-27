@@ -1,0 +1,24 @@
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import {execFileSync} from 'node:child_process';
+const root=path.resolve('.'),version=path.join(root,'docs/kbqa-optimization-v1');
+if(!fs.existsSync(path.join(version,'evidence/live-proxy-attempt2/closed.json')))throw Error('Snapshot only after observer exit and proxy closure');
+const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+const git=args=>execFileSync('git',args,{encoding:'utf8',windowsHide:true});
+const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(dir,x.name)):[path.join(dir,x.name)]);
+const rel=file=>path.relative(version,file).replaceAll('\\','/');
+const self='baseline/artifact-hashes.sha256',inventory='baseline/worktree-inventory.json';
+const excluded=new Set(['ledger.md','README.md',self,inventory]);
+const rows=walk(version).filter(file=>!excluded.has(rel(file))).sort().map(file=>sha(fs.readFileSync(file))+'  '+rel(file));
+fs.writeFileSync(path.join(version,self),rows.join('\n')+'\n');
+const allowed=['docs/kbqa-optimization-v1/','src/main/java/com/kbqa/kb/KbQaController.java','src/main/java/com/kbqa/kb/KbQaService.java','src/main/java/com/kbqa/kb/KnowledgeBaseService.java','src/main/java/com/kbqa/kb/repository/DocumentRepository.java','src/main/java/com/kbqa/kb/repository/KbMessageRepository.java','src/test/java/com/kbqa/kb/KbQaServiceTest.java','src/test/java/com/kbqa/kb/KnowledgeBaseServiceTest.java','src/test/java/com/kbqa/kb/S0MinimalRepairTest.java'];
+const state=git(['status','--porcelain=v1','--untracked-files=all']).trimEnd().split(/\r?\n/).filter(Boolean).map(line=>{
+  const status=line.slice(0,2),name=line.slice(3),absolute=path.join(root,name),relative=path.relative(version,absolute).replaceAll('\\','/');
+  if(!allowed.some(prefix=>name.startsWith(prefix)))throw Error('Out-of-scope change: '+name);
+  const inNamespace=name.startsWith('docs/kbqa-optimization-v1/');
+  return {status,path:name,sha256:inNamespace&&excluded.has(relative)?null:sha(fs.readFileSync(absolute)),hashOmissionReason:inNamespace&&excluded.has(relative)?'self-referential checkpoint/index file':null};
+});
+if(!state.some(x=>x.path.endsWith(inventory)))state.push({status:'??',path:'docs/kbqa-optimization-v1/'+inventory,sha256:null,hashOmissionReason:'this inventory file'});
+const business=git(['diff','--binary','--','src','pom.xml','scripts','eval','docker-compose.yml']);
+const result={at:new Date().toISOString(),branch:git(['branch','--show-current']).trim(),head:git(['rev-parse','HEAD']).trim(),staged:git(['diff','--cached','--name-only']).trim().split(/\r?\n/).filter(Boolean),businessDiffSha256:sha(Buffer.from(business)),businessDiffPaths:git(['diff','--name-only','--','src','pom.xml','scripts','eval','docker-compose.yml']).trim().split(/\r?\n/).filter(Boolean),businessSourceDiffEmpty:business.length===0,artifactHashCount:rows.length,scope:'CP-011 authorized KI-01..KI-05 source repair plus this S0 document/evidence namespace; no other business paths',checkpointExclusions:[...excluded],files:state};
+if(result.staged.length)throw Error('Unexpected staged files');
+fs.writeFileSync(path.join(version,inventory),JSON.stringify(result,null,2));
+console.log(JSON.stringify({artifactHashes:rows.length,workingTreeFiles:state.length,inventorySha256:sha(fs.readFileSync(path.join(version,inventory))),businessDiffEmpty:result.businessSourceDiffEmpty}));

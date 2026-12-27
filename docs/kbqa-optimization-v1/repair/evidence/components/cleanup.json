@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-27T06:45:18.5105567Z",
+  "owner": "s0-20261227-143101",
+  "removedIds": [
+    "139c786acf5d87e7a436cd3329ff80157f29a746f689006a91515d7d25114d01",
+    "9be1a242efc6f1a691ece631fdea6e237034a37bd5766ce509240728cb6ac154",
+    "f83819b2e25124c97bd215054d2f2dd9d4c95607ef6adf38782349278574d8a1"
+  ],
+  "removedNetworks": [
+    "s0-20261227-143101-internal",
+    "s0-20261227-143101-host"
+  ],
+  "volumesRemoved": 0,
+  "existingResourcesTouched": false
+}

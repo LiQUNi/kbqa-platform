@@ -1,0 +1,9 @@
+{
+  "base": "http://127.0.0.1:56853",
+  "pid": 29928,
+  "heapLimitMiB": 512,
+  "model": "local fake only",
+  "mysqlOwner": "s0-20261227-150244",
+  "redisOwner": "s0-20261227-150244",
+  "sourceVariant": "post-KI01-KI05-repair"
+}

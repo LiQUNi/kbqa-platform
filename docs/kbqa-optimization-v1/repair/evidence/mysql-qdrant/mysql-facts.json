@@ -1,0 +1,110 @@
+{
+  "connection" : [ {
+    "db" : "kbqa_s0",
+    "account" : "s0user@%",
+    "serverVersion" : "8.4.13",
+    "isolationLevel" : "REPEATABLE-READ"
+  } ],
+  "tables" : [ {
+    "TABLE_NAME" : "app_user"
+  }, {
+    "TABLE_NAME" : "kb_chunk"
+  }, {
+    "TABLE_NAME" : "kb_citation"
+  }, {
+    "TABLE_NAME" : "kb_document"
+  }, {
+    "TABLE_NAME" : "kb_document_version"
+  }, {
+    "TABLE_NAME" : "kb_feedback"
+  }, {
+    "TABLE_NAME" : "kb_message"
+  }, {
+    "TABLE_NAME" : "kb_permission_rule"
+  }, {
+    "TABLE_NAME" : "kb_space"
+  }, {
+    "TABLE_NAME" : "kb_space_member"
+  }, {
+    "TABLE_NAME" : "llm_usage_record"
+  }, {
+    "TABLE_NAME" : "model_route_config"
+  }, {
+    "TABLE_NAME" : "prompt_template"
+  } ],
+  "constraints" : [ {
+    "TABLE_NAME" : "app_user",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "app_user",
+    "CONSTRAINT_TYPE" : "UNIQUE",
+    "CONSTRAINT_NAME" : "UK3k4cplvh82srueuttfkwnylq0"
+  }, {
+    "TABLE_NAME" : "kb_chunk",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "kb_citation",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "kb_document",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "kb_document",
+    "CONSTRAINT_TYPE" : "UNIQUE",
+    "CONSTRAINT_NAME" : "uk_kb_document_space_filename"
+  }, {
+    "TABLE_NAME" : "kb_document_version",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "kb_document_version",
+    "CONSTRAINT_TYPE" : "UNIQUE",
+    "CONSTRAINT_NAME" : "uk_kb_document_version"
+  }, {
+    "TABLE_NAME" : "kb_feedback",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "kb_message",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "kb_permission_rule",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "kb_space",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "kb_space_member",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "llm_usage_record",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "model_route_config",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "model_route_config",
+    "CONSTRAINT_TYPE" : "UNIQUE",
+    "CONSTRAINT_NAME" : "uk_route_key"
+  }, {
+    "TABLE_NAME" : "prompt_template",
+    "CONSTRAINT_TYPE" : "PRIMARY KEY",
+    "CONSTRAINT_NAME" : "PRIMARY"
+  }, {
+    "TABLE_NAME" : "prompt_template",
+    "CONSTRAINT_TYPE" : "UNIQUE",
+    "CONSTRAINT_NAME" : "uk_prompt_key_version"
+  } ],
+  "duplicateActiveDocuments" : [ ],
+  "liveModels" : "none; mocked gateway and deterministic synthetic embedding"
+}

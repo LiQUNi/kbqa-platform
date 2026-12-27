@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-27T07:20:18.0180673Z",
+  "base": "fbaf129126d2351cfac40422e10085f36ce71864",
+  "branch": "v1-s0-baseline",
+  "authorizedScope": "CP-011 KI-01..KI-05 minimal repair",
+  "files": [
+    {
+      "path": "src/main/java/com/kbqa/kb/KbQaController.java",
+      "sha256": "056b52edcff51d1fe6dafa359233366be5b7430a6ce308437b8a1869b6238ef2"
+    },
+    {
+      "path": "src/main/java/com/kbqa/kb/KbQaService.java",
+      "sha256": "3b2160b152d079403047c2b1a6b1746d33e57ac11941b2e397b3c8e08ebaa0e8"
+    },
+    {
+      "path": "src/main/java/com/kbqa/kb/KnowledgeBaseService.java",
+      "sha256": "0c1a7583740f3f48f650fc16ff1286faeccd7d00d359f783b7d4c3225e1e248a"
+    },
+    {
+      "path": "src/main/java/com/kbqa/kb/repository/DocumentRepository.java",
+      "sha256": "5557a000c5965ec5af1ae9d17ea2a195740a5af5be56027a3c44d0ee38887215"
+    },
+    {
+      "path": "src/main/java/com/kbqa/kb/repository/KbMessageRepository.java",
+      "sha256": "82e4b8aa111c2d388ed6ccdb2738bd333f42efdd055d149d06b7e6280cdfbf45"
+    },
+    {
+      "path": "src/test/java/com/kbqa/kb/KbQaServiceTest.java",
+      "sha256": "e1ffea8955e2464bde64357551f795792113ab8367a74b33a8ca419d1b1eae2a"
+    },
+    {
+      "path": "src/test/java/com/kbqa/kb/KnowledgeBaseServiceTest.java",
+      "sha256": "65cca01f36073c6576e2c1844dabdb99353fe452d04c68d31dd49dd4bb1a4660"
+    },
+    {
+      "path": "src/test/java/com/kbqa/kb/S0MinimalRepairTest.java",
+      "sha256": "4718357d79dfc9e7c9d69db1b89340b52fec76179b6365f90b744654a560e109"
+    }
+  ],
+  "businessDiffSha256": "7821f095804d9dbe9976db0a3ffe3ec2174ea12be997df78437b944fed77bd30",
+  "inputSnapshot": "repair/evidence/final/source-inputs.sha256",
+  "liveCallsAddedThisRun": 0,
+  "cumulativeLiveConservativeCny": 6.780012
+}

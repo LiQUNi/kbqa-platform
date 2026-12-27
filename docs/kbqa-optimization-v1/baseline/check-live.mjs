@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const dir=process.argv[2];
+const ready=JSON.parse(fs.readFileSync(path.join(dir,'ready.json'),'utf8').replace(/^\uFEFF/,''));
+const response=await fetch(ready.baseUrl+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'deepseek-v4-flash',max_tokens:64,messages:[{role:'user',content:'请只回答：收到。'}],temperature:0}),signal:AbortSignal.timeout(35000)});
+const data=await response.json();
+const state=await (await fetch(ready.baseUrl+'/s0/status')).json();
+const result={at:new Date().toISOString(),purpose:'bounded credential/usage canary; not a quality sample',status:response.status,responseModel:data.model??null,usage:data.usage??null,finishReason:data.choices?.[0]?.finish_reason??null,state};
+fs.writeFileSync(path.join(dir,'canary.json'),JSON.stringify(result,null,2));
+console.log(JSON.stringify(result));
+if(response.status!==200||state.halted) process.exitCode=1;

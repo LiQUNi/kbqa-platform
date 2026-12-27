@@ -156,7 +156,7 @@ public class KbQaController {
         }
         // Non-admin users can only view their own conversations
         boolean isAdmin = permissionService.canAdmin(spaceId, userId);
-        List<KbMessage> messages = qaService.getMessages(conversationId);
+        List<KbMessage> messages = qaService.getMessages(spaceId, conversationId);
         if (!isAdmin) {
             boolean ownsConversation = messages.stream()
                     .allMatch(m -> userId.equals(m.getUserId()));

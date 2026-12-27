@@ -1,0 +1,18 @@
+{
+  "evidenceKind" : "original Spring-proxied transactional service + real isolated H2/JPA + faulting vector adapter; not MySQL concurrency proof",
+  "KI-03" : {
+    "activeAfterFailedIndex" : true,
+    "invariantPass" : false,
+    "parseStatus" : "ready"
+  },
+  "KI-04" : {
+    "invariantPass" : false,
+    "oldDbActiveBeforeRollback" : false,
+    "staleCandidates" : 1
+  },
+  "KI-05" : {
+    "rollbackActiveAfterFailedReindex" : true,
+    "versionNo" : 1,
+    "invariantPass" : false
+  }
+}

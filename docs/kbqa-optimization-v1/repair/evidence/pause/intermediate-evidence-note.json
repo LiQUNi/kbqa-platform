@@ -1,0 +1,3 @@
+{
+  "note": "Intermediate final-components capture has no complete build marker/final XML provenance; do not count it as acceptance. Use accepted-components (26 tests before last small adjustment) and release-verify (current final source). No new tests launched during pause."
+}

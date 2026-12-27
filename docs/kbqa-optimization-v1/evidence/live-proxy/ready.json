@@ -1,0 +1,13 @@
+{
+  "mode": "live",
+  "limitCny": 10,
+  "safetyThresholdCny": 9,
+  "accountedPeakOrReservedCny": 0,
+  "pendingCny": 0,
+  "halted": false,
+  "requestCount": 0,
+  "tariffSource": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "amountKind": "provider-usage-at-conservative-peak-tariff-not-invoice",
+  "pid": 20008,
+  "baseUrl": "http://127.0.0.1:62754"
+}

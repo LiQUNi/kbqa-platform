@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-27T06:45:14.6109854Z",
+  "userRequest": "停，你做到哪一部分了，先更新好，写好交接",
+  "stopped": [
+    {
+      "pid": 25188,
+      "name": "node.exe",
+      "action": "fake proxy stopped",
+      "mode": "fake"
+    }
+  ],
+  "newLiveCalls": 0
+}

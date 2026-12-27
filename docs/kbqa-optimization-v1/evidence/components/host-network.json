@@ -1,0 +1,6 @@
+{
+  "network": "s0-20261227-131034-host",
+  "id": "87bae08bf090ecacb0a9345050c617505f1bade8691a6d583fbcf8a659a5e0f1",
+  "reason": "Docker internal-only bridge did not publish host ports; dedicated host-access bridge, egress masquerade disabled",
+  "runId": "s0-20261227-131034"
+}

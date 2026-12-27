@@ -1,0 +1,85 @@
+VERSION()	DATABASE()	CURRENT_USER()	@@transaction_isolation
+8.4.13	kbqa_s0_post	s0user@%	REPEATABLE-READ
+Grants for s0user@%
+GRANT USAGE ON *.* TO `s0user`@`%`
+GRANT ALL PRIVILEGES ON `kbqa\\_s0`.* TO `s0user`@`%`
+GRANT ALL PRIVILEGES ON `kbqa_s0_post`.* TO `s0user`@`%`
+TABLE_NAME	TABLE_ROWS
+app_user	2
+kb_chunk	2
+kb_citation	4
+kb_document	1
+kb_document_version	2
+kb_feedback	0
+kb_message	8
+kb_permission_rule	0
+kb_space	1
+kb_space_member	1
+llm_usage_record	5
+model_route_config	2
+prompt_template	2
+TABLE_NAME	CONSTRAINT_NAME	CONSTRAINT_TYPE
+app_user	PRIMARY	PRIMARY KEY
+app_user	UK3k4cplvh82srueuttfkwnylq0	UNIQUE
+kb_chunk	PRIMARY	PRIMARY KEY
+kb_citation	PRIMARY	PRIMARY KEY
+kb_document	PRIMARY	PRIMARY KEY
+kb_document	uk_kb_document_space_filename	UNIQUE
+kb_document_version	PRIMARY	PRIMARY KEY
+kb_document_version	uk_kb_document_version	UNIQUE
+kb_feedback	PRIMARY	PRIMARY KEY
+kb_message	PRIMARY	PRIMARY KEY
+kb_permission_rule	PRIMARY	PRIMARY KEY
+kb_space	PRIMARY	PRIMARY KEY
+kb_space_member	PRIMARY	PRIMARY KEY
+llm_usage_record	PRIMARY	PRIMARY KEY
+model_route_config	PRIMARY	PRIMARY KEY
+model_route_config	uk_route_key	UNIQUE
+prompt_template	PRIMARY	PRIMARY KEY
+prompt_template	uk_prompt_key_version	UNIQUE
+TABLE_NAME	INDEX_NAME	NON_UNIQUE	COLUMN_NAME
+app_user	PRIMARY	0	id
+app_user	UK3k4cplvh82srueuttfkwnylq0	0	username
+kb_chunk	idx_kb_chunk_document	1	document_id
+kb_chunk	idx_kb_chunk_space_version	1	space_id
+kb_chunk	idx_kb_chunk_space_version	1	version_id
+kb_chunk	PRIMARY	0	id
+kb_citation	idx_kb_citation_message	1	message_id
+kb_citation	idx_kb_citation_space	1	space_id
+kb_citation	PRIMARY	0	id
+kb_document	PRIMARY	0	id
+kb_document	uk_kb_document_space_filename	0	space_id
+kb_document	uk_kb_document_space_filename	0	filename
+kb_document_version	PRIMARY	0	id
+kb_document_version	uk_kb_document_version	0	document_id
+kb_document_version	uk_kb_document_version	0	version_no
+kb_feedback	idx_kb_feedback_message	1	message_id
+kb_feedback	idx_kb_feedback_space	1	space_id
+kb_feedback	PRIMARY	0	id
+kb_message	idx_kb_message_conversation	1	conversation_id
+kb_message	idx_kb_message_space	1	space_id
+kb_message	idx_kb_message_user	1	user_id
+kb_message	PRIMARY	0	id
+kb_permission_rule	idx_kb_permission_space	1	space_id
+kb_permission_rule	PRIMARY	0	id
+kb_space	PRIMARY	0	id
+kb_space_member	idx_kb_space_member_space_user	1	space_id
+kb_space_member	idx_kb_space_member_space_user	1	user_id
+kb_space_member	PRIMARY	0	id
+llm_usage_record	idx_usage_created	1	created_at
+llm_usage_record	idx_usage_model	1	model_id
+llm_usage_record	idx_usage_model	1	created_at
+llm_usage_record	idx_usage_space	1	space_id
+llm_usage_record	idx_usage_space	1	created_at
+llm_usage_record	PRIMARY	0	id
+model_route_config	PRIMARY	0	id
+model_route_config	uk_route_key	0	route_key
+prompt_template	PRIMARY	0	id
+prompt_template	uk_prompt_key_version	0	template_key
+prompt_template	uk_prompt_key_version	0	version
+documents
+1
+versions
+2
+chunks
+2

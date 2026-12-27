@@ -51,10 +51,14 @@ class KnowledgeBaseServiceTest {
         });
         when(versionRepo.save(any(DocumentVersion.class))).thenAnswer(inv -> {
             DocumentVersion v = inv.getArgument(0);
-            ReflectionTestUtils.setField(v, "id", "ver-001");
+            ReflectionTestUtils.setField(v, "id", String.format("ver-%03d", v.getVersionNo()));
             return v;
         });
-        when(chunkRepo.saveAll(anyList())).thenAnswer(inv -> inv.getArgument(0));
+        when(chunkRepo.saveAll(anyList())).thenAnswer(inv -> {
+            List<Chunk> values = inv.getArgument(0);
+            values.forEach(c -> { if (c.getId() == null) c.setId(java.util.UUID.randomUUID().toString()); });
+            return values;
+        });
     }
 
     @Test
@@ -83,7 +87,7 @@ class KnowledgeBaseServiceTest {
         assertEquals("ready", doc.getStatus());
         verify(docRepo, org.mockito.Mockito.atLeast(1)).save(any(Document.class));
         verify(versionRepo, org.mockito.Mockito.atLeast(1)).save(any(DocumentVersion.class));
-        verify(chunkRepo).saveAll(anyList());
+        verify(chunkRepo, atLeastOnce()).saveAll(anyList());
         verify(vectorStore).add(anyList());
     }
 
@@ -110,7 +114,15 @@ class KnowledgeBaseServiceTest {
     void rollbackDeactivatesCurrentAndActivatesTarget() {
         DocumentVersion v1 = new DocumentVersion("doc-001", "space-001", 1);
         ReflectionTestUtils.setField(v1, "id", "ver-001");
-        v1.setActive(true);
+        v1.setActive(false);
+        v1.setParseStatus("ready");
+        v1.setChunkCount(1);
+        Chunk old = new Chunk("ver-001", "space-001", "doc-001", "Original content", 0);
+        old.setId("chunk-original");
+        when(chunkRepo.findByVersionId("ver-001")).thenReturn(List.of(old));
+        Document document = new Document("space-001", "test.txt", "text/plain");
+        document.setId("doc-001");
+        when(docRepo.findByIdForUpdate("doc-001")).thenReturn(java.util.Optional.of(document));
 
         DocumentVersion v2 = new DocumentVersion("doc-001", "space-001", 2);
         ReflectionTestUtils.setField(v2, "id", "ver-002");
@@ -151,6 +163,10 @@ class KnowledgeBaseServiceTest {
 
         when(vectorStore.similaritySearch(any(org.springframework.ai.vectorstore.SearchRequest.class)))
                 .thenReturn(List.of(d1, d2));
+        Chunk canonical = new Chunk("ver-001", "space-001", "doc-001", "Java virtual threads guide", 0);
+        canonical.setId("chunk-001");
+        when(chunkRepo.findById("chunk-001")).thenReturn(java.util.Optional.of(canonical));
+        current(canonical);
 
         List<Chunk> results = kbService.searchChunks("space-001", "Java threads", 5);
         assertFalse(results.isEmpty());
@@ -167,11 +183,22 @@ class KnowledgeBaseServiceTest {
                 .thenReturn(List.of());
         when(chunkRepo.findBySpaceIdAndEnabledTrue("space-001"))
                 .thenReturn(List.of(persisted));
+        current(persisted);
 
         List<Chunk> results = kbService.searchChunks("space-001", "Java threads", 5);
 
         assertFalse(results.isEmpty());
         assertEquals("chunk-persisted", results.get(0).getId());
+    }
+
+    private void current(Chunk chunk) {
+        Document document = new Document(chunk.getSpaceId(), "test.txt", "text/plain");
+        document.setId(chunk.getDocumentId());
+        when(docRepo.findById(document.getId())).thenReturn(java.util.Optional.of(document));
+        DocumentVersion version = new DocumentVersion(document.getId(), document.getSpaceId(), 1);
+        version.setId(chunk.getVersionId());version.setParseStatus("ready");
+        when(versionRepo.findById(version.getId())).thenReturn(java.util.Optional.of(version));
+        when(versionRepo.findByDocumentIdAndActiveTrue(document.getId())).thenReturn(java.util.Optional.of(version));
     }
 
     @Test

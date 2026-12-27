@@ -1,0 +1,17 @@
+{
+  "mode": "fake",
+  "limitCny": 10,
+  "safetyThresholdCny": 9,
+  "openingAccountedAndReservedCny": 0,
+  "openingRequestCount": 0,
+  "priorBudgetFile": null,
+  "upstreamDeadlineMs": 62000,
+  "accountedPeakOrReservedCny": 0,
+  "pendingCny": 0,
+  "halted": false,
+  "requestCount": 0,
+  "tariffSource": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "amountKind": "fake-no-provider-charge",
+  "pid": 4484,
+  "baseUrl": "http://127.0.0.1:56808"
+}

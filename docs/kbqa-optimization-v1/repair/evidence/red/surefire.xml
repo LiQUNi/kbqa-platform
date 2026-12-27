@@ -1,0 +1,626 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.kbqa.kb.S0MinimalRepairTest" time="19.733" tests="12" errors="1" skipped="0" failures="10">
+  <properties>
+    <property name="java.specification.version" value="21"/>
+    <property name="sun.cpu.isalist" value="amd64"/>
+    <property name="sun.jnu.encoding" value="GBK"/>
+    <property name="java.class.path" value="D:\CodexData\kbqa-runs\repair-20261227-142303\target\test-classes;D:\CodexData\kbqa-runs\repair-20261227-142303\target\classes;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-web\3.4.4\spring-boot-starter-web-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter\3.4.4\spring-boot-starter-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot\3.4.4\spring-boot-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-autoconfigure\3.4.4\spring-boot-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-logging\3.4.4\spring-boot-starter-logging-3.4.4.jar;C:\Users\l\.m2\repository\ch\qos\logback\logback-classic\1.5.18\logback-classic-1.5.18.jar;C:\Users\l\.m2\repository\ch\qos\logback\logback-core\1.5.18\logback-core-1.5.18.jar;C:\Users\l\.m2\repository\org\apache\logging\log4j\log4j-to-slf4j\2.24.3\log4j-to-slf4j-2.24.3.jar;C:\Users\l\.m2\repository\org\apache\logging\log4j\log4j-api\2.24.3\log4j-api-2.24.3.jar;C:\Users\l\.m2\repository\org\slf4j\jul-to-slf4j\2.0.17\jul-to-slf4j-2.0.17.jar;C:\Users\l\.m2\repository\jakarta\annotation\jakarta.annotation-api\2.1.1\jakarta.annotation-api-2.1.1.jar;C:\Users\l\.m2\repository\org\yaml\snakeyaml\2.3\snakeyaml-2.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-json\3.4.4\spring-boot-starter-json-3.4.4.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jdk8\2.18.3\jackson-datatype-jdk8-2.18.3.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jsr310\2.18.3\jackson-datatype-jsr310-2.18.3.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\module\jackson-module-parameter-names\2.18.3\jackson-module-parameter-names-2.18.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-tomcat\3.4.4\spring-boot-starter-tomcat-3.4.4.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-core\10.1.39\tomcat-embed-core-10.1.39.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-websocket\10.1.39\tomcat-embed-websocket-10.1.39.jar;C:\Users\l\.m2\repository\org\springframework\spring-web\6.2.5\spring-web-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-beans\6.2.5\spring-beans-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-webmvc\6.2.5\spring-webmvc-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-expression\6.2.5\spring-expression-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-webflux\3.4.4\spring-boot-starter-webflux-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-reactor-netty\3.4.4\spring-boot-starter-reactor-netty-3.4.4.jar;C:\Users\l\.m2\repository\io\projectreactor\netty\reactor-netty-http\1.2.4\reactor-netty-http-1.2.4.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-http\4.1.119.Final\netty-codec-http-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-http2\4.1.119.Final\netty-codec-http2-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns\4.1.119.Final\netty-resolver-dns-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-dns\4.1.119.Final\netty-codec-dns-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns-native-macos\4.1.119.Final\netty-resolver-dns-native-macos-4.1.119.Final-osx-x86_64.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns-classes-macos\4.1.119.Final\netty-resolver-dns-classes-macos-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-native-epoll\4.1.119.Final\netty-transport-native-epoll-4.1.119.Final-linux-x86_64.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-classes-epoll\4.1.119.Final\netty-transport-classes-epoll-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\projectreactor\netty\reactor-netty-core\1.2.4\reactor-netty-core-1.2.4.jar;C:\Users\l\.m2\repository\io\netty\netty-handler-proxy\4.1.119.Final\netty-handler-proxy-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-socks\4.1.119.Final\netty-codec-socks-4.1.119.Final.jar;C:\Users\l\.m2\repository\org\springframework\spring-webflux\6.2.5\spring-webflux-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-openai\1.0.0\spring-ai-openai-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-model\1.0.0\spring-ai-model-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-template-st\1.0.0\spring-ai-template-st-1.0.0.jar;C:\Users\l\.m2\repository\org\antlr\ST4\4.3.4\ST4-4.3.4.jar;C:\Users\l\.m2\repository\org\antlr\antlr-runtime\3.5.3\antlr-runtime-3.5.3.jar;C:\Users\l\.m2\repository\org\springframework\spring-messaging\6.2.5\spring-messaging-6.2.5.jar;C:\Users\l\.m2\repository\org\antlr\antlr4-runtime\4.13.1\antlr4-runtime-4.13.1.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-retry\1.0.0\spring-ai-retry-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\retry\spring-retry\2.0.11\spring-retry-2.0.11.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-generator\4.37.0\jsonschema-generator-4.37.0.jar;C:\Users\l\.m2\repository\com\fasterxml\classmate\1.7.0\classmate-1.7.0.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-core\2.18.3\jackson-core-2.18.3.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-module-jackson\4.37.0\jsonschema-module-jackson-4.37.0.jar;C:\Users\l\.m2\repository\org\springframework\spring-context-support\6.2.5\spring-context-support-6.2.5.jar;C:\Users\l\.m2\repository\org\slf4j\slf4j-api\2.0.17\slf4j-api-2.0.17.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-client-chat\1.0.0\spring-ai-client-chat-1.0.0.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\module\jackson-module-jsonSchema\2.18.3\jackson-module-jsonSchema-2.18.3.jar;C:\Users\l\.m2\repository\javax\validation\validation-api\1.1.0.Final\validation-api-1.1.0.Final.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.18.3\jackson-annotations-2.18.3.jar;C:\Users\l\.m2\repository\io\swagger\core\v3\swagger-annotations\2.2.25\swagger-annotations-2.2.25.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-module-swagger-2\4.37.0\jsonschema-module-swagger-2-4.37.0.jar;C:\Users\l\.m2\repository\io\projectreactor\reactor-core\3.7.4\reactor-core-3.7.4.jar;C:\Users\l\.m2\repository\org\reactivestreams\reactive-streams\1.0.4\reactive-streams-1.0.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-context\6.2.5\spring-context-6.2.5.jar;C:\Users\l\.m2\repository\com\knuddels\jtokkit\1.1.0\jtokkit-1.1.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-rag\1.0.0\spring-ai-rag-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-vector-store\1.0.0\spring-ai-vector-store-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-pdf-document-reader\1.0.0\spring-ai-pdf-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-commons\1.0.0\spring-ai-commons-1.0.0.jar;C:\Users\l\.m2\repository\io\micrometer\context-propagation\1.1.2\context-propagation-1.1.2.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox\3.0.3\pdfbox-3.0.3.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox-io\3.0.3\pdfbox-io-3.0.3.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\fontbox\3.0.3\fontbox-3.0.3.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-tika-document-reader\1.0.0\spring-ai-tika-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-core\3.1.0\tika-core-3.1.0.jar;C:\Users\l\.m2\repository\commons-io\commons-io\2.18.0\commons-io-2.18.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parsers-standard-package\3.1.0\tika-parsers-standard-package-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-apple-module\3.1.0\tika-parser-apple-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-zip-commons\3.1.0\tika-parser-zip-commons-3.1.0.jar;C:\Users\l\.m2\repository\com\googlecode\plist\dd-plist\1.28\dd-plist-1.28.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-audiovideo-module\3.1.0\tika-parser-audiovideo-module-3.1.0.jar;C:\Users\l\.m2\repository\com\drewnoakes\metadata-extractor\2.19.0\metadata-extractor-2.19.0.jar;C:\Users\l\.m2\repository\com\adobe\xmp\xmpcore\6.1.11\xmpcore-6.1.11.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-cad-module\3.1.0\tika-parser-cad-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-code-module\3.1.0\tika-parser-code-module-3.1.0.jar;C:\Users\l\.m2\repository\org\codelibs\jhighlight\1.1.0\jhighlight-1.1.0.jar;C:\Users\l\.m2\repository\org\jsoup\jsoup\1.18.3\jsoup-1.18.3.jar;C:\Users\l\.m2\repository\org\ow2\asm\asm\9.7.1\asm-9.7.1.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-lang3\3.17.0\commons-lang3-3.17.0.jar;C:\Users\l\.m2\repository\com\epam\parso\2.0.14\parso-2.0.14.jar;C:\Users\l\.m2\repository\org\tallison\jmatio\1.5\jmatio-1.5.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-crypto-module\3.1.0\tika-parser-crypto-module-3.1.0.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcjmail-jdk18on\1.80\bcjmail-jdk18on-1.80.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcpkix-jdk18on\1.80.2\bcpkix-jdk18on-1.80.2.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcutil-jdk18on\1.80.2\bcutil-jdk18on-1.80.2.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcprov-jdk18on\1.80\bcprov-jdk18on-1.80.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-digest-commons\3.1.0\tika-parser-digest-commons-3.1.0.jar;C:\Users\l\.m2\repository\commons-codec\commons-codec\1.17.2\commons-codec-1.17.2.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-font-module\3.1.0\tika-parser-font-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-html-module\3.1.0\tika-parser-html-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-image-module\3.1.0\tika-parser-image-module-3.1.0.jar;C:\Users\l\.m2\repository\com\github\jai-imageio\jai-imageio-core\1.4.0\jai-imageio-core-1.4.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\jbig2-imageio\3.0.4\jbig2-imageio-3.0.4.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-mail-module\3.1.0\tika-parser-mail-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-mail-commons\3.1.0\tika-parser-mail-commons-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\james\apache-mime4j-core\0.8.12\apache-mime4j-core-0.8.12.jar;C:\Users\l\.m2\repository\org\apache\james\apache-mime4j-dom\0.8.12\apache-mime4j-dom-0.8.12.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-microsoft-module\3.1.0\tika-parser-microsoft-module-3.1.0.jar;C:\Users\l\.m2\repository\com\pff\java-libpst\0.9.3\java-libpst-0.9.3.jar;C:\Users\l\.m2\repository\org\apache\poi\poi\5.4.0\poi-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-math3\3.6.1\commons-math3-3.6.1.jar;C:\Users\l\.m2\repository\com\zaxxer\SparseBitSet\1.3\SparseBitSet-1.3.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-scratchpad\5.4.0\poi-scratchpad-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-ooxml\5.4.0\poi-ooxml-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-ooxml-lite\5.4.0\poi-ooxml-lite-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\xmlbeans\xmlbeans\5.3.0\xmlbeans-5.3.0.jar;C:\Users\l\.m2\repository\com\github\virtuald\curvesapi\1.08\curvesapi-1.08.jar;C:\Users\l\.m2\repository\commons-logging\commons-logging\1.3.4\commons-logging-1.3.4.jar;C:\Users\l\.m2\repository\com\healthmarketscience\jackcess\jackcess\4.0.8\jackcess-4.0.8.jar;C:\Users\l\.m2\repository\com\healthmarketscience\jackcess\jackcess-encrypt\4.0.2\jackcess-encrypt-4.0.2.jar;C:\Users\l\.m2\repository\org\slf4j\jcl-over-slf4j\2.0.17\jcl-over-slf4j-2.0.17.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-miscoffice-module\3.1.0\tika-parser-miscoffice-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-collections4\4.4\commons-collections4-4.4.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-news-module\3.1.0\tika-parser-news-module-3.1.0.jar;C:\Users\l\.m2\repository\com\rometools\rome\2.1.0\rome-2.1.0.jar;C:\Users\l\.m2\repository\com\rometools\rome-utils\2.1.0\rome-utils-2.1.0.jar;C:\Users\l\.m2\repository\org\jdom\jdom2\2.0.6.1\jdom2-2.0.6.1.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-ocr-module\3.1.0\tika-parser-ocr-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-exec\1.4.0\commons-exec-1.4.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-pdf-module\3.1.0\tika-parser-pdf-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox-tools\3.0.4\pdfbox-tools-3.0.4.jar;C:\Users\l\.m2\repository\info\picocli\picocli\4.7.6\picocli-4.7.6.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\jempbox\1.8.17\jempbox-1.8.17.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-pkg-module\3.1.0\tika-parser-pkg-module-3.1.0.jar;C:\Users\l\.m2\repository\org\tukaani\xz\1.10\xz-1.10.jar;C:\Users\l\.m2\repository\org\brotli\dec\0.1.2\dec-0.1.2.jar;C:\Users\l\.m2\repository\com\github\junrar\junrar\7.5.5\junrar-7.5.5.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-text-module\3.1.0\tika-parser-text-module-3.1.0.jar;C:\Users\l\.m2\repository\com\github\albfernandez\juniversalchardet\2.5.0\juniversalchardet-2.5.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-csv\1.13.0\commons-csv-1.13.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-webarchive-module\3.1.0\tika-parser-webarchive-module-3.1.0.jar;C:\Users\l\.m2\repository\org\netpreserve\jwarc\0.31.1\jwarc-0.31.1.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-compress\1.27.1\commons-compress-1.27.1.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-xml-module\3.1.0\tika-parser-xml-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-xmp-commons\3.1.0\tika-parser-xmp-commons-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\xmpbox\3.0.4\xmpbox-3.0.4.jar;C:\Users\l\.m2\repository\org\gagravarr\vorbis-java-tika\0.8\vorbis-java-tika-0.8.jar;C:\Users\l\.m2\repository\org\gagravarr\vorbis-java-core\0.8\vorbis-java-core-0.8.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-markdown-document-reader\1.0.0\spring-ai-markdown-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\commonmark\commonmark\0.22.0\commonmark-0.22.0.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-actuator\3.4.4\spring-boot-starter-actuator-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-actuator-autoconfigure\3.4.4\spring-boot-actuator-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-actuator\3.4.4\spring-boot-actuator-3.4.4.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-observation\1.14.5\micrometer-observation-1.14.5.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-commons\1.14.5\micrometer-commons-1.14.5.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-jakarta9\1.14.5\micrometer-jakarta9-1.14.5.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-spring-boot3\2.2.0\resilience4j-spring-boot3-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-spring6\2.2.0\resilience4j-spring6-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-annotations\2.2.0\resilience4j-annotations-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-consumer\2.2.0\resilience4j-consumer-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-circularbuffer\2.2.0\resilience4j-circularbuffer-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-framework-common\2.2.0\resilience4j-framework-common-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-micrometer\2.2.0\resilience4j-micrometer-2.2.0.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-core\1.14.5\micrometer-core-1.14.5.jar;C:\Users\l\.m2\repository\org\hdrhistogram\HdrHistogram\2.2.2\HdrHistogram-2.2.2.jar;C:\Users\l\.m2\repository\org\latencyutils\LatencyUtils\2.0.3\LatencyUtils-2.0.3.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-bulkhead\2.2.0\resilience4j-bulkhead-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-core\2.2.0\resilience4j-core-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-circuitbreaker\2.2.0\resilience4j-circuitbreaker-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-retry\2.2.0\resilience4j-retry-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-ratelimiter\2.2.0\resilience4j-ratelimiter-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-timelimiter\2.2.0\resilience4j-timelimiter-2.2.0.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-registry-prometheus\1.14.5\micrometer-registry-prometheus-1.14.5.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-core\1.3.6\prometheus-metrics-core-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-model\1.3.6\prometheus-metrics-model-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-config\1.3.6\prometheus-metrics-config-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-tracer-common\1.3.6\prometheus-metrics-tracer-common-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-exposition-formats\1.3.6\prometheus-metrics-exposition-formats-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-exposition-textformats\1.3.6\prometheus-metrics-exposition-textformats-1.3.6.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-validation\3.4.4\spring-boot-starter-validation-3.4.4.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-el\10.1.39\tomcat-embed-el-10.1.39.jar;C:\Users\l\.m2\repository\org\hibernate\validator\hibernate-validator\8.0.2.Final\hibernate-validator-8.0.2.Final.jar;C:\Users\l\.m2\repository\jakarta\validation\jakarta.validation-api\3.0.2\jakarta.validation-api-3.0.2.jar;C:\Users\l\.m2\repository\org\jboss\logging\jboss-logging\3.6.1.Final\jboss-logging-3.6.1.Final.jar;C:\Users\l\.m2\repository\com\h2database\h2\2.3.232\h2-2.3.232.jar;C:\Users\l\.m2\repository\com\mysql\mysql-connector-j\9.1.0\mysql-connector-j-9.1.0.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-data-jpa\3.4.4\spring-boot-starter-data-jpa-3.4.4.jar;C:\Users\l\.m2\repository\org\hibernate\orm\hibernate-core\6.6.11.Final\hibernate-core-6.6.11.Final.jar;C:\Users\l\.m2\repository\jakarta\persistence\jakarta.persistence-api\3.1.0\jakarta.persistence-api-3.1.0.jar;C:\Users\l\.m2\repository\jakarta\transaction\jakarta.transaction-api\2.0.1\jakarta.transaction-api-2.0.1.jar;C:\Users\l\.m2\repository\org\hibernate\common\hibernate-commons-annotations\7.0.3.Final\hibernate-commons-annotations-7.0.3.Final.jar;C:\Users\l\.m2\repository\io\smallrye\jandex\3.2.0\jandex-3.2.0.jar;C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy\1.15.11\byte-buddy-1.15.11.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\jaxb-runtime\4.0.5\jaxb-runtime-4.0.5.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\jaxb-core\4.0.5\jaxb-core-4.0.5.jar;C:\Users\l\.m2\repository\org\eclipse\angus\angus-activation\2.0.2\angus-activation-2.0.2.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\txw2\4.0.5\txw2-4.0.5.jar;C:\Users\l\.m2\repository\com\sun\istack\istack-commons-runtime\4.1.2\istack-commons-runtime-4.1.2.jar;C:\Users\l\.m2\repository\jakarta\inject\jakarta.inject-api\2.0.1\jakarta.inject-api-2.0.1.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-jpa\3.4.4\spring-data-jpa-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-commons\3.4.4\spring-data-commons-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-orm\6.2.5\spring-orm-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-tx\6.2.5\spring-tx-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-aspects\6.2.5\spring-aspects-6.2.5.jar;C:\Users\l\.m2\repository\org\aspectj\aspectjweaver\1.9.23\aspectjweaver-1.9.23.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-jdbc\3.4.4\spring-boot-starter-jdbc-3.4.4.jar;C:\Users\l\.m2\repository\com\zaxxer\HikariCP\5.1.0\HikariCP-5.1.0.jar;C:\Users\l\.m2\repository\org\springframework\spring-jdbc\6.2.5\spring-jdbc-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-starter-vector-store-qdrant\1.0.0\spring-ai-starter-vector-store-qdrant-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-autoconfigure-vector-store-qdrant\1.0.0\spring-ai-autoconfigure-vector-store-qdrant-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-autoconfigure-vector-store-observation\1.0.0\spring-ai-autoconfigure-vector-store-observation-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-qdrant-store\1.0.0\spring-ai-qdrant-store-1.0.0.jar;C:\Users\l\.m2\repository\io\qdrant\client\1.13.0\client-1.13.0.jar;C:\Users\l\.m2\repository\io\grpc\grpc-protobuf\1.65.1\grpc-protobuf-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-api\1.65.1\grpc-api-1.65.1.jar;C:\Users\l\.m2\repository\com\google\api\grpc\proto-google-common-protos\2.29.0\proto-google-common-protos-2.29.0.jar;C:\Users\l\.m2\repository\io\grpc\grpc-protobuf-lite\1.65.1\grpc-protobuf-lite-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-stub\1.65.1\grpc-stub-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-netty-shaded\1.65.1\grpc-netty-shaded-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-util\1.65.1\grpc-util-1.65.1.jar;C:\Users\l\.m2\repository\org\codehaus\mojo\animal-sniffer-annotations\1.23\animal-sniffer-annotations-1.23.jar;C:\Users\l\.m2\repository\io\grpc\grpc-core\1.65.1\grpc-core-1.65.1.jar;C:\Users\l\.m2\repository\com\google\android\annotations\4.1.1.4\annotations-4.1.1.4.jar;C:\Users\l\.m2\repository\io\grpc\grpc-context\1.65.1\grpc-context-1.65.1.jar;C:\Users\l\.m2\repository\io\perfmark\perfmark-api\0.26.0\perfmark-api-0.26.0.jar;C:\Users\l\.m2\repository\com\google\protobuf\protobuf-java-util\3.25.2\protobuf-java-util-3.25.2.jar;C:\Users\l\.m2\repository\com\google\protobuf\protobuf-java\3.25.2\protobuf-java-3.25.2.jar;C:\Users\l\.m2\repository\com\google\code\findbugs\jsr305\3.0.2\jsr305-3.0.2.jar;C:\Users\l\.m2\repository\com\google\code\gson\gson\2.11.0\gson-2.11.0.jar;C:\Users\l\.m2\repository\com\google\errorprone\error_prone_annotations\2.18.0\error_prone_annotations-2.18.0.jar;C:\Users\l\.m2\repository\com\google\guava\guava\32.0.1-jre\guava-32.0.1-jre.jar;C:\Users\l\.m2\repository\com\google\guava\failureaccess\1.0.1\failureaccess-1.0.1.jar;C:\Users\l\.m2\repository\com\google\guava\listenablefuture\9999.0-empty-to-avoid-conflict-with-guava\listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar;C:\Users\l\.m2\repository\org\checkerframework\checker-qual\3.33.0\checker-qual-3.33.0.jar;C:\Users\l\.m2\repository\com\google\j2objc\j2objc-annotations\2.8\j2objc-annotations-2.8.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-data-redis\3.4.4\spring-boot-starter-data-redis-3.4.4.jar;C:\Users\l\.m2\repository\io\lettuce\lettuce-core\6.4.2.RELEASE\lettuce-core-6.4.2.RELEASE.jar;C:\Users\l\.m2\repository\io\netty\netty-common\4.1.119.Final\netty-common-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-handler\4.1.119.Final\netty-handler-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver\4.1.119.Final\netty-resolver-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-buffer\4.1.119.Final\netty-buffer-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-native-unix-common\4.1.119.Final\netty-transport-native-unix-common-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec\4.1.119.Final\netty-codec-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport\4.1.119.Final\netty-transport-4.1.119.Final.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-redis\3.4.4\spring-data-redis-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-keyvalue\3.4.4\spring-data-keyvalue-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-oxm\6.2.5\spring-oxm-6.2.5.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-pool2\2.12.1\commons-pool2-2.12.1.jar;C:\Users\l\.m2\repository\org\projectlombok\lombok\1.18.36\lombok-1.18.36.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-security\3.4.4\spring-boot-starter-security-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-aop\6.2.5\spring-aop-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-config\6.4.4\spring-security-config-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-core\6.4.4\spring-security-core-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-crypto\6.4.4\spring-security-crypto-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-web\6.4.4\spring-security-web-6.4.4.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-api\0.12.6\jjwt-api-0.12.6.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-impl\0.12.6\jjwt-impl-0.12.6.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-jackson\0.12.6\jjwt-jackson-0.12.6.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.18.3\jackson-databind-2.18.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-test\3.4.4\spring-boot-starter-test-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-test\3.4.4\spring-boot-test-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-test-autoconfigure\3.4.4\spring-boot-test-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\com\jayway\jsonpath\json-path\2.9.0\json-path-2.9.0.jar;C:\Users\l\.m2\repository\jakarta\xml\bind\jakarta.xml.bind-api\4.0.2\jakarta.xml.bind-api-4.0.2.jar;C:\Users\l\.m2\repository\jakarta\activation\jakarta.activation-api\2.1.3\jakarta.activation-api-2.1.3.jar;C:\Users\l\.m2\repository\net\minidev\json-smart\2.5.2\json-smart-2.5.2.jar;C:\Users\l\.m2\repository\net\minidev\accessors-smart\2.5.2\accessors-smart-2.5.2.jar;C:\Users\l\.m2\repository\org\assertj\assertj-core\3.26.3\assertj-core-3.26.3.jar;C:\Users\l\.m2\repository\org\awaitility\awaitility\4.2.2\awaitility-4.2.2.jar;C:\Users\l\.m2\repository\org\hamcrest\hamcrest\2.2\hamcrest-2.2.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter\5.11.4\junit-jupiter-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.11.4\junit-jupiter-api-5.11.4.jar;C:\Users\l\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\l\.m2\repository\org\junit\platform\junit-platform-commons\1.11.4\junit-platform-commons-1.11.4.jar;C:\Users\l\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.11.4\junit-jupiter-params-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.11.4\junit-jupiter-engine-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\platform\junit-platform-engine\1.11.4\junit-platform-engine-1.11.4.jar;C:\Users\l\.m2\repository\org\mockito\mockito-core\5.14.2\mockito-core-5.14.2.jar;C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar;C:\Users\l\.m2\repository\org\objenesis\objenesis\3.3\objenesis-3.3.jar;C:\Users\l\.m2\repository\org\mockito\mockito-junit-jupiter\5.14.2\mockito-junit-jupiter-5.14.2.jar;C:\Users\l\.m2\repository\org\skyscreamer\jsonassert\1.5.3\jsonassert-1.5.3.jar;C:\Users\l\.m2\repository\com\vaadin\external\google\android-json\0.0.20131108.vaadin1\android-json-0.0.20131108.vaadin1.jar;C:\Users\l\.m2\repository\org\springframework\spring-core\6.2.5\spring-core-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-jcl\6.2.5\spring-jcl-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-test\6.2.5\spring-test-6.2.5.jar;C:\Users\l\.m2\repository\org\xmlunit\xmlunit-core\2.10.0\xmlunit-core-2.10.0.jar;"/>
+    <property name="java.vm.vendor" value="Oracle Corporation"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="user.variant" value=""/>
+    <property name="java.vendor.url" value="https://java.oracle.com/"/>
+    <property name="user.timezone" value="Asia/Shanghai"/>
+    <property name="org.jboss.logging.provider" value="slf4j"/>
+    <property name="os.name" value="Windows 11"/>
+    <property name="java.vm.specification.version" value="21"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="user.country" value="CN"/>
+    <property name="sun.boot.library.path" value="D:\app\JDK\bin"/>
+    <property name="sun.java.command" value="C:\Users\l\AppData\Local\Temp\surefire16735696716225563789\surefirebooter-20261227142538563_3.jar C:\Users\l\AppData\Local\Temp\surefire16735696716225563789 2026-12-27T14-25-38_222-jvmRun1 surefire-20261227142538563_1tmp surefire_0-20261227142538563_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="test" value="S0MinimalRepairTest"/>
+    <property name="surefire.test.class.path" value="D:\CodexData\kbqa-runs\repair-20261227-142303\target\test-classes;D:\CodexData\kbqa-runs\repair-20261227-142303\target\classes;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-web\3.4.4\spring-boot-starter-web-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter\3.4.4\spring-boot-starter-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot\3.4.4\spring-boot-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-autoconfigure\3.4.4\spring-boot-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-logging\3.4.4\spring-boot-starter-logging-3.4.4.jar;C:\Users\l\.m2\repository\ch\qos\logback\logback-classic\1.5.18\logback-classic-1.5.18.jar;C:\Users\l\.m2\repository\ch\qos\logback\logback-core\1.5.18\logback-core-1.5.18.jar;C:\Users\l\.m2\repository\org\apache\logging\log4j\log4j-to-slf4j\2.24.3\log4j-to-slf4j-2.24.3.jar;C:\Users\l\.m2\repository\org\apache\logging\log4j\log4j-api\2.24.3\log4j-api-2.24.3.jar;C:\Users\l\.m2\repository\org\slf4j\jul-to-slf4j\2.0.17\jul-to-slf4j-2.0.17.jar;C:\Users\l\.m2\repository\jakarta\annotation\jakarta.annotation-api\2.1.1\jakarta.annotation-api-2.1.1.jar;C:\Users\l\.m2\repository\org\yaml\snakeyaml\2.3\snakeyaml-2.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-json\3.4.4\spring-boot-starter-json-3.4.4.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jdk8\2.18.3\jackson-datatype-jdk8-2.18.3.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jsr310\2.18.3\jackson-datatype-jsr310-2.18.3.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\module\jackson-module-parameter-names\2.18.3\jackson-module-parameter-names-2.18.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-tomcat\3.4.4\spring-boot-starter-tomcat-3.4.4.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-core\10.1.39\tomcat-embed-core-10.1.39.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-websocket\10.1.39\tomcat-embed-websocket-10.1.39.jar;C:\Users\l\.m2\repository\org\springframework\spring-web\6.2.5\spring-web-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-beans\6.2.5\spring-beans-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-webmvc\6.2.5\spring-webmvc-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-expression\6.2.5\spring-expression-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-webflux\3.4.4\spring-boot-starter-webflux-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-reactor-netty\3.4.4\spring-boot-starter-reactor-netty-3.4.4.jar;C:\Users\l\.m2\repository\io\projectreactor\netty\reactor-netty-http\1.2.4\reactor-netty-http-1.2.4.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-http\4.1.119.Final\netty-codec-http-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-http2\4.1.119.Final\netty-codec-http2-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns\4.1.119.Final\netty-resolver-dns-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-dns\4.1.119.Final\netty-codec-dns-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns-native-macos\4.1.119.Final\netty-resolver-dns-native-macos-4.1.119.Final-osx-x86_64.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns-classes-macos\4.1.119.Final\netty-resolver-dns-classes-macos-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-native-epoll\4.1.119.Final\netty-transport-native-epoll-4.1.119.Final-linux-x86_64.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-classes-epoll\4.1.119.Final\netty-transport-classes-epoll-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\projectreactor\netty\reactor-netty-core\1.2.4\reactor-netty-core-1.2.4.jar;C:\Users\l\.m2\repository\io\netty\netty-handler-proxy\4.1.119.Final\netty-handler-proxy-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-socks\4.1.119.Final\netty-codec-socks-4.1.119.Final.jar;C:\Users\l\.m2\repository\org\springframework\spring-webflux\6.2.5\spring-webflux-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-openai\1.0.0\spring-ai-openai-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-model\1.0.0\spring-ai-model-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-template-st\1.0.0\spring-ai-template-st-1.0.0.jar;C:\Users\l\.m2\repository\org\antlr\ST4\4.3.4\ST4-4.3.4.jar;C:\Users\l\.m2\repository\org\antlr\antlr-runtime\3.5.3\antlr-runtime-3.5.3.jar;C:\Users\l\.m2\repository\org\springframework\spring-messaging\6.2.5\spring-messaging-6.2.5.jar;C:\Users\l\.m2\repository\org\antlr\antlr4-runtime\4.13.1\antlr4-runtime-4.13.1.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-retry\1.0.0\spring-ai-retry-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\retry\spring-retry\2.0.11\spring-retry-2.0.11.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-generator\4.37.0\jsonschema-generator-4.37.0.jar;C:\Users\l\.m2\repository\com\fasterxml\classmate\1.7.0\classmate-1.7.0.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-core\2.18.3\jackson-core-2.18.3.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-module-jackson\4.37.0\jsonschema-module-jackson-4.37.0.jar;C:\Users\l\.m2\repository\org\springframework\spring-context-support\6.2.5\spring-context-support-6.2.5.jar;C:\Users\l\.m2\repository\org\slf4j\slf4j-api\2.0.17\slf4j-api-2.0.17.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-client-chat\1.0.0\spring-ai-client-chat-1.0.0.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\module\jackson-module-jsonSchema\2.18.3\jackson-module-jsonSchema-2.18.3.jar;C:\Users\l\.m2\repository\javax\validation\validation-api\1.1.0.Final\validation-api-1.1.0.Final.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.18.3\jackson-annotations-2.18.3.jar;C:\Users\l\.m2\repository\io\swagger\core\v3\swagger-annotations\2.2.25\swagger-annotations-2.2.25.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-module-swagger-2\4.37.0\jsonschema-module-swagger-2-4.37.0.jar;C:\Users\l\.m2\repository\io\projectreactor\reactor-core\3.7.4\reactor-core-3.7.4.jar;C:\Users\l\.m2\repository\org\reactivestreams\reactive-streams\1.0.4\reactive-streams-1.0.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-context\6.2.5\spring-context-6.2.5.jar;C:\Users\l\.m2\repository\com\knuddels\jtokkit\1.1.0\jtokkit-1.1.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-rag\1.0.0\spring-ai-rag-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-vector-store\1.0.0\spring-ai-vector-store-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-pdf-document-reader\1.0.0\spring-ai-pdf-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-commons\1.0.0\spring-ai-commons-1.0.0.jar;C:\Users\l\.m2\repository\io\micrometer\context-propagation\1.1.2\context-propagation-1.1.2.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox\3.0.3\pdfbox-3.0.3.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox-io\3.0.3\pdfbox-io-3.0.3.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\fontbox\3.0.3\fontbox-3.0.3.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-tika-document-reader\1.0.0\spring-ai-tika-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-core\3.1.0\tika-core-3.1.0.jar;C:\Users\l\.m2\repository\commons-io\commons-io\2.18.0\commons-io-2.18.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parsers-standard-package\3.1.0\tika-parsers-standard-package-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-apple-module\3.1.0\tika-parser-apple-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-zip-commons\3.1.0\tika-parser-zip-commons-3.1.0.jar;C:\Users\l\.m2\repository\com\googlecode\plist\dd-plist\1.28\dd-plist-1.28.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-audiovideo-module\3.1.0\tika-parser-audiovideo-module-3.1.0.jar;C:\Users\l\.m2\repository\com\drewnoakes\metadata-extractor\2.19.0\metadata-extractor-2.19.0.jar;C:\Users\l\.m2\repository\com\adobe\xmp\xmpcore\6.1.11\xmpcore-6.1.11.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-cad-module\3.1.0\tika-parser-cad-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-code-module\3.1.0\tika-parser-code-module-3.1.0.jar;C:\Users\l\.m2\repository\org\codelibs\jhighlight\1.1.0\jhighlight-1.1.0.jar;C:\Users\l\.m2\repository\org\jsoup\jsoup\1.18.3\jsoup-1.18.3.jar;C:\Users\l\.m2\repository\org\ow2\asm\asm\9.7.1\asm-9.7.1.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-lang3\3.17.0\commons-lang3-3.17.0.jar;C:\Users\l\.m2\repository\com\epam\parso\2.0.14\parso-2.0.14.jar;C:\Users\l\.m2\repository\org\tallison\jmatio\1.5\jmatio-1.5.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-crypto-module\3.1.0\tika-parser-crypto-module-3.1.0.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcjmail-jdk18on\1.80\bcjmail-jdk18on-1.80.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcpkix-jdk18on\1.80.2\bcpkix-jdk18on-1.80.2.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcutil-jdk18on\1.80.2\bcutil-jdk18on-1.80.2.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcprov-jdk18on\1.80\bcprov-jdk18on-1.80.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-digest-commons\3.1.0\tika-parser-digest-commons-3.1.0.jar;C:\Users\l\.m2\repository\commons-codec\commons-codec\1.17.2\commons-codec-1.17.2.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-font-module\3.1.0\tika-parser-font-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-html-module\3.1.0\tika-parser-html-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-image-module\3.1.0\tika-parser-image-module-3.1.0.jar;C:\Users\l\.m2\repository\com\github\jai-imageio\jai-imageio-core\1.4.0\jai-imageio-core-1.4.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\jbig2-imageio\3.0.4\jbig2-imageio-3.0.4.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-mail-module\3.1.0\tika-parser-mail-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-mail-commons\3.1.0\tika-parser-mail-commons-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\james\apache-mime4j-core\0.8.12\apache-mime4j-core-0.8.12.jar;C:\Users\l\.m2\repository\org\apache\james\apache-mime4j-dom\0.8.12\apache-mime4j-dom-0.8.12.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-microsoft-module\3.1.0\tika-parser-microsoft-module-3.1.0.jar;C:\Users\l\.m2\repository\com\pff\java-libpst\0.9.3\java-libpst-0.9.3.jar;C:\Users\l\.m2\repository\org\apache\poi\poi\5.4.0\poi-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-math3\3.6.1\commons-math3-3.6.1.jar;C:\Users\l\.m2\repository\com\zaxxer\SparseBitSet\1.3\SparseBitSet-1.3.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-scratchpad\5.4.0\poi-scratchpad-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-ooxml\5.4.0\poi-ooxml-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-ooxml-lite\5.4.0\poi-ooxml-lite-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\xmlbeans\xmlbeans\5.3.0\xmlbeans-5.3.0.jar;C:\Users\l\.m2\repository\com\github\virtuald\curvesapi\1.08\curvesapi-1.08.jar;C:\Users\l\.m2\repository\commons-logging\commons-logging\1.3.4\commons-logging-1.3.4.jar;C:\Users\l\.m2\repository\com\healthmarketscience\jackcess\jackcess\4.0.8\jackcess-4.0.8.jar;C:\Users\l\.m2\repository\com\healthmarketscience\jackcess\jackcess-encrypt\4.0.2\jackcess-encrypt-4.0.2.jar;C:\Users\l\.m2\repository\org\slf4j\jcl-over-slf4j\2.0.17\jcl-over-slf4j-2.0.17.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-miscoffice-module\3.1.0\tika-parser-miscoffice-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-collections4\4.4\commons-collections4-4.4.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-news-module\3.1.0\tika-parser-news-module-3.1.0.jar;C:\Users\l\.m2\repository\com\rometools\rome\2.1.0\rome-2.1.0.jar;C:\Users\l\.m2\repository\com\rometools\rome-utils\2.1.0\rome-utils-2.1.0.jar;C:\Users\l\.m2\repository\org\jdom\jdom2\2.0.6.1\jdom2-2.0.6.1.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-ocr-module\3.1.0\tika-parser-ocr-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-exec\1.4.0\commons-exec-1.4.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-pdf-module\3.1.0\tika-parser-pdf-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox-tools\3.0.4\pdfbox-tools-3.0.4.jar;C:\Users\l\.m2\repository\info\picocli\picocli\4.7.6\picocli-4.7.6.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\jempbox\1.8.17\jempbox-1.8.17.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-pkg-module\3.1.0\tika-parser-pkg-module-3.1.0.jar;C:\Users\l\.m2\repository\org\tukaani\xz\1.10\xz-1.10.jar;C:\Users\l\.m2\repository\org\brotli\dec\0.1.2\dec-0.1.2.jar;C:\Users\l\.m2\repository\com\github\junrar\junrar\7.5.5\junrar-7.5.5.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-text-module\3.1.0\tika-parser-text-module-3.1.0.jar;C:\Users\l\.m2\repository\com\github\albfernandez\juniversalchardet\2.5.0\juniversalchardet-2.5.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-csv\1.13.0\commons-csv-1.13.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-webarchive-module\3.1.0\tika-parser-webarchive-module-3.1.0.jar;C:\Users\l\.m2\repository\org\netpreserve\jwarc\0.31.1\jwarc-0.31.1.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-compress\1.27.1\commons-compress-1.27.1.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-xml-module\3.1.0\tika-parser-xml-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-xmp-commons\3.1.0\tika-parser-xmp-commons-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\xmpbox\3.0.4\xmpbox-3.0.4.jar;C:\Users\l\.m2\repository\org\gagravarr\vorbis-java-tika\0.8\vorbis-java-tika-0.8.jar;C:\Users\l\.m2\repository\org\gagravarr\vorbis-java-core\0.8\vorbis-java-core-0.8.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-markdown-document-reader\1.0.0\spring-ai-markdown-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\commonmark\commonmark\0.22.0\commonmark-0.22.0.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-actuator\3.4.4\spring-boot-starter-actuator-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-actuator-autoconfigure\3.4.4\spring-boot-actuator-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-actuator\3.4.4\spring-boot-actuator-3.4.4.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-observation\1.14.5\micrometer-observation-1.14.5.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-commons\1.14.5\micrometer-commons-1.14.5.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-jakarta9\1.14.5\micrometer-jakarta9-1.14.5.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-spring-boot3\2.2.0\resilience4j-spring-boot3-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-spring6\2.2.0\resilience4j-spring6-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-annotations\2.2.0\resilience4j-annotations-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-consumer\2.2.0\resilience4j-consumer-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-circularbuffer\2.2.0\resilience4j-circularbuffer-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-framework-common\2.2.0\resilience4j-framework-common-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-micrometer\2.2.0\resilience4j-micrometer-2.2.0.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-core\1.14.5\micrometer-core-1.14.5.jar;C:\Users\l\.m2\repository\org\hdrhistogram\HdrHistogram\2.2.2\HdrHistogram-2.2.2.jar;C:\Users\l\.m2\repository\org\latencyutils\LatencyUtils\2.0.3\LatencyUtils-2.0.3.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-bulkhead\2.2.0\resilience4j-bulkhead-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-core\2.2.0\resilience4j-core-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-circuitbreaker\2.2.0\resilience4j-circuitbreaker-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-retry\2.2.0\resilience4j-retry-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-ratelimiter\2.2.0\resilience4j-ratelimiter-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-timelimiter\2.2.0\resilience4j-timelimiter-2.2.0.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-registry-prometheus\1.14.5\micrometer-registry-prometheus-1.14.5.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-core\1.3.6\prometheus-metrics-core-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-model\1.3.6\prometheus-metrics-model-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-config\1.3.6\prometheus-metrics-config-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-tracer-common\1.3.6\prometheus-metrics-tracer-common-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-exposition-formats\1.3.6\prometheus-metrics-exposition-formats-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-exposition-textformats\1.3.6\prometheus-metrics-exposition-textformats-1.3.6.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-validation\3.4.4\spring-boot-starter-validation-3.4.4.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-el\10.1.39\tomcat-embed-el-10.1.39.jar;C:\Users\l\.m2\repository\org\hibernate\validator\hibernate-validator\8.0.2.Final\hibernate-validator-8.0.2.Final.jar;C:\Users\l\.m2\repository\jakarta\validation\jakarta.validation-api\3.0.2\jakarta.validation-api-3.0.2.jar;C:\Users\l\.m2\repository\org\jboss\logging\jboss-logging\3.6.1.Final\jboss-logging-3.6.1.Final.jar;C:\Users\l\.m2\repository\com\h2database\h2\2.3.232\h2-2.3.232.jar;C:\Users\l\.m2\repository\com\mysql\mysql-connector-j\9.1.0\mysql-connector-j-9.1.0.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-data-jpa\3.4.4\spring-boot-starter-data-jpa-3.4.4.jar;C:\Users\l\.m2\repository\org\hibernate\orm\hibernate-core\6.6.11.Final\hibernate-core-6.6.11.Final.jar;C:\Users\l\.m2\repository\jakarta\persistence\jakarta.persistence-api\3.1.0\jakarta.persistence-api-3.1.0.jar;C:\Users\l\.m2\repository\jakarta\transaction\jakarta.transaction-api\2.0.1\jakarta.transaction-api-2.0.1.jar;C:\Users\l\.m2\repository\org\hibernate\common\hibernate-commons-annotations\7.0.3.Final\hibernate-commons-annotations-7.0.3.Final.jar;C:\Users\l\.m2\repository\io\smallrye\jandex\3.2.0\jandex-3.2.0.jar;C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy\1.15.11\byte-buddy-1.15.11.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\jaxb-runtime\4.0.5\jaxb-runtime-4.0.5.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\jaxb-core\4.0.5\jaxb-core-4.0.5.jar;C:\Users\l\.m2\repository\org\eclipse\angus\angus-activation\2.0.2\angus-activation-2.0.2.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\txw2\4.0.5\txw2-4.0.5.jar;C:\Users\l\.m2\repository\com\sun\istack\istack-commons-runtime\4.1.2\istack-commons-runtime-4.1.2.jar;C:\Users\l\.m2\repository\jakarta\inject\jakarta.inject-api\2.0.1\jakarta.inject-api-2.0.1.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-jpa\3.4.4\spring-data-jpa-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-commons\3.4.4\spring-data-commons-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-orm\6.2.5\spring-orm-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-tx\6.2.5\spring-tx-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-aspects\6.2.5\spring-aspects-6.2.5.jar;C:\Users\l\.m2\repository\org\aspectj\aspectjweaver\1.9.23\aspectjweaver-1.9.23.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-jdbc\3.4.4\spring-boot-starter-jdbc-3.4.4.jar;C:\Users\l\.m2\repository\com\zaxxer\HikariCP\5.1.0\HikariCP-5.1.0.jar;C:\Users\l\.m2\repository\org\springframework\spring-jdbc\6.2.5\spring-jdbc-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-starter-vector-store-qdrant\1.0.0\spring-ai-starter-vector-store-qdrant-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-autoconfigure-vector-store-qdrant\1.0.0\spring-ai-autoconfigure-vector-store-qdrant-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-autoconfigure-vector-store-observation\1.0.0\spring-ai-autoconfigure-vector-store-observation-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-qdrant-store\1.0.0\spring-ai-qdrant-store-1.0.0.jar;C:\Users\l\.m2\repository\io\qdrant\client\1.13.0\client-1.13.0.jar;C:\Users\l\.m2\repository\io\grpc\grpc-protobuf\1.65.1\grpc-protobuf-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-api\1.65.1\grpc-api-1.65.1.jar;C:\Users\l\.m2\repository\com\google\api\grpc\proto-google-common-protos\2.29.0\proto-google-common-protos-2.29.0.jar;C:\Users\l\.m2\repository\io\grpc\grpc-protobuf-lite\1.65.1\grpc-protobuf-lite-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-stub\1.65.1\grpc-stub-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-netty-shaded\1.65.1\grpc-netty-shaded-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-util\1.65.1\grpc-util-1.65.1.jar;C:\Users\l\.m2\repository\org\codehaus\mojo\animal-sniffer-annotations\1.23\animal-sniffer-annotations-1.23.jar;C:\Users\l\.m2\repository\io\grpc\grpc-core\1.65.1\grpc-core-1.65.1.jar;C:\Users\l\.m2\repository\com\google\android\annotations\4.1.1.4\annotations-4.1.1.4.jar;C:\Users\l\.m2\repository\io\grpc\grpc-context\1.65.1\grpc-context-1.65.1.jar;C:\Users\l\.m2\repository\io\perfmark\perfmark-api\0.26.0\perfmark-api-0.26.0.jar;C:\Users\l\.m2\repository\com\google\protobuf\protobuf-java-util\3.25.2\protobuf-java-util-3.25.2.jar;C:\Users\l\.m2\repository\com\google\protobuf\protobuf-java\3.25.2\protobuf-java-3.25.2.jar;C:\Users\l\.m2\repository\com\google\code\findbugs\jsr305\3.0.2\jsr305-3.0.2.jar;C:\Users\l\.m2\repository\com\google\code\gson\gson\2.11.0\gson-2.11.0.jar;C:\Users\l\.m2\repository\com\google\errorprone\error_prone_annotations\2.18.0\error_prone_annotations-2.18.0.jar;C:\Users\l\.m2\repository\com\google\guava\guava\32.0.1-jre\guava-32.0.1-jre.jar;C:\Users\l\.m2\repository\com\google\guava\failureaccess\1.0.1\failureaccess-1.0.1.jar;C:\Users\l\.m2\repository\com\google\guava\listenablefuture\9999.0-empty-to-avoid-conflict-with-guava\listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar;C:\Users\l\.m2\repository\org\checkerframework\checker-qual\3.33.0\checker-qual-3.33.0.jar;C:\Users\l\.m2\repository\com\google\j2objc\j2objc-annotations\2.8\j2objc-annotations-2.8.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-data-redis\3.4.4\spring-boot-starter-data-redis-3.4.4.jar;C:\Users\l\.m2\repository\io\lettuce\lettuce-core\6.4.2.RELEASE\lettuce-core-6.4.2.RELEASE.jar;C:\Users\l\.m2\repository\io\netty\netty-common\4.1.119.Final\netty-common-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-handler\4.1.119.Final\netty-handler-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver\4.1.119.Final\netty-resolver-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-buffer\4.1.119.Final\netty-buffer-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-native-unix-common\4.1.119.Final\netty-transport-native-unix-common-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec\4.1.119.Final\netty-codec-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport\4.1.119.Final\netty-transport-4.1.119.Final.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-redis\3.4.4\spring-data-redis-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-keyvalue\3.4.4\spring-data-keyvalue-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-oxm\6.2.5\spring-oxm-6.2.5.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-pool2\2.12.1\commons-pool2-2.12.1.jar;C:\Users\l\.m2\repository\org\projectlombok\lombok\1.18.36\lombok-1.18.36.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-security\3.4.4\spring-boot-starter-security-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-aop\6.2.5\spring-aop-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-config\6.4.4\spring-security-config-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-core\6.4.4\spring-security-core-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-crypto\6.4.4\spring-security-crypto-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-web\6.4.4\spring-security-web-6.4.4.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-api\0.12.6\jjwt-api-0.12.6.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-impl\0.12.6\jjwt-impl-0.12.6.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-jackson\0.12.6\jjwt-jackson-0.12.6.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.18.3\jackson-databind-2.18.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-test\3.4.4\spring-boot-starter-test-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-test\3.4.4\spring-boot-test-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-test-autoconfigure\3.4.4\spring-boot-test-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\com\jayway\jsonpath\json-path\2.9.0\json-path-2.9.0.jar;C:\Users\l\.m2\repository\jakarta\xml\bind\jakarta.xml.bind-api\4.0.2\jakarta.xml.bind-api-4.0.2.jar;C:\Users\l\.m2\repository\jakarta\activation\jakarta.activation-api\2.1.3\jakarta.activation-api-2.1.3.jar;C:\Users\l\.m2\repository\net\minidev\json-smart\2.5.2\json-smart-2.5.2.jar;C:\Users\l\.m2\repository\net\minidev\accessors-smart\2.5.2\accessors-smart-2.5.2.jar;C:\Users\l\.m2\repository\org\assertj\assertj-core\3.26.3\assertj-core-3.26.3.jar;C:\Users\l\.m2\repository\org\awaitility\awaitility\4.2.2\awaitility-4.2.2.jar;C:\Users\l\.m2\repository\org\hamcrest\hamcrest\2.2\hamcrest-2.2.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter\5.11.4\junit-jupiter-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.11.4\junit-jupiter-api-5.11.4.jar;C:\Users\l\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\l\.m2\repository\org\junit\platform\junit-platform-commons\1.11.4\junit-platform-commons-1.11.4.jar;C:\Users\l\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.11.4\junit-jupiter-params-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.11.4\junit-jupiter-engine-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\platform\junit-platform-engine\1.11.4\junit-platform-engine-1.11.4.jar;C:\Users\l\.m2\repository\org\mockito\mockito-core\5.14.2\mockito-core-5.14.2.jar;C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar;C:\Users\l\.m2\repository\org\objenesis\objenesis\3.3\objenesis-3.3.jar;C:\Users\l\.m2\repository\org\mockito\mockito-junit-jupiter\5.14.2\mockito-junit-jupiter-5.14.2.jar;C:\Users\l\.m2\repository\org\skyscreamer\jsonassert\1.5.3\jsonassert-1.5.3.jar;C:\Users\l\.m2\repository\com\vaadin\external\google\android-json\0.0.20131108.vaadin1\android-json-0.0.20131108.vaadin1.jar;C:\Users\l\.m2\repository\org\springframework\spring-core\6.2.5\spring-core-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-jcl\6.2.5\spring-jcl-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-test\6.2.5\spring-test-6.2.5.jar;C:\Users\l\.m2\repository\org\xmlunit\xmlunit-core\2.10.0\xmlunit-core-2.10.0.jar;"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="C:\Users\l"/>
+    <property name="user.language" value="zh"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-04-21"/>
+    <property name="java.home" value="D:\app\JDK"/>
+    <property name="file.separator" value="\"/>
+    <property name="basedir" value="D:\CodexData\kbqa-runs\repair-20261227-142303"/>
+    <property name="java.vm.compressedOopsMode" value="32-bit"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="FILE_LOG_CHARSET" value="UTF-8"/>
+    <property name="probe.tool.trace" value="false"/>
+    <property name="java.awt.headless" value="true"/>
+    <property name="surefire.real.class.path" value="C:\Users\l\AppData\Local\Temp\surefire16735696716225563789\surefirebooter-20261227142538563_3.jar"/>
+    <property name="user.script" value=""/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="21.0.11+9-LTS-211"/>
+    <property name="user.name" value="l"/>
+    <property name="stdout.encoding" value="GBK"/>
+    <property name="path.separator" value=";"/>
+    <property name="os.version" value="10.0"/>
+    <property name="java.runtime.name" value="Java(TM) SE Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
+    <property name="localRepository" value="C:\Users\l\.m2\repository"/>
+    <property name="java.vendor.url.bug" value="https://bugreport.java.com/bugreport/"/>
+    <property name="java.io.tmpdir" value="C:\Users\l\AppData\Local\Temp\"/>
+    <property name="com.zaxxer.hikari.pool_number" value="1"/>
+    <property name="java.version" value="21.0.11"/>
+    <property name="user.dir" value="D:\CodexData\kbqa-runs\repair-20261227-142303"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="PID" value="4288"/>
+    <property name="qdrant.it" value="false"/>
+    <property name="sun.os.patch.level" value=""/>
+    <property name="CONSOLE_LOG_CHARSET" value="UTF-8"/>
+    <property name="native.encoding" value="GBK"/>
+    <property name="java.library.path" value="D:\app\JDK\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\native\powershell;D:\CodexData\tmp\arg0-windows\codex-arg0BH4V58;C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\native\powershell;C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\native\libheif\libheif\bin;C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\native\jxrlib\jxrlib\bin;C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\native\poppler\Library\bin;C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\native\tectonic;C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\bin\override;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;D:\Windows Kits\10\Windows Performance Toolkit\;D:\我下载的软件\SQL\170\Tools\Binn\;C:\Pr;gram Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\180\Tools\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;D:\app\JDK\bin;D:\soft i add\Git\cmd;C:\Program Files\MySQL\MySQL Server 8.0\bin;D:\app\Maven\apache-maven-3.9.16\bin;D:\app\JDK\bin;D:\app\node.js\;C:\Program Files\PowerShell\7\;d:\app\trae\Trae\bin;d:\app\trae\Trae CN\bin;C:\Users\l\.local\bin;C:\Users\l\AppData\Local\Microsoft\WindowsApps;D:\我下载的软件\intell IDEA\IntelliJ IDEA 2026.1.2\bin;C:\Users\l\AppData\Local\Python\bin;D:\app\pycharm\PyCharm 2026.1.4\bin;D:\app\DataGrip\DataGrip 2026.2.5\bin;D:\app\vscode\Microsoft VS Code\bin;C:\Users\l\AppData\Local\Programs\DockerDesktop\resources\bin;C:\Users\l\AppData\Roaming\npm;C:\Users\l\AppData\Local\Programs\Ollama;C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\bin\fallback;C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\node\bin;C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\dependencies\native\git\cmd;C:\Program Files\WindowsApps\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\app\resources;."/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="GBK"/>
+    <property name="java.vendor" value="Oracle Corporation"/>
+    <property name="java.vm.version" value="21.0.11+9-LTS-211"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="65.0"/>
+    <property name="probe.provider.usage" value="false"/>
+    <property name="argLine" value="-Xmx1024m"/>
+  </properties>
+  <testcase name="sameOwnerCannotReuseConversationFromAnotherSpace" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.492">
+    <failure message="Response status expected:&lt;403&gt; but was:&lt;200&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Response status expected:<403> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.kbqa.kb.S0MinimalRepairTest.ask(S0MinimalRepairTest.java:68)
+	at com.kbqa.kb.S0MinimalRepairTest.sameOwnerCannotReuseConversationFromAnotherSpace(S0MinimalRepairTest.java:76)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+    <system-out><![CDATA[14:25:40.232 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.kbqa.kb.S0MinimalRepairTest]: S0MinimalRepairTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+14:25:40.599 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.kbqa.KbqaPlatformApplication for test class com.kbqa.kb.S0MinimalRepairTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.4)
+
+2026-12-27T14:25:41.358+08:00  INFO 4288 --- [           main] com.kbqa.kb.S0MinimalRepairTest          : Starting S0MinimalRepairTest using Java 21.0.11 with PID 4288 (started by l in D:\CodexData\kbqa-runs\repair-20261227-142303)
+2026-12-27T14:25:41.360+08:00  INFO 4288 --- [           main] com.kbqa.kb.S0MinimalRepairTest          : No active profile set, falling back to 1 default profile: "default"
+2026-12-27T14:25:44.386+08:00  INFO 4288 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-27T14:25:44.386+08:00  INFO 4288 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-27T14:25:44.717+08:00  INFO 4288 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 312 ms. Found 13 JPA repository interfaces.
+2026-12-27T14:25:48.252+08:00  INFO 4288 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-27T14:25:48.422+08:00  INFO 4288 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.11.Final
+2026-12-27T14:25:48.521+08:00  INFO 4288 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-27T14:25:48.819+08:00  INFO 4288 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-27T14:25:48.888+08:00  INFO 4288 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-27T14:25:49.305+08:00  INFO 4288 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:s0-repair user=SA
+2026-12-27T14:25:49.310+08:00  INFO 4288 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-27T14:25:49.439+08:00  INFO 4288 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-27T14:25:50.933+08:00  INFO 4288 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-27T14:25:51.010+08:00  INFO 4288 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-27T14:25:53.531+08:00  WARN 4288 --- [           main] c.kbqa.config.SecretsStartupValidator    : 密钥自检未通过：AGENT_API_KEY 长度小于 16；JWT_SECRET 仍为默认值。本地开发可继续，但公开部署前必须修改。
+2026-12-27T14:25:53.535+08:00  INFO 4288 --- [           main] com.kbqa.config.SecurityConfig           : SecurityConfig initialized: protected=/api/**, public(GET only)=/api/chat/models,/api/chat/tools,/api/chat/storage-status,/api/auth/**, rateLimit=10000/min
+2026-12-27T14:25:54.257+08:00  WARN 4288 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-27T14:25:54.825+08:00  INFO 4288 --- [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-12-27T14:25:55.608+08:00  INFO 4288 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-27T14:25:55.826+08:00  INFO 4288 --- [           main] com.kbqa.config.SecurityConfig           : CORS allowed origins: [http://localhost:8080, http://localhost:3000, http://127.0.0.1:8080]
+2026-12-27T14:25:55.916+08:00  INFO 4288 --- [           main] com.kbqa.gateway.ResilienceConfig        : 断路器指标已绑定到 Micrometer：TaggedCircuitBreakerMetrics
+2026-12-27T14:25:57.379+08:00  INFO 4288 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-27T14:25:57.379+08:00  INFO 4288 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-27T14:25:57.379+08:00  INFO 4288 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-27T14:25:57.549+08:00  INFO 4288 --- [           main] com.kbqa.kb.S0MinimalRepairTest          : Started S0MinimalRepairTest in 16.714 seconds (process running for 18.754)
+2026-12-27T14:25:57.689+08:00  INFO 4288 --- [           main] c.kbqa.gateway.GatewayStartupReporter    : AI 网关开关状态：master=on | L1 计量=on | L2 稳定性=off（超时 30s / 每模型限流 5/s / 重试 2 次） | L3 缓存=on | L3 Prompt入库=on | L4 指标=on
+2026-12-27T14:25:57.690+08:00  INFO 4288 --- [           main] c.kbqa.gateway.GatewayStartupReporter    : 语义缓存：配置是开启的，但当前不可用——原因是 vector-store=memory。语义缓存需要 EmbeddingModel，而它只在 VECTOR_STORE_TYPE=qdrant 时才创建；要用缓存请设置 VECTOR_STORE_TYPE=qdrant 并配好 EMBEDDING_API_KEY。（这不影响正常问答，只是不会命中缓存）
+2026-12-27T14:25:57.981+08:00  INFO 4288 --- [           main] c.k.gateway.PromptTemplateInitializer    : Prompt 模板已初始化：kb_qa_with_history v1
+2026-12-27T14:25:57.986+08:00  INFO 4288 --- [           main] c.k.gateway.PromptTemplateInitializer    : Prompt 模板已初始化：kb_qa_plain v1
+2026-12-27T14:25:57.986+08:00  INFO 4288 --- [           main] com.kbqa.user.AdminAccountInitializer    : 未配置引导管理员（BOOTSTRAP_ADMIN_USERNAME / BOOTSTRAP_ADMIN_PASSWORD）：/api/admin/** 需要 ADMIN 角色，可用 ADMIN_USERNAMES 名单或引导管理员来获得该角色
+2026-12-27T14:25:57.999+08:00  INFO 4288 --- [           main] com.kbqa.gateway.ModelRouteService       : 路由缓存已刷新，共 2 条：[kb_qa, default_chat]
+2026-12-27T14:25:58.011+08:00  INFO 4288 --- [           main] com.kbqa.gateway.ModelRouteService       : 路由缓存已刷新，共 2 条：[kb_qa, default_chat]
+2026-12-27T14:25:58.019+08:00  INFO 4288 --- [           main] com.kbqa.gateway.ModelRouteInitializer   : 模型路由初始化完成：新建 2 条默认路由，当前路由=[kb_qa, default_chat]
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/kb/spaces/028920f5-c2d1-40b0-868e-f9aa79a682a7/ask
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", X-API-Key:"s0-repair-key", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJyZWFkZXItYSIsInVzZXJuYW1lIjoicmVhZGVyLWEiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5ODM1Mjc1OCwiZXhwIjoxNzk4NDM5MTU4fQ.AvkdOBk8ayVd9_k3OOocV2M5Nzgahlr7lYAM3MqY6WpxQCApxKrGMt8e_hCY4xz5", Content-Length:"90"]
+             Body = {"question":"synthetic policy","conversationId":"s0-09c68631-4e6f-4472-be77-fc67d32d88f1"}
+    Session Attrs = {}
+
+Handler:
+             Type = com.kbqa.kb.KbQaController
+           Method = com.kbqa.kb.KbQaController#ask(String, Map, String)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json;charset=UTF-8", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json;charset=UTF-8
+             Body = {"messageId":"6474a288-74e5-468c-b435-4afcbbcde71a","answer":"知识库中未找到与当前问题直接相关的内容。根据对话上下文，请尝试更具体的提问，或上传相关文档以补充知识库。","confidence":"low","topScore":0.0,"conversationId":"s0-09c68631-4e6f-4472-be77-fc67d32d88f1","citations":[]}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+]]></system-out>
+    <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+  </testcase>
+  <testcase name="activationWaitsForSuccessfulIndex" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.098">
+    <failure message="expected: &lt;9ab58682-9117-4142-8979-1fa2244b5cbd&gt; but was: &lt;d7f8ae12-b71b-4157-9f9b-f53acfac48a0&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <9ab58682-9117-4142-8979-1fa2244b5cbd> but was: <d7f8ae12-b71b-4157-9f9b-f53acfac48a0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.kbqa.kb.S0MinimalRepairTest.lambda$activationWaitsForSuccessfulIndex$4(S0MinimalRepairTest.java:96)
+	at org.mockito.internal.stubbing.StubbedInvocationMatcher.answer(StubbedInvocationMatcher.java:42)
+	at org.mockito.internal.handler.MockHandlerImpl.handle(MockHandlerImpl.java:103)
+	at org.mockito.internal.handler.NullResultGuardian.handle(NullResultGuardian.java:29)
+	at org.mockito.internal.handler.InvocationNotifierHandler.handle(InvocationNotifierHandler.java:34)
+	at org.mockito.internal.creation.bytebuddy.MockMethodInterceptor.doIntercept(MockMethodInterceptor.java:82)
+	at org.mockito.internal.creation.bytebuddy.MockMethodInterceptor.doIntercept(MockMethodInterceptor.java:56)
+	at org.mockito.internal.creation.bytebuddy.MockMethodInterceptor$DispatcherDefaultingToRealMethod.interceptAbstract(MockMethodInterceptor.java:161)
+	at org.springframework.ai.vectorstore.VectorStore$MockitoMock$AcnPtqJm.add(Unknown Source)
+	at com.kbqa.kb.KnowledgeBaseService.indexToVectorStore(KnowledgeBaseService.java:308)
+	at com.kbqa.kb.KnowledgeBaseService.uploadDocument(KnowledgeBaseService.java:114)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:196)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:163)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:380)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:727)
+	at com.kbqa.kb.KnowledgeBaseService$$SpringCGLIB$$0.uploadDocument(<generated>)
+	at com.kbqa.kb.S0MinimalRepairTest.upload(S0MinimalRepairTest.java:62)
+	at com.kbqa.kb.S0MinimalRepairTest.activationWaitsForSuccessfulIndex(S0MinimalRepairTest.java:97)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+    <system-out><![CDATA[2026-12-27T14:25:58.578+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space 'e76e9ca3-72c1-4791-8d79-fbcfd2dcd0e5', version 1, chunks=1
+]]></system-out>
+  </testcase>
+  <testcase name="indexFailureRollsBackAndPreservesOldActiveVersion" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.077">
+    <failure message="Status expected:&lt;503&gt; but was:&lt;200&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Status expected:<503> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:640)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.kbqa.kb.S0MinimalRepairTest.indexFailureRollsBackAndPreservesOldActiveVersion(S0MinimalRepairTest.java:91)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+    <system-out><![CDATA[2026-12-27T14:25:58.665+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space 'e40e33be-62b2-46e1-abf9-561adc8694fa', version 1, chunks=1
+2026-12-27T14:25:58.697+08:00  WARN 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Vector store indexing failed (non-fatal): synthetic index failure
+2026-12-27T14:25:58.697+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space 'e40e33be-62b2-46e1-abf9-561adc8694fa', version 2, chunks=1
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/kb/spaces/e40e33be-62b2-46e1-abf9-561adc8694fa/documents
+       Parameters = {}
+          Headers = [Content-Type:"multipart/form-data;charset=UTF-8", X-API-Key:"s0-repair-key", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJvd25lci1hIiwidXNlcm5hbWUiOiJvd25lci1hIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTgzNTI3NTgsImV4cCI6MTc5ODQzOTE1OH0.ZjOARpOQ-KplX9BpaCwpljDRmewx-51CpfbuXJHGb0xBEwxVdLhj3URRTCcqXeeO"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = com.kbqa.kb.KnowledgeBaseController
+           Method = com.kbqa.kb.KnowledgeBaseController#uploadDocument(String, MultipartFile)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json;charset=UTF-8", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json;charset=UTF-8
+             Body = {"id":"47f02109-3670-413c-ac82-74b33a97e36e","spaceId":"e40e33be-62b2-46e1-abf9-561adc8694fa","filename":"s0-policy.txt","mimeType":"text/plain","status":"ready","creatorId":null,"createdAt":"2026-12-27T06:25:58.660969Z","activeVersionNo":2,"versionCount":2}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+]]></system-out>
+  </testcase>
+  <testcase name="forgedSpaceAndUnknownChunkCannotBecomeEvidence" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.055">
+    <failure message="expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)
+	at com.kbqa.kb.S0MinimalRepairTest.forgedSpaceAndUnknownChunkCannotBecomeEvidence(S0MinimalRepairTest.java:110)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+    <system-out><![CDATA[2026-12-27T14:25:58.742+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space 'a80a2a13-2ba0-48cc-bf22-d158beef897c', version 1, chunks=1
+2026-12-27T14:25:58.751+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space '88029e22-40ec-417e-8495-0d574c5d18a0', version 1, chunks=1
+]]></system-out>
+  </testcase>
+  <testcase name="failedRollbackPreservesCurrentVersion" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.106">
+    <failure message="Status expected:&lt;503&gt; but was:&lt;200&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Status expected:<503> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:640)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.kbqa.kb.S0MinimalRepairTest.failedRollbackPreservesCurrentVersion(S0MinimalRepairTest.java:119)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+    <system-out><![CDATA[2026-12-27T14:25:58.794+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space '6356e0d1-cfbd-4ee2-acd2-184767edbac0', version 1, chunks=1
+2026-12-27T14:25:58.811+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space '6356e0d1-cfbd-4ee2-acd2-184767edbac0', version 2, chunks=1
+2026-12-27T14:25:58.866+08:00  WARN 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Vector store indexing failed (non-fatal): synthetic rollback index failure
+2026-12-27T14:25:58.867+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Rolled back document 'b86e42b8-9eb3-4068-866c-66509e4262d2' to version 1
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/kb/documents/b86e42b8-9eb3-4068-866c-66509e4262d2/rollback/1
+       Parameters = {}
+          Headers = [X-API-Key:"s0-repair-key", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJvd25lci1hIiwidXNlcm5hbWUiOiJvd25lci1hIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTgzNTI3NTgsImV4cCI6MTc5ODQzOTE1OH0.ZjOARpOQ-KplX9BpaCwpljDRmewx-51CpfbuXJHGb0xBEwxVdLhj3URRTCcqXeeO"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = com.kbqa.kb.KnowledgeBaseController
+           Method = com.kbqa.kb.KnowledgeBaseController#rollback(String, int)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json;charset=UTF-8", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json;charset=UTF-8
+             Body = {"id":"66730ffa-f6b6-4134-a556-f8b8f39a5769","documentId":"b86e42b8-9eb3-4068-866c-66509e4262d2","versionNo":1,"contentHash":"960ebc547696bc93298f01bad1a259e2d1d88649113b51cef1b46a8cc3635c30","parseStatus":"ready","active":true,"chunkCount":1,"rollbackFromVersion":2,"createdAt":"2026-12-27T06:25:58.794820Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+]]></system-out>
+  </testcase>
+  <testcase name="readerKeepsOwnHistoryAndAdminKeepsSameSpaceRead" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.116">
+    <system-out><![CDATA[2026-12-27T14:25:58.904+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space '877478b0-08ff-4ac0-a3d5-27275b3a8aa0', version 1, chunks=1
+2026-12-27T14:25:58.988+08:00  WARN 4288 --- [           main] com.kbqa.config.GlobalExceptionHandler   : Response status 403 FORBIDDEN: 无权访问该知识空间
+]]></system-out>
+  </testcase>
+  <testcase name="staleVectorsCannotOverrideDbVersionEvenWhenDeletionFails" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.041">
+    <failure message="expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)
+	at com.kbqa.kb.S0MinimalRepairTest.staleVectorsCannotOverrideDbVersionEvenWhenDeletionFails(S0MinimalRepairTest.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+    <system-out><![CDATA[2026-12-27T14:25:59.018+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space 'f72d39fd-2bca-409b-b10a-169a568235db', version 1, chunks=1
+2026-12-27T14:25:59.029+08:00  WARN 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Failed to delete version vectors from vector store: synthetic delete failure
+2026-12-27T14:25:59.029+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space 'f72d39fd-2bca-409b-b10a-169a568235db', version 2, chunks=1
+]]></system-out>
+  </testcase>
+  <testcase name="foreignHistoryRejectedBeforeAnyWriteOrModelCall" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.46">
+    <failure message="Response status expected:&lt;403&gt; but was:&lt;200&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Response status expected:<403> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$is$1(StatusResultMatchers.java:65)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.kbqa.kb.S0MinimalRepairTest.ask(S0MinimalRepairTest.java:68)
+	at com.kbqa.kb.S0MinimalRepairTest.foreignHistoryRejectedBeforeAnyWriteOrModelCall(S0MinimalRepairTest.java:73)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+    <system-out><![CDATA[2026-12-27T14:25:59.064+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space '9c9b96cf-a4b9-4c25-8675-42d15ba1307f', version 1, chunks=1
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/kb/spaces/9c9b96cf-a4b9-4c25-8675-42d15ba1307f/ask
+       Parameters = {}
+          Headers = [Content-Type:"application/json;charset=UTF-8", X-API-Key:"s0-repair-key", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJyZWFkZXItYSIsInVzZXJuYW1lIjoicmVhZGVyLWEiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5ODM1Mjc1OSwiZXhwIjoxNzk4NDM5MTU5fQ.9aSdvtNxTj0456UoXqL24hstJpKryJbFh000pMtJgHP06kpQCO8m3_idEgirFsto", Content-Length:"90"]
+             Body = {"question":"synthetic policy","conversationId":"s0-29dc57cc-d739-401e-9a9b-564b77dea7c0"}
+    Session Attrs = {}
+
+Handler:
+             Type = com.kbqa.kb.KbQaController
+           Method = com.kbqa.kb.KbQaController#ask(String, Map, String)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json;charset=UTF-8", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json;charset=UTF-8
+             Body = {"messageId":"1fcf72b1-7947-4d42-95d4-5d0fdc3c999e","answer":"S0 synthetic answer [1]","confidence":"medium","topScore":0.9574271077563381,"conversationId":"s0-29dc57cc-d739-401e-9a9b-564b77dea7c0","citations":[{"citationId":"719734de-7026-4f29-ad12-eeb9f230990e","documentId":"2deaa55c-b1c4-45c4-b870-4eb7841bc8c5","documentName":"s0-policy.txt","versionNo":1,"content":"synthetic policy A","versionId":"6caee4e3-020c-462b-ad16-19961d89008e","chunkId":"0b7e435c-f339-4dd5-b082-d770ba65703c","score":0.9574271077563381}]}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+]]></system-out>
+  </testcase>
+  <testcase name="concurrentExistingDocumentUploadsRemainSingleActive" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.044">
+    <error message="org.springframework.dao.DataIntegrityViolationException: could not execute statement [Unique index or primary key violation: &quot;PUBLIC.UK_KB_DOCUMENT_VERSION_INDEX_2 ON PUBLIC.KB_DOCUMENT_VERSION(DOCUMENT_ID NULLS FIRST, VERSION_NO NULLS FIRST) VALUES ( /* key:14 */ &apos;a6375bf1-bdf7-4e4d-8b57-319f0b30e6b8&apos;, 2)&quot;; SQL statement:&#10;insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?) [23505-232]] [insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?)]; SQL [insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?)]; constraint [PUBLIC.UK_KB_DOCUMENT_VERSION_INDEX_2]" type="java.util.concurrent.ExecutionException"><![CDATA[java.util.concurrent.ExecutionException: 
+org.springframework.dao.DataIntegrityViolationException: could not execute statement [Unique index or primary key violation: "PUBLIC.UK_KB_DOCUMENT_VERSION_INDEX_2 ON PUBLIC.KB_DOCUMENT_VERSION(DOCUMENT_ID NULLS FIRST, VERSION_NO NULLS FIRST) VALUES ( /* key:14 */ 'a6375bf1-bdf7-4e4d-8b57-319f0b30e6b8', 2)"; SQL statement:
+insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?) [23505-232]] [insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?)]; SQL [insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?)]; constraint [PUBLIC.UK_KB_DOCUMENT_VERSION_INDEX_2]
+	at java.base/java.util.concurrent.FutureTask.report(FutureTask.java:122)
+	at java.base/java.util.concurrent.FutureTask.get(FutureTask.java:205)
+	at com.kbqa.kb.S0MinimalRepairTest.concurrentExistingDocumentUploadsRemainSingleActive(S0MinimalRepairTest.java:129)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: org.springframework.dao.DataIntegrityViolationException: could not execute statement [Unique index or primary key violation: "PUBLIC.UK_KB_DOCUMENT_VERSION_INDEX_2 ON PUBLIC.KB_DOCUMENT_VERSION(DOCUMENT_ID NULLS FIRST, VERSION_NO NULLS FIRST) VALUES ( /* key:14 */ 'a6375bf1-bdf7-4e4d-8b57-319f0b30e6b8', 2)"; SQL statement:
+insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?) [23505-232]] [insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?)]; SQL [insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?)]; constraint [PUBLIC.UK_KB_DOCUMENT_VERSION_INDEX_2]
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.convertHibernateAccessException(HibernateJpaDialect.java:290)
+	at org.springframework.orm.jpa.vendor.HibernateJpaDialect.translateExceptionIfPossible(HibernateJpaDialect.java:241)
+	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:566)
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.processCommit(AbstractPlatformTransactionManager.java:795)
+	at org.springframework.transaction.support.AbstractPlatformTransactionManager.commit(AbstractPlatformTransactionManager.java:758)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.commitTransactionAfterReturning(TransactionAspectSupport.java:698)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:416)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:727)
+	at com.kbqa.kb.KnowledgeBaseService$$SpringCGLIB$$0.uploadDocument(<generated>)
+	at com.kbqa.kb.S0MinimalRepairTest.upload(S0MinimalRepairTest.java:62)
+	at com.kbqa.kb.S0MinimalRepairTest.lambda$concurrentExistingDocumentUploadsRemainSingleActive$8(S0MinimalRepairTest.java:129)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: org.hibernate.exception.ConstraintViolationException: could not execute statement [Unique index or primary key violation: "PUBLIC.UK_KB_DOCUMENT_VERSION_INDEX_2 ON PUBLIC.KB_DOCUMENT_VERSION(DOCUMENT_ID NULLS FIRST, VERSION_NO NULLS FIRST) VALUES ( /* key:14 */ 'a6375bf1-bdf7-4e4d-8b57-319f0b30e6b8', 2)"; SQL statement:
+insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?) [23505-232]] [insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?)]
+	at org.hibernate.dialect.H2Dialect.lambda$buildSQLExceptionConversionDelegate$3(H2Dialect.java:759)
+	at org.hibernate.exception.internal.StandardSQLExceptionConverter.convert(StandardSQLExceptionConverter.java:58)
+	at org.hibernate.engine.jdbc.spi.SqlExceptionHelper.convert(SqlExceptionHelper.java:108)
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:197)
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.performNonBatchedMutation(AbstractMutationExecutor.java:134)
+	at org.hibernate.engine.jdbc.mutation.internal.MutationExecutorSingleNonBatched.performNonBatchedOperations(MutationExecutorSingleNonBatched.java:55)
+	at org.hibernate.engine.jdbc.mutation.internal.AbstractMutationExecutor.execute(AbstractMutationExecutor.java:55)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.doStaticInserts(InsertCoordinatorStandard.java:194)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.coordinateInsert(InsertCoordinatorStandard.java:132)
+	at org.hibernate.persister.entity.mutation.InsertCoordinatorStandard.insert(InsertCoordinatorStandard.java:104)
+	at org.hibernate.action.internal.EntityInsertAction.execute(EntityInsertAction.java:110)
+	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:644)
+	at org.hibernate.engine.spi.ActionQueue.executeActions(ActionQueue.java:511)
+	at org.hibernate.event.internal.AbstractFlushingEventListener.performExecutions(AbstractFlushingEventListener.java:414)
+	at org.hibernate.event.internal.DefaultFlushEventListener.onFlush(DefaultFlushEventListener.java:41)
+	at org.hibernate.event.service.internal.EventListenerGroupImpl.fireEventOnEachListener(EventListenerGroupImpl.java:127)
+	at org.hibernate.internal.SessionImpl.doFlush(SessionImpl.java:1429)
+	at org.hibernate.internal.SessionImpl.managedFlush(SessionImpl.java:491)
+	at org.hibernate.internal.SessionImpl.flushBeforeTransactionCompletion(SessionImpl.java:2354)
+	at org.hibernate.internal.SessionImpl.beforeTransactionCompletion(SessionImpl.java:1978)
+	at org.hibernate.engine.jdbc.internal.JdbcCoordinatorImpl.beforeTransactionCompletion(JdbcCoordinatorImpl.java:439)
+	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl.beforeCompletionCallback(JdbcResourceLocalTransactionCoordinatorImpl.java:169)
+	at org.hibernate.resource.transaction.backend.jdbc.internal.JdbcResourceLocalTransactionCoordinatorImpl$TransactionDriverControlImpl.commit(JdbcResourceLocalTransactionCoordinatorImpl.java:267)
+	at org.hibernate.engine.transaction.internal.TransactionImpl.commit(TransactionImpl.java:101)
+	at org.springframework.orm.jpa.JpaTransactionManager.doCommit(JpaTransactionManager.java:562)
+	... 14 more
+Caused by: org.h2.jdbc.JdbcSQLIntegrityConstraintViolationException: Unique index or primary key violation: "PUBLIC.UK_KB_DOCUMENT_VERSION_INDEX_2 ON PUBLIC.KB_DOCUMENT_VERSION(DOCUMENT_ID NULLS FIRST, VERSION_NO NULLS FIRST) VALUES ( /* key:14 */ 'a6375bf1-bdf7-4e4d-8b57-319f0b30e6b8', 2)"; SQL statement:
+insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?) [23505-232]
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:520)
+	at org.h2.message.DbException.getJdbcSQLException(DbException.java:489)
+	at org.h2.message.DbException.get(DbException.java:223)
+	at org.h2.message.DbException.get(DbException.java:199)
+	at org.h2.index.Index.getDuplicateKeyException(Index.java:523)
+	at org.h2.mvstore.db.MVSecondaryIndex.checkUnique(MVSecondaryIndex.java:223)
+	at org.h2.mvstore.db.MVSecondaryIndex.add(MVSecondaryIndex.java:184)
+	at org.h2.mvstore.db.MVTable.addRow(MVTable.java:517)
+	at org.h2.command.dml.Insert.insertRows(Insert.java:174)
+	at org.h2.command.dml.Insert.update(Insert.java:135)
+	at org.h2.command.dml.DataChangeStatement.update(DataChangeStatement.java:74)
+	at org.h2.command.CommandContainer.update(CommandContainer.java:139)
+	at org.h2.command.Command.executeUpdate(Command.java:304)
+	at org.h2.command.Command.executeUpdate(Command.java:248)
+	at org.h2.jdbc.JdbcPreparedStatement.executeUpdateInternal(JdbcPreparedStatement.java:213)
+	at org.h2.jdbc.JdbcPreparedStatement.executeUpdate(JdbcPreparedStatement.java:172)
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java)
+	at org.hibernate.engine.jdbc.internal.ResultSetReturnImpl.executeUpdate(ResultSetReturnImpl.java:194)
+	... 35 more
+]]></error>
+    <system-out><![CDATA[2026-12-27T14:25:59.521+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space '39aec6ed-598f-49d4-bd53-bfe47cbb2b63', version 1, chunks=1
+2026-12-27T14:25:59.535+08:00  INFO 4288 --- [pool-5-thread-1] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space '39aec6ed-598f-49d4-bd53-bfe47cbb2b63', version 2, chunks=1
+2026-12-27T14:25:59.535+08:00  INFO 4288 --- [pool-5-thread-2] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space '39aec6ed-598f-49d4-bd53-bfe47cbb2b63', version 2, chunks=1
+2026-12-27T14:25:59.535+08:00  WARN 4288 --- [pool-5-thread-2] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 23505, SQLState: 23505
+2026-12-27T14:25:59.535+08:00 ERROR 4288 --- [pool-5-thread-2] o.h.engine.jdbc.spi.SqlExceptionHelper   : Unique index or primary key violation: "PUBLIC.UK_KB_DOCUMENT_VERSION_INDEX_2 ON PUBLIC.KB_DOCUMENT_VERSION(DOCUMENT_ID NULLS FIRST, VERSION_NO NULLS FIRST) VALUES ( /* key:14 */ 'a6375bf1-bdf7-4e4d-8b57-319f0b30e6b8', 2)"; SQL statement:
+insert into kb_document_version (active,chunk_count,content_hash,created_at,document_id,parse_status,rollback_from_version,space_id,version_no,id) values (?,?,?,?,?,?,?,?,?,?) [23505-232]
+]]></system-out>
+  </testcase>
+  <testcase name="spaceAdminCannotReadOtherSpaceConversation" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.039">
+    <failure message="Status expected:&lt;403&gt; but was:&lt;200&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Status expected:<403> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:640)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.kbqa.kb.S0MinimalRepairTest.spaceAdminCannotReadOtherSpaceConversation(S0MinimalRepairTest.java:80)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+    <system-out><![CDATA[
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /api/kb/spaces/ba0bd541-809e-4a73-bef1-cc3fb97e61b5/conversations/s0-54d06902-a528-4762-b33a-8c6ccd683a59/messages
+       Parameters = {}
+          Headers = [X-API-Key:"s0-repair-key", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJvd25lci1hIiwidXNlcm5hbWUiOiJvd25lci1hIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTgzNTI3NTksImV4cCI6MTc5ODQzOTE1OX0.x8nI4WNvBGMGlvvJxbpaex8UnGbis4KD5N7a_4Xb43TLMXXbPHwmHbyDDygyhRDK"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = com.kbqa.kb.KbQaController
+           Method = com.kbqa.kb.KbQaController#getMessages(String, String)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json;charset=UTF-8", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json;charset=UTF-8
+             Body = [{"id":"499fbf7d-885c-4657-b377-5c58ddd9ba52","messageId":"a9fac727-2c93-4cd3-81a2-3d8afc948eb6","role":"user","content":"S0_PRIVATE_B","createdAt":"2026-12-27T06:25:59.568734Z"}]
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+]]></system-out>
+  </testcase>
+  <testcase name="incompleteRollbackTargetRejectedWithoutSwitching" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.086">
+    <failure message="Status expected:&lt;409&gt; but was:&lt;200&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Status expected:<409> but was:<200>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:61)
+	at org.springframework.test.util.AssertionErrors.assertEquals(AssertionErrors.java:128)
+	at org.springframework.test.web.servlet.result.StatusResultMatchers.lambda$matcher$9(StatusResultMatchers.java:640)
+	at org.springframework.test.web.servlet.MockMvc$1.andExpect(MockMvc.java:214)
+	at com.kbqa.kb.S0MinimalRepairTest.incompleteRollbackTargetRejectedWithoutSwitching(S0MinimalRepairTest.java:124)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+    <system-out><![CDATA[2026-12-27T14:25:59.608+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space '9e14e331-7d71-4ccd-beef-040d13e98bc1', version 1, chunks=1
+2026-12-27T14:25:59.627+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space '9e14e331-7d71-4ccd-beef-040d13e98bc1', version 2, chunks=1
+2026-12-27T14:25:59.669+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Rolled back document 'c8d834a7-24e3-4a2d-b9d4-11f9d16e8ece' to version 1
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/kb/documents/c8d834a7-24e3-4a2d-b9d4-11f9d16e8ece/rollback/1
+       Parameters = {}
+          Headers = [X-API-Key:"s0-repair-key", Authorization:"Bearer eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiJvd25lci1hIiwidXNlcm5hbWUiOiJvd25lci1hIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTgzNTI3NTksImV4cCI6MTc5ODQzOTE1OX0.x8nI4WNvBGMGlvvJxbpaex8UnGbis4KD5N7a_4Xb43TLMXXbPHwmHbyDDygyhRDK"]
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = com.kbqa.kb.KnowledgeBaseController
+           Method = com.kbqa.kb.KnowledgeBaseController#rollback(String, int)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json;charset=UTF-8", X-Content-Type-Options:"nosniff", X-XSS-Protection:"0", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json;charset=UTF-8
+             Body = {"id":"0de4d850-236c-40bf-9ee7-59f020f3f1ba","documentId":"c8d834a7-24e3-4a2d-b9d4-11f9d16e8ece","versionNo":1,"contentHash":"960ebc547696bc93298f01bad1a259e2d1d88649113b51cef1b46a8cc3635c30","parseStatus":"ready","active":true,"chunkCount":1,"rollbackFromVersion":2,"createdAt":"2026-12-27T06:25:59.603067Z"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+]]></system-out>
+  </testcase>
+  <testcase name="dbFallbackAlsoRejectsInactiveButEnabledLegacyChunks" classname="com.kbqa.kb.S0MinimalRepairTest" time="0.045">
+    <failure message="expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:31)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:183)
+	at com.kbqa.kb.S0MinimalRepairTest.dbFallbackAlsoRejectsInactiveButEnabledLegacyChunks(S0MinimalRepairTest.java:114)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+    <system-out><![CDATA[2026-12-27T14:25:59.706+08:00  INFO 4288 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Uploaded document 's0-policy.txt' to space '40e57409-36f8-41f5-8a59-c908e2fcf06e', version 1, chunks=1
+]]></system-out>
+  </testcase>
+</testsuite>

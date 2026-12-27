@@ -1,0 +1,36 @@
+{
+  "start": "2026-12-27T05:17:00.477Z",
+  "end": "2026-12-27T05:17:02.987Z",
+  "command": "mvnw.cmd -B test --no-transfer-progress -Dprobe.provider.usage=false -Dprobe.tool.trace=false -Dqdrant.it=false -DargLine=-Xmx1024m -Dtest=S0EvidenceTest -Ds0 .mode=fake -Ds0 .rounds=3 -Ds0.proxy=http://127.0.0.1:50065 -Ds0.output=D:/project/ai-agent/docs/kbqa-optimization-v1/evidence/fake-baseline",
+  "args": [
+    "-B",
+    "test",
+    "--no-transfer-progress",
+    "-Dprobe.provider.usage=false",
+    "-Dprobe.tool.trace=false",
+    "-Dqdrant.it=false",
+    "-DargLine=-Xmx1024m",
+    "-Dtest=S0EvidenceTest",
+    "-Ds0",
+    ".mode=fake",
+    "-Ds0",
+    ".rounds=3",
+    "-Ds0.proxy=http://127.0.0.1:50065",
+    "-Ds0.output=D:/project/ai-agent/docs/kbqa-optimization-v1/evidence/fake-baseline"
+  ],
+  "code": 1,
+  "signal": null,
+  "scratch": "D:\\CodexData\\kbqa-runs\\s0-20261227-131034",
+  "credentials": "synthetic-only",
+  "heapLimitMiB": 1024,
+  "samples": [
+    {
+      "at": "2026-12-27T05:17:01.498Z",
+      "hostAvailableMemoryBytes": 2494308352
+    },
+    {
+      "at": "2026-12-27T05:17:02.507Z",
+      "hostAvailableMemoryBytes": 2452697088
+    }
+  ]
+}

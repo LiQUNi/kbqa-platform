@@ -1,0 +1,305 @@
+{
+  "start": "2026-12-27T06:34:34.577Z",
+  "end": "2026-12-27T06:35:46.646Z",
+  "command": "mvnw.cmd -B verify --no-transfer-progress -Dprobe.provider.usage=false -Dprobe.tool.trace=false -Dqdrant.it=false -DargLine=-Xmx1024m",
+  "args": [
+    "-B",
+    "verify",
+    "--no-transfer-progress",
+    "-Dprobe.provider.usage=false",
+    "-Dprobe.tool.trace=false",
+    "-Dqdrant.it=false",
+    "-DargLine=-Xmx1024m"
+  ],
+  "code": 0,
+  "signal": null,
+  "scratch": "D:\\CodexData\\kbqa-runs\\repair-20261227-142303",
+  "credentials": "synthetic-only",
+  "heapLimitMiB": 1024,
+  "samples": [
+    {
+      "at": "2026-12-27T06:34:35.600Z",
+      "hostAvailableMemoryBytes": 1331572736
+    },
+    {
+      "at": "2026-12-27T06:34:36.613Z",
+      "hostAvailableMemoryBytes": 1267949568
+    },
+    {
+      "at": "2026-12-27T06:34:37.617Z",
+      "hostAvailableMemoryBytes": 1266143232
+    },
+    {
+      "at": "2026-12-27T06:34:38.622Z",
+      "hostAvailableMemoryBytes": 1234669568
+    },
+    {
+      "at": "2026-12-27T06:34:39.629Z",
+      "hostAvailableMemoryBytes": 1123602432
+    },
+    {
+      "at": "2026-12-27T06:34:40.633Z",
+      "hostAvailableMemoryBytes": 1119010816
+    },
+    {
+      "at": "2026-12-27T06:34:41.640Z",
+      "hostAvailableMemoryBytes": 1157963776
+    },
+    {
+      "at": "2026-12-27T06:34:42.644Z",
+      "hostAvailableMemoryBytes": 1297584128
+    },
+    {
+      "at": "2026-12-27T06:34:43.650Z",
+      "hostAvailableMemoryBytes": 1228001280
+    },
+    {
+      "at": "2026-12-27T06:34:44.658Z",
+      "hostAvailableMemoryBytes": 1048039424
+    },
+    {
+      "at": "2026-12-27T06:34:45.658Z",
+      "hostAvailableMemoryBytes": 1330683904
+    },
+    {
+      "at": "2026-12-27T06:34:46.667Z",
+      "hostAvailableMemoryBytes": 1228201984
+    },
+    {
+      "at": "2026-12-27T06:34:47.675Z",
+      "hostAvailableMemoryBytes": 1190989824
+    },
+    {
+      "at": "2026-12-27T06:34:48.689Z",
+      "hostAvailableMemoryBytes": 1195843584
+    },
+    {
+      "at": "2026-12-27T06:34:49.694Z",
+      "hostAvailableMemoryBytes": 1089343488
+    },
+    {
+      "at": "2026-12-27T06:34:50.701Z",
+      "hostAvailableMemoryBytes": 1237266432
+    },
+    {
+      "at": "2026-12-27T06:34:51.716Z",
+      "hostAvailableMemoryBytes": 1298350080
+    },
+    {
+      "at": "2026-12-27T06:34:52.725Z",
+      "hostAvailableMemoryBytes": 1176387584
+    },
+    {
+      "at": "2026-12-27T06:34:53.740Z",
+      "hostAvailableMemoryBytes": 1165914112
+    },
+    {
+      "at": "2026-12-27T06:34:54.750Z",
+      "hostAvailableMemoryBytes": 1079562240
+    },
+    {
+      "at": "2026-12-27T06:34:55.759Z",
+      "hostAvailableMemoryBytes": 1235107840
+    },
+    {
+      "at": "2026-12-27T06:34:56.769Z",
+      "hostAvailableMemoryBytes": 1255190528
+    },
+    {
+      "at": "2026-12-27T06:34:57.781Z",
+      "hostAvailableMemoryBytes": 1239977984
+    },
+    {
+      "at": "2026-12-27T06:34:58.783Z",
+      "hostAvailableMemoryBytes": 1274957824
+    },
+    {
+      "at": "2026-12-27T06:34:59.798Z",
+      "hostAvailableMemoryBytes": 1237860352
+    },
+    {
+      "at": "2026-12-27T06:35:00.804Z",
+      "hostAvailableMemoryBytes": 1196285952
+    },
+    {
+      "at": "2026-12-27T06:35:01.814Z",
+      "hostAvailableMemoryBytes": 1247330304
+    },
+    {
+      "at": "2026-12-27T06:35:02.823Z",
+      "hostAvailableMemoryBytes": 1201762304
+    },
+    {
+      "at": "2026-12-27T06:35:03.832Z",
+      "hostAvailableMemoryBytes": 1179148288
+    },
+    {
+      "at": "2026-12-27T06:35:04.834Z",
+      "hostAvailableMemoryBytes": 1199460352
+    },
+    {
+      "at": "2026-12-27T06:35:05.845Z",
+      "hostAvailableMemoryBytes": 1199423488
+    },
+    {
+      "at": "2026-12-27T06:35:06.854Z",
+      "hostAvailableMemoryBytes": 1183465472
+    },
+    {
+      "at": "2026-12-27T06:35:07.868Z",
+      "hostAvailableMemoryBytes": 1161330688
+    },
+    {
+      "at": "2026-12-27T06:35:08.882Z",
+      "hostAvailableMemoryBytes": 1163649024
+    },
+    {
+      "at": "2026-12-27T06:35:09.891Z",
+      "hostAvailableMemoryBytes": 1154981888
+    },
+    {
+      "at": "2026-12-27T06:35:10.906Z",
+      "hostAvailableMemoryBytes": 1124663296
+    },
+    {
+      "at": "2026-12-27T06:35:11.921Z",
+      "hostAvailableMemoryBytes": 1048166400
+    },
+    {
+      "at": "2026-12-27T06:35:12.923Z",
+      "hostAvailableMemoryBytes": 1149321216
+    },
+    {
+      "at": "2026-12-27T06:35:13.926Z",
+      "hostAvailableMemoryBytes": 1013198848
+    },
+    {
+      "at": "2026-12-27T06:35:14.926Z",
+      "hostAvailableMemoryBytes": 1211637760
+    },
+    {
+      "at": "2026-12-27T06:35:15.934Z",
+      "hostAvailableMemoryBytes": 1214476288
+    },
+    {
+      "at": "2026-12-27T06:35:16.946Z",
+      "hostAvailableMemoryBytes": 1222119424
+    },
+    {
+      "at": "2026-12-27T06:35:17.959Z",
+      "hostAvailableMemoryBytes": 1227091968
+    },
+    {
+      "at": "2026-12-27T06:35:18.963Z",
+      "hostAvailableMemoryBytes": 1184808960
+    },
+    {
+      "at": "2026-12-27T06:35:19.971Z",
+      "hostAvailableMemoryBytes": 1188950016
+    },
+    {
+      "at": "2026-12-27T06:35:20.985Z",
+      "hostAvailableMemoryBytes": 1066819584
+    },
+    {
+      "at": "2026-12-27T06:35:21.992Z",
+      "hostAvailableMemoryBytes": 1112834048
+    },
+    {
+      "at": "2026-12-27T06:35:23.004Z",
+      "hostAvailableMemoryBytes": 1055965184
+    },
+    {
+      "at": "2026-12-27T06:35:24.008Z",
+      "hostAvailableMemoryBytes": 1091796992
+    },
+    {
+      "at": "2026-12-27T06:35:25.023Z",
+      "hostAvailableMemoryBytes": 1254412288
+    },
+    {
+      "at": "2026-12-27T06:35:26.023Z",
+      "hostAvailableMemoryBytes": 1749463040
+    },
+    {
+      "at": "2026-12-27T06:35:27.033Z",
+      "hostAvailableMemoryBytes": 1692303360
+    },
+    {
+      "at": "2026-12-27T06:35:28.034Z",
+      "hostAvailableMemoryBytes": 1714200576
+    },
+    {
+      "at": "2026-12-27T06:35:29.048Z",
+      "hostAvailableMemoryBytes": 1686413312
+    },
+    {
+      "at": "2026-12-27T06:35:30.057Z",
+      "hostAvailableMemoryBytes": 1707773952
+    },
+    {
+      "at": "2026-12-27T06:35:31.058Z",
+      "hostAvailableMemoryBytes": 1709924352
+    },
+    {
+      "at": "2026-12-27T06:35:32.066Z",
+      "hostAvailableMemoryBytes": 1688317952
+    },
+    {
+      "at": "2026-12-27T06:35:33.066Z",
+      "hostAvailableMemoryBytes": 1656655872
+    },
+    {
+      "at": "2026-12-27T06:35:34.081Z",
+      "hostAvailableMemoryBytes": 1636769792
+    },
+    {
+      "at": "2026-12-27T06:35:35.084Z",
+      "hostAvailableMemoryBytes": 1656082432
+    },
+    {
+      "at": "2026-12-27T06:35:36.094Z",
+      "hostAvailableMemoryBytes": 1628200960
+    },
+    {
+      "at": "2026-12-27T06:35:37.105Z",
+      "hostAvailableMemoryBytes": 1594363904
+    },
+    {
+      "at": "2026-12-27T06:35:38.111Z",
+      "hostAvailableMemoryBytes": 1458978816
+    },
+    {
+      "at": "2026-12-27T06:35:39.115Z",
+      "hostAvailableMemoryBytes": 1332899840
+    },
+    {
+      "at": "2026-12-27T06:35:40.119Z",
+      "hostAvailableMemoryBytes": 1241501696
+    },
+    {
+      "at": "2026-12-27T06:35:41.130Z",
+      "hostAvailableMemoryBytes": 1269817344
+    },
+    {
+      "at": "2026-12-27T06:35:42.140Z",
+      "hostAvailableMemoryBytes": 1211699200
+    },
+    {
+      "at": "2026-12-27T06:35:43.141Z",
+      "hostAvailableMemoryBytes": 1071349760
+    },
+    {
+      "at": "2026-12-27T06:35:44.142Z",
+      "hostAvailableMemoryBytes": 1650868224
+    },
+    {
+      "at": "2026-12-27T06:35:45.149Z",
+      "hostAvailableMemoryBytes": 1645703168
+    },
+    {
+      "at": "2026-12-27T06:35:46.152Z",
+      "hostAvailableMemoryBytes": 1533140992
+    }
+  ]
+}

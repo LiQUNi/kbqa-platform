@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.kbqa.config.SecurityConfigTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.114 s -- in com.kbqa.config.SecurityConfigTest

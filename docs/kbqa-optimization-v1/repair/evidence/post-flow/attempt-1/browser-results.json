@@ -1,0 +1,40 @@
+[
+  {
+    "kind": "http",
+    "path": "/",
+    "status": 200
+  },
+  {
+    "kind": "http",
+    "path": "/api/kb/spaces",
+    "status": 401
+  },
+  {
+    "kind": "http",
+    "path": "/api/kb/spaces",
+    "status": 401
+  },
+  {
+    "kind": "http",
+    "path": "/api/auth/login",
+    "status": 200
+  },
+  {
+    "kind": "http",
+    "path": "/api/kb/spaces",
+    "status": 200
+  },
+  {
+    "kind": "http",
+    "path": "/api/kb/spaces/50fd8151-bcd0-4a21-8c6a-d5ff266aa0e7/ask",
+    "status": 200
+  },
+  {
+    "kind": "assertion",
+    "case": "ordinary-reader-login-select-query-citation",
+    "role": "space reader, global user",
+    "hasFakeAnswer": true,
+    "citationControls": 1,
+    "pass": true
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "at": "2026-12-27T05:38:08.3943771Z",
+  "runId": "s0-20261227-131034",
+  "events": [
+    {
+      "kind": "container",
+      "id": "85b2238845b3a23bceeee060f9fbec81233a12b171d7cf9fc2b4c724c48566a8",
+      "owner": "s0-20261227-131034",
+      "action": "removed after evidence snapshot"
+    },
+    {
+      "kind": "container",
+      "id": "03f6871fdf5a12e2746841317b27b822e904abacb99e4d9110dee059f22c2f16",
+      "owner": "s0-20261227-131034",
+      "action": "removed after evidence snapshot"
+    },
+    {
+      "kind": "container",
+      "id": "9c2ccf5599296620bfb872ff6f42b964d37d9d92516e5a6282ef35ad6ac09c1e",
+      "owner": "s0-20261227-131034",
+      "action": "removed after evidence snapshot"
+    },
+    {
+      "kind": "network",
+      "id": "282eaf4c8a979bfbd3cdd30f77c4cbd7eb6fe616a44e2f181ff4b21892f1d5a2",
+      "name": "s0-20261227-131034-internal",
+      "owner": "s0-20261227-131034",
+      "action": "removed"
+    },
+    {
+      "kind": "network",
+      "id": "87bae08bf090ecacb0a9345050c617505f1bade8691a6d583fbcf8a659a5e0f1",
+      "name": "s0-20261227-131034-host",
+      "owner": "s0-20261227-131034",
+      "action": "removed"
+    },
+    {
+      "kind": "proxy",
+      "mode": "fake",
+      "pid": 29060,
+      "action": "stopped",
+      "liveAccountingReset": false
+    },
+    {
+      "kind": "proxy",
+      "mode": "live",
+      "pid": 20008,
+      "action": "stopped",
+      "liveAccountingReset": false
+    }
+  ],
+  "volumesRemoved": 0,
+  "existingUserResourcesTouched": false
+}

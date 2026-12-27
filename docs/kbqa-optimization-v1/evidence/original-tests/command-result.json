@@ -1,0 +1,20 @@
+{
+  "start": "2026-12-27T05:11:38.613Z",
+  "end": "2026-12-27T05:11:39.352Z",
+  "command": "mvnw.cmd \"-B\" \"verify\" \"--no-transfer-progress\" \"-Dprobe.provider.usage=false\" \"-Dprobe.tool.trace=false\" \"-Dqdrant.it=false\" \"-DargLine=-Xmx1024m\"",
+  "args": [
+    "-B",
+    "verify",
+    "--no-transfer-progress",
+    "-Dprobe.provider.usage=false",
+    "-Dprobe.tool.trace=false",
+    "-Dqdrant.it=false",
+    "-DargLine=-Xmx1024m"
+  ],
+  "code": 255,
+  "signal": null,
+  "scratch": "D:\\CodexData\\kbqa-runs\\s0-20261227-131034",
+  "credentials": "synthetic-only",
+  "heapLimitMiB": 1024,
+  "samples": []
+}

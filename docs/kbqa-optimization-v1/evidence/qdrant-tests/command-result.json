@@ -1,0 +1,49 @@
+{
+  "start": "2026-12-27T05:19:17.031Z",
+  "end": "2026-12-27T05:19:23.601Z",
+  "command": "mvnw.cmd -B test --no-transfer-progress -Dprobe.provider.usage=false -Dprobe.tool.trace=false -Dqdrant.it=false -DargLine=-Xmx1024m -Dtest=SemanticCacheQdrantTest -Dqdrant.it=true -Dqdrant.host=127.0.0.1 -Dqdrant.port=62619",
+  "args": [
+    "-B",
+    "test",
+    "--no-transfer-progress",
+    "-Dprobe.provider.usage=false",
+    "-Dprobe.tool.trace=false",
+    "-Dqdrant.it=false",
+    "-DargLine=-Xmx1024m",
+    "-Dtest=SemanticCacheQdrantTest",
+    "-Dqdrant.it=true",
+    "-Dqdrant.host=127.0.0.1",
+    "-Dqdrant.port=62619"
+  ],
+  "code": 0,
+  "signal": null,
+  "scratch": "D:\\CodexData\\kbqa-runs\\s0-20261227-131034",
+  "credentials": "synthetic-only",
+  "heapLimitMiB": 1024,
+  "samples": [
+    {
+      "at": "2026-12-27T05:19:18.051Z",
+      "hostAvailableMemoryBytes": 2831601664
+    },
+    {
+      "at": "2026-12-27T05:19:19.060Z",
+      "hostAvailableMemoryBytes": 2728218624
+    },
+    {
+      "at": "2026-12-27T05:19:20.076Z",
+      "hostAvailableMemoryBytes": 2577014784
+    },
+    {
+      "at": "2026-12-27T05:19:21.076Z",
+      "hostAvailableMemoryBytes": 2566660096
+    },
+    {
+      "at": "2026-12-27T05:19:22.084Z",
+      "hostAvailableMemoryBytes": 2612838400
+    },
+    {
+      "at": "2026-12-27T05:19:23.093Z",
+      "hostAvailableMemoryBytes": 2607648768
+    }
+  ]
+}

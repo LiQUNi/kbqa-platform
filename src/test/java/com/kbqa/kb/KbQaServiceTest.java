@@ -194,10 +194,10 @@ class KbQaServiceTest {
         KbMessage msg2 = new KbMessage("space-001", "conv-1", "msg-2", "user-001",
                 "assistant", "Hi there", "high", 0.8);
 
-        when(messageRepo.findByConversationIdOrderByCreatedAtAsc("conv-1"))
+        when(messageRepo.findBySpaceIdAndConversationIdOrderByCreatedAtAsc("space-001", "conv-1"))
                 .thenReturn(List.of(msg1, msg2));
 
-        List<KbMessage> messages = qaService.getMessages("conv-1");
+        List<KbMessage> messages = qaService.getMessages("space-001", "conv-1");
 
         assertEquals(2, messages.size());
         assertEquals("user", messages.get(0).getRole());
@@ -234,7 +234,7 @@ class KbQaServiceTest {
         KbMessage priorAssistant = new KbMessage("space-001", "conv-multi", "msg-prior-assistant", "user-001",
                 "assistant", "部署命令是 mvn spring-boot:run", "high", 0.85);
 
-        when(messageRepo.findByConversationIdOrderByCreatedAtAsc("conv-multi"))
+        when(messageRepo.findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc("space-001", "conv-multi", "user-001"))
                 .thenReturn(List.of(priorUser, priorAssistant));
 
         Chunk c1 = new Chunk("ver-001", "space-001", "doc-001", "deploy with mvn spring-boot:run on port 8080", 0);
@@ -305,7 +305,7 @@ class KbQaServiceTest {
                     "space-001", "conv-history", "history-answer-" + i, "user-001",
                     "assistant", "old answer " + i, "medium", 0.5));
         }
-        when(messageRepo.findByConversationIdOrderByCreatedAtAsc("conv-history"))
+        when(messageRepo.findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc("space-001", "conv-history", "user-001"))
                 .thenReturn(allHistory);
 
         Chunk chunk = new Chunk("ver-001", "space-001", "doc-001", "latest content", 0);

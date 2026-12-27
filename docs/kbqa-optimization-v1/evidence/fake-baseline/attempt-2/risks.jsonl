@@ -1,0 +1,3 @@
+{"id":"KI-01","expectedMarkerInOutboundPrompt":false,"actualMarkerInOutboundPrompt":true,"invariantPass":false,"evidenceKind":"real isolated JPA history + captured fake gateway"}
+{"id":"KI-03","expectedActiveReadyAfterIndexFailure":false,"actualActive":true,"actualParseStatus":"ready","invariantPass":false,"evidenceKind":"real isolated JPA + faulting vector adapter; direct service no outer Spring transaction"}
+{"id":"KI-04","expectedOldVersionCandidates":0,"actualOldVersionCandidates":1,"invariantPass":false,"evidenceKind":"real isolated DB inactive version + stale-vector response"}

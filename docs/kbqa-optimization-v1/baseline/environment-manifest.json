@@ -1,0 +1,68 @@
+{
+  "schema": "kbqa-v1-s0-environment-v1",
+  "capturedAtUtc": "2026-12-27T05:02:34.4066029Z",
+  "evidenceKind": "static-audit-and-version-commands-only",
+  "repository": {
+    "root": "D:/project/ai-agent",
+    "base": "fbaf129126d2351cfac40422e10085f36ce71864",
+    "branch": "v1-s0-baseline",
+    "initialStaged": [],
+    "initialUnstaged": [],
+    "initialUntracked": [],
+    "businessSourceChanged": false
+  },
+  "runtime": {
+    "os": "Windows 11 amd64",
+    "jdk": "Oracle 21.0.11+9-LTS-211",
+    "maven": "Apache Maven 3.9.16",
+    "wrapper": "3.3.4",
+    "javaTarget": "21",
+    "springBootDeclared": "3.4.4",
+    "springAiDeclared": "1.0.0",
+    "resilience4jDeclared": "2.2.0",
+    "dependencyResolution": "not_measured",
+    "build": "not_run"
+  },
+  "authorization": {
+    "stage": "V1-S0",
+    "localFake": true,
+    "live": false,
+    "commit": "conditional-on-acceptance-and-git-gates",
+    "remote": false
+  },
+  "resources": {
+    "application": "not_started",
+    "database": "not_accessed",
+    "mysqlImageDeclared": "mysql:8.4 (compose mirror reference)",
+    "qdrantImageDeclared": "qdrant:latest (compose mirror reference; unpinned)",
+    "redisImageDeclared": "redis:7-alpine (compose mirror reference)",
+    "imageDigests": "unknown",
+    "owner": "not_verified_no_resources_created",
+    "volumes": "no_resources_created_or_deleted",
+    "collections": "no_resources_created_or_deleted",
+    "actualDdl": "not_queried",
+    "isolationLevel": "unknown",
+    "databasePermissions": "unknown",
+    "dataCounts": "not_measured"
+  },
+  "models": {
+    "liveCalls": 0,
+    "defaultModelDeclared": "deepseek-v4-flash",
+    "primaryDeclared": "deepseek-v4-pro",
+    "embeddingDeclared": "BAAI/bge-m3",
+    "actualProviderVersion": "unknown",
+    "pricing": "example_configuration_not_verified_invoice",
+    "tokenUsage": "not_measured",
+    "cost": "not_measured"
+  },
+  "evidence": {
+    "testClassesStatic": 39,
+    "testAnnotationsStatic": 274,
+    "springBootTestFiles": 7,
+    "testsExecuted": "not_measured",
+    "eval": "not_run",
+    "load": "not_run",
+    "secondExecution": "not_run",
+    "dotenv": "not_read"
+  }
+}

@@ -1,0 +1,1 @@
+{"reason":"budget-or-accounting-halt","state":{"mode":"live","limitCny":10,"safetyThresholdCny":9,"accountedPeakOrReservedCny":1.560099,"pendingCny":0,"halted":true,"requestCount":204,"tariffSource":"https://api-docs.deepseek.com/zh-cn/quick_start/pricing/","amountKind":"provider-usage-at-conservative-peak-tariff-not-invoice"}}

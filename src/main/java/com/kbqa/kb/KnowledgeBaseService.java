@@ -11,6 +11,9 @@ import org.springframework.ai.vectorstore.filter.Filter;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -94,24 +97,31 @@ public class KnowledgeBaseService {
 
         List<DocumentVersion> existing = versionRepo.findByDocumentIdOrderByVersionNoDesc(doc.getId());
         int versionNo = existing.isEmpty() ? 1 : existing.get(0).getVersionNo() + 1;
-        for (DocumentVersion v : existing) {
-            v.setActive(false);
-            versionRepo.save(v);
-            disableChunksForVersion(v.getId());
-        }
-
         DocumentVersion version = new DocumentVersion(doc.getId(), spaceId, versionNo);
+        version.setActive(false);
         version.setContentHash(hash);
         version.setParseStatus("parsing");
         version = versionRepo.save(version);
 
         List<Chunk> chunks = splitIntoChunks(content, version.getId(), spaceId, doc.getId());
+        chunks.forEach(c -> c.setEnabled(false));
         chunkRepo.saveAll(chunks);
         version.setChunkCount(chunks.size());
-        version.setParseStatus("ready");
         versionRepo.save(version);
 
         indexToVectorStore(chunks, spaceId, doc.getId(), version.getId());
+
+        // The previous version stays readable until the new external write succeeds.
+        for (DocumentVersion v : existing) {
+            v.setActive(false);
+            versionRepo.save(v);
+            disableChunksForVersion(v.getId());
+        }
+        chunks.forEach(c -> c.setEnabled(true));
+        chunkRepo.saveAll(chunks);
+        version.setParseStatus("ready");
+        version.setActive(true);
+        versionRepo.save(version);
 
         doc.setStatus("ready");
         doc = docRepo.save(doc);
@@ -138,9 +148,24 @@ public class KnowledgeBaseService {
 
     @Transactional
     public DocumentVersion rollbackToVersion(String documentId, int targetVersionNo) {
+        Document document = docRepo.findByIdForUpdate(documentId)
+                .orElseThrow(() -> new IllegalArgumentException("文档不存在: " + documentId));
         List<DocumentVersion> all = versionRepo.findByDocumentIdOrderByVersionNoDesc(documentId);
         DocumentVersion target = versionRepo.findByDocumentIdAndVersionNo(documentId, targetVersionNo)
                 .orElseThrow(() -> new IllegalArgumentException("版本不存在: " + targetVersionNo));
+
+        List<Chunk> targetChunks = chunkRepo.findByVersionId(target.getId());
+        if (!document.getSpaceId().equals(target.getSpaceId())
+                || !"ready".equals(target.getParseStatus()) || targetChunks.isEmpty()
+                || targetChunks.size() != target.getChunkCount()
+                || targetChunks.stream().anyMatch(c -> !documentId.equals(c.getDocumentId())
+                    || !target.getSpaceId().equals(c.getSpaceId()) || !target.getId().equals(c.getVersionId())
+                    || c.getContent() == null || c.getContent().isBlank())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "回滚目标内容不完整或未就绪");
+        }
+        if (target.isActive() && targetChunks.stream().allMatch(Chunk::isEnabled)
+                && all.stream().noneMatch(v -> !v.getId().equals(target.getId()) && v.isActive())) return target;
+        indexToVectorStore(targetChunks, target.getSpaceId(), documentId, target.getId());
 
         int previousActiveNo = all.stream()
                 .filter(DocumentVersion::isActive)
@@ -149,6 +174,7 @@ public class KnowledgeBaseService {
                 .orElse(0);
 
         for (DocumentVersion v : all) {
+            if (v.getId().equals(target.getId())) continue;
             v.setActive(false);
             versionRepo.save(v);
             disableChunksForVersion(v.getId());
@@ -157,7 +183,8 @@ public class KnowledgeBaseService {
         target.setActive(true);
         target.setRollbackFromVersion(previousActiveNo);
         versionRepo.save(target);
-        enableChunksForVersion(target.getId());
+        targetChunks.forEach(c -> c.setEnabled(true));
+        chunkRepo.saveAll(targetChunks);
 
         log.info("Rolled back document '{}' to version {}", documentId, targetVersionNo);
         return target;
@@ -182,12 +209,13 @@ public class KnowledgeBaseService {
                 // starts empty. Fall back to persisted chunks instead of returning no answer.
                 return searchChunksFromDb(spaceId, query, topK);
             }
-            return results.stream()
-                    .map(doc -> chunkFromDocument(doc))
+            List<Chunk> verified = results.stream()
+                    .map(doc -> chunkFromDocument(doc, spaceId))
                     .filter(Objects::nonNull)
                     .toList();
+            return verified.isEmpty() ? searchChunksFromDb(spaceId, query, topK) : verified;
         } catch (Exception e) {
-            log.warn("Vector store search failed, falling back to DB search: {}", e.getMessage());
+            log.warn("Vector store search failed; using database validation ({})", e.getClass().getSimpleName());
             return searchChunksFromDb(spaceId, query, topK);
         }
     }
@@ -196,6 +224,7 @@ public class KnowledgeBaseService {
         List<Chunk> spaceChunks = chunkRepo.findBySpaceIdAndEnabledTrue(spaceId);
         String queryLower = query.toLowerCase();
         return spaceChunks.stream()
+                .filter(c -> isCurrentChunk(c, spaceId))
                 .map(c -> Map.entry(c, scoreSimilarity(c.getContent().toLowerCase(), queryLower)))
                 .filter(e -> e.getValue() >= MIN_SEARCH_SCORE)
                 .sorted((a, b) -> Double.compare(b.getValue(), a.getValue()))
@@ -204,29 +233,38 @@ public class KnowledgeBaseService {
                 .toList();
     }
 
-    private Chunk chunkFromDocument(org.springframework.ai.document.Document doc) {
+    private Chunk chunkFromDocument(org.springframework.ai.document.Document doc, String requestedSpaceId) {
         Map<String, Object> meta = doc.getMetadata();
         String chunkId = meta.get("chunk_id") != null ? String.valueOf(meta.get("chunk_id")) : null;
         String versionId = meta.get("version_id") != null ? String.valueOf(meta.get("version_id")) : null;
         String spaceId = meta.get("space_id") != null ? String.valueOf(meta.get("space_id")) : null;
         String documentId = meta.get("document_id") != null ? String.valueOf(meta.get("document_id")) : null;
-        Object headingObj = meta.get("heading");
-        String heading = headingObj != null ? String.valueOf(headingObj) : null;
-        Object chunkIndexObj = meta.get("chunk_index");
-        int chunkIndex = 0;
-        if (chunkIndexObj instanceof Number n) {
-            chunkIndex = n.intValue();
-        }
-
-        if (versionId == null || spaceId == null || documentId == null) {
+        if (chunkId == null || versionId == null || !requestedSpaceId.equals(spaceId) || documentId == null) {
             return null;
         }
 
-        Chunk chunk = new Chunk(versionId, spaceId, documentId, doc.getText(), chunkIndex);
-        if (chunkId != null) chunk.setId(chunkId);
-        if (heading != null) chunk.setHeading(heading);
-        chunk.setEnabled(true);
-        return chunk;
+        return chunkRepo.findById(chunkId)
+                .filter(c -> versionId.equals(c.getVersionId()) && documentId.equals(c.getDocumentId()))
+                .filter(c -> isCurrentChunk(c, requestedSpaceId))
+                .orElse(null);
+    }
+
+    private boolean isCurrentChunk(Chunk chunk, String spaceId) {
+        if (!chunk.isEnabled() || !spaceId.equals(chunk.getSpaceId())) return false;
+        boolean documentMatches = docRepo.findById(chunk.getDocumentId())
+                .map(d -> spaceId.equals(d.getSpaceId())).orElse(false);
+        if (!documentMatches) return false;
+        boolean valid = versionRepo.findById(chunk.getVersionId())
+                .filter(v -> spaceId.equals(v.getSpaceId()) && chunk.getDocumentId().equals(v.getDocumentId()))
+                .map(v -> v.isActive() && "ready".equals(v.getParseStatus())).orElse(false);
+        if (!valid) return false;
+        try {
+            return versionRepo.findByDocumentIdAndActiveTrue(chunk.getDocumentId())
+                    .map(v -> chunk.getVersionId().equals(v.getId())).orElse(false);
+        } catch (IncorrectResultSizeDataAccessException ambiguousLegacyVersions) {
+            // Preserve inconsistent legacy rows for investigation, but never choose one arbitrarily.
+            return false;
+        }
     }
 
     private String extractText(MultipartFile file, String filename) throws IOException {
@@ -303,11 +341,12 @@ public class KnowledgeBaseService {
                 meta.put("chunk_id", c.getId() != null ? c.getId() : "");
                 meta.put("chunk_index", c.getChunkIndex());
                 if (c.getHeading() != null) meta.put("heading", c.getHeading());
-                aiDocs.add(new org.springframework.ai.document.Document(c.getContent(), meta));
+                aiDocs.add(new org.springframework.ai.document.Document(c.getId(), c.getContent(), meta));
             }
             vectorStore.add(aiDocs);
         } catch (Exception e) {
-            log.warn("Vector store indexing failed (non-fatal): {}", e.getMessage());
+            log.warn("Vector store indexing failed; version switch cancelled");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "索引写入失败，版本未切换");
         }
     }
 
@@ -326,21 +365,7 @@ public class KnowledgeBaseService {
                     new Filter.Value(versionId));
             vectorStore.delete(filterExpr);
         } catch (Exception e) {
-            log.warn("Failed to delete version vectors from vector store: {}", e.getMessage());
-        }
-    }
-
-    private void enableChunksForVersion(String versionId) {
-        List<Chunk> chunks = chunkRepo.findByVersionId(versionId);
-        for (Chunk c : chunks) {
-            c.setEnabled(true);
-        }
-        chunkRepo.saveAll(chunks);
-
-        // Re-add vectors for this version to vector store
-        if (!chunks.isEmpty()) {
-            Chunk first = chunks.get(0);
-            indexToVectorStore(chunks, first.getSpaceId(), first.getDocumentId(), versionId);
+            log.warn("Old vector cleanup failed; database validation remains authoritative ({})", e.getClass().getSimpleName());
         }
     }
 

@@ -1,0 +1,301 @@
+[
+  {
+    "case": "register-owner",
+    "path": "/api/auth/register",
+    "method": "POST",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "username": "s0owner",
+      "userId": "e999c2c0-7c64-4d0c-809f-d7c87c523d89"
+    },
+    "at": "2026-12-27T05:28:57.762Z"
+  },
+  {
+    "case": "register-reader",
+    "path": "/api/auth/register",
+    "method": "POST",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "username": "s0reader",
+      "userId": "d0e5bfb5-1fae-48db-a35c-3dc7c96046d3"
+    },
+    "at": "2026-12-27T05:28:57.838Z"
+  },
+  {
+    "case": "owner-create-space",
+    "path": "/api/kb/spaces",
+    "method": "POST",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "id": "a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1",
+      "name": "S0 合成政策空间",
+      "description": "仅隔离审计，不是真实企业政策",
+      "visibility": "private",
+      "defaultPermission": "reader",
+      "embeddingModel": null,
+      "createdAt": "2026-12-27T05:28:57.914396200Z",
+      "canRead": true,
+      "canWrite": true,
+      "canAdmin": true
+    },
+    "at": "2026-12-27T05:28:57.961Z"
+  },
+  {
+    "case": "grant-reader",
+    "path": "/api/kb/spaces/a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1/members",
+    "method": "POST",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "id": "45964ac5-1a5b-4084-a88b-831ef705f126",
+      "spaceId": "a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1",
+      "userId": "d0e5bfb5-1fae-48db-a35c-3dc7c96046d3",
+      "role": "reader"
+    },
+    "at": "2026-12-27T05:28:57.990Z"
+  },
+  {
+    "case": "owner-upload",
+    "path": "/api/kb/spaces/a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1/documents",
+    "method": "POST",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "id": "27cd4c39-d072-4b62-8b20-035ceef2ea61",
+      "spaceId": "a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1",
+      "filename": "s0-policy.txt",
+      "mimeType": "text/plain",
+      "status": "ready",
+      "creatorId": null,
+      "createdAt": "2026-12-27T05:28:58.035571100Z",
+      "activeVersionNo": 1,
+      "versionCount": 1
+    },
+    "at": "2026-12-27T05:28:58.077Z"
+  },
+  {
+    "case": "reader-ask",
+    "path": "/api/kb/spaces/a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1/ask",
+    "method": "POST",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "messageId": "ce72d7c9-319f-4ad2-b8d5-d342f61b50d6",
+      "answer": "这是 S0 本地 fake 固定响应，仅验证链路，不代表真实质量。[1]",
+      "confidence": "medium",
+      "topScore": 0.3302891295379082,
+      "conversationId": "s0-reader-policy",
+      "citations": [
+        {
+          "citationId": "92bee0ae-ec0f-434d-9bc2-2ad3d340bdd9",
+          "documentId": "27cd4c39-d072-4b62-8b20-035ceef2ea61",
+          "documentName": "s0-policy.txt",
+          "versionNo": 1,
+          "content": "【明确模拟】合成政策第一版：退改需在出发前24小时提出；仅用于本地审计。",
+          "versionId": "87b2f94e-c9ab-4347-8bdf-0fe5f11757c9",
+          "chunkId": "720b894c-cbc0-4cc4-82af-5ba75273738b",
+          "score": 0.3302891295379082
+        }
+      ]
+    },
+    "at": "2026-12-27T05:28:58.396Z"
+  },
+  {
+    "case": "first-answer-citation",
+    "pass": true,
+    "at": "2026-12-27T05:28:58.397Z"
+  },
+  {
+    "case": "owner-upload",
+    "path": "/api/kb/spaces/a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1/documents",
+    "method": "POST",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "id": "27cd4c39-d072-4b62-8b20-035ceef2ea61",
+      "spaceId": "a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1",
+      "filename": "s0-policy.txt",
+      "mimeType": "text/plain",
+      "status": "ready",
+      "creatorId": null,
+      "createdAt": "2026-12-27T05:28:58.035571Z",
+      "activeVersionNo": 2,
+      "versionCount": 2
+    },
+    "at": "2026-12-27T05:28:58.455Z"
+  },
+  {
+    "case": "reader-ask",
+    "path": "/api/kb/spaces/a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1/ask",
+    "method": "POST",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "messageId": "a64f244d-acf3-4348-ba88-788148abd718",
+      "answer": "这是 S0 本地 fake 固定响应，仅验证链路，不代表真实质量。[1]",
+      "confidence": "medium",
+      "topScore": 0.3302891295379082,
+      "conversationId": "s0-reader-policy",
+      "citations": [
+        {
+          "citationId": "63d806d4-3b27-4c97-abec-a124820ae424",
+          "documentId": "27cd4c39-d072-4b62-8b20-035ceef2ea61",
+          "documentName": "s0-policy.txt",
+          "versionNo": 2,
+          "content": "【明确模拟】合成政策第二版：退改需在出发前48小时提出；仅用于本地审计。",
+          "versionId": "b28b4559-4e0e-485f-b1e3-d0c45df9c4ea",
+          "chunkId": "01c31910-ac30-4a38-a566-0fd34974c64b",
+          "score": 0.3302891295379082
+        }
+      ]
+    },
+    "at": "2026-12-27T05:28:58.545Z"
+  },
+  {
+    "case": "second-version-citation",
+    "pass": true,
+    "at": "2026-12-27T05:28:58.545Z"
+  },
+  {
+    "case": "owner-rollback",
+    "path": "/api/kb/documents/27cd4c39-d072-4b62-8b20-035ceef2ea61/rollback/1",
+    "method": "POST",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "id": "87b2f94e-c9ab-4347-8bdf-0fe5f11757c9",
+      "documentId": "27cd4c39-d072-4b62-8b20-035ceef2ea61",
+      "versionNo": 1,
+      "contentHash": "45da9d75f49c40be51938cb5f2a8d63304d8d2e6a583e341851f48509472ba94",
+      "parseStatus": "ready",
+      "active": true,
+      "chunkCount": 1,
+      "rollbackFromVersion": 2,
+      "createdAt": "2026-12-27T05:28:58.040909Z"
+    },
+    "at": "2026-12-27T05:28:58.598Z"
+  },
+  {
+    "case": "reader-ask",
+    "path": "/api/kb/spaces/a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1/ask",
+    "method": "POST",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "messageId": "5e0ed88d-46e8-4563-84d9-96fa5463bfd4",
+      "answer": "这是 S0 本地 fake 固定响应，仅验证链路，不代表真实质量。[1]",
+      "confidence": "medium",
+      "topScore": 0.3302891295379082,
+      "conversationId": "s0-reader-policy",
+      "citations": [
+        {
+          "citationId": "31ff0306-61d2-4b07-8b68-f1e00a6a1337",
+          "documentId": "27cd4c39-d072-4b62-8b20-035ceef2ea61",
+          "documentName": "s0-policy.txt",
+          "versionNo": 1,
+          "content": "【明确模拟】合成政策第一版：退改需在出发前24小时提出；仅用于本地审计。",
+          "versionId": "87b2f94e-c9ab-4347-8bdf-0fe5f11757c9",
+          "chunkId": "720b894c-cbc0-4cc4-82af-5ba75273738b",
+          "score": 0.3302891295379082
+        }
+      ]
+    },
+    "at": "2026-12-27T05:28:58.680Z"
+  },
+  {
+    "case": "rollback-citation",
+    "pass": true,
+    "at": "2026-12-27T05:28:58.681Z"
+  },
+  {
+    "case": "reader-upload-forbidden",
+    "path": "/api/kb/spaces/a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1/documents",
+    "method": "POST",
+    "expectedStatus": 403,
+    "status": 500,
+    "pass": false,
+    "body": {
+      "error": "Internal Server Error",
+      "message": "未知错误，请联系管理员"
+    },
+    "at": "2026-12-27T05:29:30.342Z"
+  },
+  {
+    "case": "revoke-reader",
+    "path": "/api/kb/spaces/a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1/members/d0e5bfb5-1fae-48db-a35c-3dc7c96046d3",
+    "method": "DELETE",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "status": "removed"
+    },
+    "at": "2026-12-27T05:29:30.380Z"
+  },
+  {
+    "case": "revoked-reader-ask",
+    "path": "/api/kb/spaces/a7a7d1be-4a08-4ab5-8925-8a61c8fa67c1/ask",
+    "method": "POST",
+    "expectedStatus": 403,
+    "status": 403,
+    "pass": true,
+    "body": {
+      "error": "403 FORBIDDEN",
+      "message": "无权访问该知识空间"
+    },
+    "at": "2026-12-27T05:29:30.403Z"
+  },
+  {
+    "case": "redis-chat",
+    "path": "/api/chat/simple",
+    "method": "POST",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": {
+      "response": "这是 S0 本地 fake 固定响应，仅验证链路，不代表真实质量。[1]",
+      "conversationId": "s0-redis",
+      "model": "deepseek-v4-flash",
+      "toolsUsed": false
+    },
+    "at": "2026-12-27T05:29:30.919Z"
+  },
+  {
+    "case": "redis-history",
+    "path": "/api/chat/history/s0-redis",
+    "method": "GET",
+    "expectedStatus": 200,
+    "status": 200,
+    "pass": true,
+    "body": [
+      {
+        "content": "S0_REDIS_SYNTHETIC_MARKER",
+        "role": "USER"
+      },
+      {
+        "content": "这是 S0 本地 fake 固定响应，仅验证链路，不代表真实质量。[1]",
+        "role": "ASSISTANT"
+      }
+    ],
+    "at": "2026-12-27T05:29:30.929Z"
+  },
+  {
+    "case": "owned-app-stopped",
+    "pid": 24616,
+    "pass": true,
+    "at": "2026-12-27T05:29:31.529Z"
+  }
+]

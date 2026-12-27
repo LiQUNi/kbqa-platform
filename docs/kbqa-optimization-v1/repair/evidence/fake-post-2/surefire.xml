@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.kbqa.eval.S0PostRepairEvidenceTest" time="133.857" tests="1" errors="0" skipped="0" failures="0">
+  <properties>
+    <property name="java.specification.version" value="21"/>
+    <property name="sun.cpu.isalist" value="amd64"/>
+    <property name="sun.jnu.encoding" value="GBK"/>
+    <property name="java.class.path" value="D:\CodexData\kbqa-runs\repair-post-20261227-150153\target\test-classes;D:\CodexData\kbqa-runs\repair-post-20261227-150153\target\classes;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-web\3.4.4\spring-boot-starter-web-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter\3.4.4\spring-boot-starter-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot\3.4.4\spring-boot-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-autoconfigure\3.4.4\spring-boot-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-logging\3.4.4\spring-boot-starter-logging-3.4.4.jar;C:\Users\l\.m2\repository\ch\qos\logback\logback-classic\1.5.18\logback-classic-1.5.18.jar;C:\Users\l\.m2\repository\ch\qos\logback\logback-core\1.5.18\logback-core-1.5.18.jar;C:\Users\l\.m2\repository\org\apache\logging\log4j\log4j-to-slf4j\2.24.3\log4j-to-slf4j-2.24.3.jar;C:\Users\l\.m2\repository\org\apache\logging\log4j\log4j-api\2.24.3\log4j-api-2.24.3.jar;C:\Users\l\.m2\repository\org\slf4j\jul-to-slf4j\2.0.17\jul-to-slf4j-2.0.17.jar;C:\Users\l\.m2\repository\jakarta\annotation\jakarta.annotation-api\2.1.1\jakarta.annotation-api-2.1.1.jar;C:\Users\l\.m2\repository\org\yaml\snakeyaml\2.3\snakeyaml-2.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-json\3.4.4\spring-boot-starter-json-3.4.4.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jdk8\2.18.3\jackson-datatype-jdk8-2.18.3.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jsr310\2.18.3\jackson-datatype-jsr310-2.18.3.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\module\jackson-module-parameter-names\2.18.3\jackson-module-parameter-names-2.18.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-tomcat\3.4.4\spring-boot-starter-tomcat-3.4.4.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-core\10.1.39\tomcat-embed-core-10.1.39.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-websocket\10.1.39\tomcat-embed-websocket-10.1.39.jar;C:\Users\l\.m2\repository\org\springframework\spring-web\6.2.5\spring-web-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-beans\6.2.5\spring-beans-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-webmvc\6.2.5\spring-webmvc-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-expression\6.2.5\spring-expression-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-webflux\3.4.4\spring-boot-starter-webflux-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-reactor-netty\3.4.4\spring-boot-starter-reactor-netty-3.4.4.jar;C:\Users\l\.m2\repository\io\projectreactor\netty\reactor-netty-http\1.2.4\reactor-netty-http-1.2.4.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-http\4.1.119.Final\netty-codec-http-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-http2\4.1.119.Final\netty-codec-http2-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns\4.1.119.Final\netty-resolver-dns-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-dns\4.1.119.Final\netty-codec-dns-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns-native-macos\4.1.119.Final\netty-resolver-dns-native-macos-4.1.119.Final-osx-x86_64.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns-classes-macos\4.1.119.Final\netty-resolver-dns-classes-macos-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-native-epoll\4.1.119.Final\netty-transport-native-epoll-4.1.119.Final-linux-x86_64.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-classes-epoll\4.1.119.Final\netty-transport-classes-epoll-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\projectreactor\netty\reactor-netty-core\1.2.4\reactor-netty-core-1.2.4.jar;C:\Users\l\.m2\repository\io\netty\netty-handler-proxy\4.1.119.Final\netty-handler-proxy-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-socks\4.1.119.Final\netty-codec-socks-4.1.119.Final.jar;C:\Users\l\.m2\repository\org\springframework\spring-webflux\6.2.5\spring-webflux-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-openai\1.0.0\spring-ai-openai-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-model\1.0.0\spring-ai-model-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-template-st\1.0.0\spring-ai-template-st-1.0.0.jar;C:\Users\l\.m2\repository\org\antlr\ST4\4.3.4\ST4-4.3.4.jar;C:\Users\l\.m2\repository\org\antlr\antlr-runtime\3.5.3\antlr-runtime-3.5.3.jar;C:\Users\l\.m2\repository\org\springframework\spring-messaging\6.2.5\spring-messaging-6.2.5.jar;C:\Users\l\.m2\repository\org\antlr\antlr4-runtime\4.13.1\antlr4-runtime-4.13.1.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-retry\1.0.0\spring-ai-retry-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\retry\spring-retry\2.0.11\spring-retry-2.0.11.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-generator\4.37.0\jsonschema-generator-4.37.0.jar;C:\Users\l\.m2\repository\com\fasterxml\classmate\1.7.0\classmate-1.7.0.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-core\2.18.3\jackson-core-2.18.3.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-module-jackson\4.37.0\jsonschema-module-jackson-4.37.0.jar;C:\Users\l\.m2\repository\org\springframework\spring-context-support\6.2.5\spring-context-support-6.2.5.jar;C:\Users\l\.m2\repository\org\slf4j\slf4j-api\2.0.17\slf4j-api-2.0.17.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-client-chat\1.0.0\spring-ai-client-chat-1.0.0.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\module\jackson-module-jsonSchema\2.18.3\jackson-module-jsonSchema-2.18.3.jar;C:\Users\l\.m2\repository\javax\validation\validation-api\1.1.0.Final\validation-api-1.1.0.Final.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.18.3\jackson-annotations-2.18.3.jar;C:\Users\l\.m2\repository\io\swagger\core\v3\swagger-annotations\2.2.25\swagger-annotations-2.2.25.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-module-swagger-2\4.37.0\jsonschema-module-swagger-2-4.37.0.jar;C:\Users\l\.m2\repository\io\projectreactor\reactor-core\3.7.4\reactor-core-3.7.4.jar;C:\Users\l\.m2\repository\org\reactivestreams\reactive-streams\1.0.4\reactive-streams-1.0.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-context\6.2.5\spring-context-6.2.5.jar;C:\Users\l\.m2\repository\com\knuddels\jtokkit\1.1.0\jtokkit-1.1.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-rag\1.0.0\spring-ai-rag-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-vector-store\1.0.0\spring-ai-vector-store-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-pdf-document-reader\1.0.0\spring-ai-pdf-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-commons\1.0.0\spring-ai-commons-1.0.0.jar;C:\Users\l\.m2\repository\io\micrometer\context-propagation\1.1.2\context-propagation-1.1.2.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox\3.0.3\pdfbox-3.0.3.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox-io\3.0.3\pdfbox-io-3.0.3.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\fontbox\3.0.3\fontbox-3.0.3.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-tika-document-reader\1.0.0\spring-ai-tika-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-core\3.1.0\tika-core-3.1.0.jar;C:\Users\l\.m2\repository\commons-io\commons-io\2.18.0\commons-io-2.18.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parsers-standard-package\3.1.0\tika-parsers-standard-package-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-apple-module\3.1.0\tika-parser-apple-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-zip-commons\3.1.0\tika-parser-zip-commons-3.1.0.jar;C:\Users\l\.m2\repository\com\googlecode\plist\dd-plist\1.28\dd-plist-1.28.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-audiovideo-module\3.1.0\tika-parser-audiovideo-module-3.1.0.jar;C:\Users\l\.m2\repository\com\drewnoakes\metadata-extractor\2.19.0\metadata-extractor-2.19.0.jar;C:\Users\l\.m2\repository\com\adobe\xmp\xmpcore\6.1.11\xmpcore-6.1.11.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-cad-module\3.1.0\tika-parser-cad-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-code-module\3.1.0\tika-parser-code-module-3.1.0.jar;C:\Users\l\.m2\repository\org\codelibs\jhighlight\1.1.0\jhighlight-1.1.0.jar;C:\Users\l\.m2\repository\org\jsoup\jsoup\1.18.3\jsoup-1.18.3.jar;C:\Users\l\.m2\repository\org\ow2\asm\asm\9.7.1\asm-9.7.1.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-lang3\3.17.0\commons-lang3-3.17.0.jar;C:\Users\l\.m2\repository\com\epam\parso\2.0.14\parso-2.0.14.jar;C:\Users\l\.m2\repository\org\tallison\jmatio\1.5\jmatio-1.5.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-crypto-module\3.1.0\tika-parser-crypto-module-3.1.0.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcjmail-jdk18on\1.80\bcjmail-jdk18on-1.80.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcpkix-jdk18on\1.80.2\bcpkix-jdk18on-1.80.2.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcutil-jdk18on\1.80.2\bcutil-jdk18on-1.80.2.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcprov-jdk18on\1.80\bcprov-jdk18on-1.80.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-digest-commons\3.1.0\tika-parser-digest-commons-3.1.0.jar;C:\Users\l\.m2\repository\commons-codec\commons-codec\1.17.2\commons-codec-1.17.2.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-font-module\3.1.0\tika-parser-font-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-html-module\3.1.0\tika-parser-html-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-image-module\3.1.0\tika-parser-image-module-3.1.0.jar;C:\Users\l\.m2\repository\com\github\jai-imageio\jai-imageio-core\1.4.0\jai-imageio-core-1.4.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\jbig2-imageio\3.0.4\jbig2-imageio-3.0.4.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-mail-module\3.1.0\tika-parser-mail-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-mail-commons\3.1.0\tika-parser-mail-commons-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\james\apache-mime4j-core\0.8.12\apache-mime4j-core-0.8.12.jar;C:\Users\l\.m2\repository\org\apache\james\apache-mime4j-dom\0.8.12\apache-mime4j-dom-0.8.12.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-microsoft-module\3.1.0\tika-parser-microsoft-module-3.1.0.jar;C:\Users\l\.m2\repository\com\pff\java-libpst\0.9.3\java-libpst-0.9.3.jar;C:\Users\l\.m2\repository\org\apache\poi\poi\5.4.0\poi-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-math3\3.6.1\commons-math3-3.6.1.jar;C:\Users\l\.m2\repository\com\zaxxer\SparseBitSet\1.3\SparseBitSet-1.3.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-scratchpad\5.4.0\poi-scratchpad-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-ooxml\5.4.0\poi-ooxml-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-ooxml-lite\5.4.0\poi-ooxml-lite-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\xmlbeans\xmlbeans\5.3.0\xmlbeans-5.3.0.jar;C:\Users\l\.m2\repository\com\github\virtuald\curvesapi\1.08\curvesapi-1.08.jar;C:\Users\l\.m2\repository\commons-logging\commons-logging\1.3.4\commons-logging-1.3.4.jar;C:\Users\l\.m2\repository\com\healthmarketscience\jackcess\jackcess\4.0.8\jackcess-4.0.8.jar;C:\Users\l\.m2\repository\com\healthmarketscience\jackcess\jackcess-encrypt\4.0.2\jackcess-encrypt-4.0.2.jar;C:\Users\l\.m2\repository\org\slf4j\jcl-over-slf4j\2.0.17\jcl-over-slf4j-2.0.17.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-miscoffice-module\3.1.0\tika-parser-miscoffice-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-collections4\4.4\commons-collections4-4.4.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-news-module\3.1.0\tika-parser-news-module-3.1.0.jar;C:\Users\l\.m2\repository\com\rometools\rome\2.1.0\rome-2.1.0.jar;C:\Users\l\.m2\repository\com\rometools\rome-utils\2.1.0\rome-utils-2.1.0.jar;C:\Users\l\.m2\repository\org\jdom\jdom2\2.0.6.1\jdom2-2.0.6.1.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-ocr-module\3.1.0\tika-parser-ocr-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-exec\1.4.0\commons-exec-1.4.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-pdf-module\3.1.0\tika-parser-pdf-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox-tools\3.0.4\pdfbox-tools-3.0.4.jar;C:\Users\l\.m2\repository\info\picocli\picocli\4.7.6\picocli-4.7.6.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\jempbox\1.8.17\jempbox-1.8.17.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-pkg-module\3.1.0\tika-parser-pkg-module-3.1.0.jar;C:\Users\l\.m2\repository\org\tukaani\xz\1.10\xz-1.10.jar;C:\Users\l\.m2\repository\org\brotli\dec\0.1.2\dec-0.1.2.jar;C:\Users\l\.m2\repository\com\github\junrar\junrar\7.5.5\junrar-7.5.5.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-text-module\3.1.0\tika-parser-text-module-3.1.0.jar;C:\Users\l\.m2\repository\com\github\albfernandez\juniversalchardet\2.5.0\juniversalchardet-2.5.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-csv\1.13.0\commons-csv-1.13.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-webarchive-module\3.1.0\tika-parser-webarchive-module-3.1.0.jar;C:\Users\l\.m2\repository\org\netpreserve\jwarc\0.31.1\jwarc-0.31.1.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-compress\1.27.1\commons-compress-1.27.1.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-xml-module\3.1.0\tika-parser-xml-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-xmp-commons\3.1.0\tika-parser-xmp-commons-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\xmpbox\3.0.4\xmpbox-3.0.4.jar;C:\Users\l\.m2\repository\org\gagravarr\vorbis-java-tika\0.8\vorbis-java-tika-0.8.jar;C:\Users\l\.m2\repository\org\gagravarr\vorbis-java-core\0.8\vorbis-java-core-0.8.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-markdown-document-reader\1.0.0\spring-ai-markdown-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\commonmark\commonmark\0.22.0\commonmark-0.22.0.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-actuator\3.4.4\spring-boot-starter-actuator-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-actuator-autoconfigure\3.4.4\spring-boot-actuator-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-actuator\3.4.4\spring-boot-actuator-3.4.4.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-observation\1.14.5\micrometer-observation-1.14.5.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-commons\1.14.5\micrometer-commons-1.14.5.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-jakarta9\1.14.5\micrometer-jakarta9-1.14.5.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-spring-boot3\2.2.0\resilience4j-spring-boot3-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-spring6\2.2.0\resilience4j-spring6-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-annotations\2.2.0\resilience4j-annotations-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-consumer\2.2.0\resilience4j-consumer-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-circularbuffer\2.2.0\resilience4j-circularbuffer-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-framework-common\2.2.0\resilience4j-framework-common-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-micrometer\2.2.0\resilience4j-micrometer-2.2.0.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-core\1.14.5\micrometer-core-1.14.5.jar;C:\Users\l\.m2\repository\org\hdrhistogram\HdrHistogram\2.2.2\HdrHistogram-2.2.2.jar;C:\Users\l\.m2\repository\org\latencyutils\LatencyUtils\2.0.3\LatencyUtils-2.0.3.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-bulkhead\2.2.0\resilience4j-bulkhead-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-core\2.2.0\resilience4j-core-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-circuitbreaker\2.2.0\resilience4j-circuitbreaker-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-retry\2.2.0\resilience4j-retry-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-ratelimiter\2.2.0\resilience4j-ratelimiter-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-timelimiter\2.2.0\resilience4j-timelimiter-2.2.0.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-registry-prometheus\1.14.5\micrometer-registry-prometheus-1.14.5.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-core\1.3.6\prometheus-metrics-core-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-model\1.3.6\prometheus-metrics-model-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-config\1.3.6\prometheus-metrics-config-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-tracer-common\1.3.6\prometheus-metrics-tracer-common-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-exposition-formats\1.3.6\prometheus-metrics-exposition-formats-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-exposition-textformats\1.3.6\prometheus-metrics-exposition-textformats-1.3.6.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-validation\3.4.4\spring-boot-starter-validation-3.4.4.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-el\10.1.39\tomcat-embed-el-10.1.39.jar;C:\Users\l\.m2\repository\org\hibernate\validator\hibernate-validator\8.0.2.Final\hibernate-validator-8.0.2.Final.jar;C:\Users\l\.m2\repository\jakarta\validation\jakarta.validation-api\3.0.2\jakarta.validation-api-3.0.2.jar;C:\Users\l\.m2\repository\org\jboss\logging\jboss-logging\3.6.1.Final\jboss-logging-3.6.1.Final.jar;C:\Users\l\.m2\repository\com\h2database\h2\2.3.232\h2-2.3.232.jar;C:\Users\l\.m2\repository\com\mysql\mysql-connector-j\9.1.0\mysql-connector-j-9.1.0.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-data-jpa\3.4.4\spring-boot-starter-data-jpa-3.4.4.jar;C:\Users\l\.m2\repository\org\hibernate\orm\hibernate-core\6.6.11.Final\hibernate-core-6.6.11.Final.jar;C:\Users\l\.m2\repository\jakarta\persistence\jakarta.persistence-api\3.1.0\jakarta.persistence-api-3.1.0.jar;C:\Users\l\.m2\repository\jakarta\transaction\jakarta.transaction-api\2.0.1\jakarta.transaction-api-2.0.1.jar;C:\Users\l\.m2\repository\org\hibernate\common\hibernate-commons-annotations\7.0.3.Final\hibernate-commons-annotations-7.0.3.Final.jar;C:\Users\l\.m2\repository\io\smallrye\jandex\3.2.0\jandex-3.2.0.jar;C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy\1.15.11\byte-buddy-1.15.11.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\jaxb-runtime\4.0.5\jaxb-runtime-4.0.5.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\jaxb-core\4.0.5\jaxb-core-4.0.5.jar;C:\Users\l\.m2\repository\org\eclipse\angus\angus-activation\2.0.2\angus-activation-2.0.2.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\txw2\4.0.5\txw2-4.0.5.jar;C:\Users\l\.m2\repository\com\sun\istack\istack-commons-runtime\4.1.2\istack-commons-runtime-4.1.2.jar;C:\Users\l\.m2\repository\jakarta\inject\jakarta.inject-api\2.0.1\jakarta.inject-api-2.0.1.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-jpa\3.4.4\spring-data-jpa-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-commons\3.4.4\spring-data-commons-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-orm\6.2.5\spring-orm-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-tx\6.2.5\spring-tx-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-aspects\6.2.5\spring-aspects-6.2.5.jar;C:\Users\l\.m2\repository\org\aspectj\aspectjweaver\1.9.23\aspectjweaver-1.9.23.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-jdbc\3.4.4\spring-boot-starter-jdbc-3.4.4.jar;C:\Users\l\.m2\repository\com\zaxxer\HikariCP\5.1.0\HikariCP-5.1.0.jar;C:\Users\l\.m2\repository\org\springframework\spring-jdbc\6.2.5\spring-jdbc-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-starter-vector-store-qdrant\1.0.0\spring-ai-starter-vector-store-qdrant-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-autoconfigure-vector-store-qdrant\1.0.0\spring-ai-autoconfigure-vector-store-qdrant-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-autoconfigure-vector-store-observation\1.0.0\spring-ai-autoconfigure-vector-store-observation-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-qdrant-store\1.0.0\spring-ai-qdrant-store-1.0.0.jar;C:\Users\l\.m2\repository\io\qdrant\client\1.13.0\client-1.13.0.jar;C:\Users\l\.m2\repository\io\grpc\grpc-protobuf\1.65.1\grpc-protobuf-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-api\1.65.1\grpc-api-1.65.1.jar;C:\Users\l\.m2\repository\com\google\api\grpc\proto-google-common-protos\2.29.0\proto-google-common-protos-2.29.0.jar;C:\Users\l\.m2\repository\io\grpc\grpc-protobuf-lite\1.65.1\grpc-protobuf-lite-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-stub\1.65.1\grpc-stub-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-netty-shaded\1.65.1\grpc-netty-shaded-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-util\1.65.1\grpc-util-1.65.1.jar;C:\Users\l\.m2\repository\org\codehaus\mojo\animal-sniffer-annotations\1.23\animal-sniffer-annotations-1.23.jar;C:\Users\l\.m2\repository\io\grpc\grpc-core\1.65.1\grpc-core-1.65.1.jar;C:\Users\l\.m2\repository\com\google\android\annotations\4.1.1.4\annotations-4.1.1.4.jar;C:\Users\l\.m2\repository\io\grpc\grpc-context\1.65.1\grpc-context-1.65.1.jar;C:\Users\l\.m2\repository\io\perfmark\perfmark-api\0.26.0\perfmark-api-0.26.0.jar;C:\Users\l\.m2\repository\com\google\protobuf\protobuf-java-util\3.25.2\protobuf-java-util-3.25.2.jar;C:\Users\l\.m2\repository\com\google\protobuf\protobuf-java\3.25.2\protobuf-java-3.25.2.jar;C:\Users\l\.m2\repository\com\google\code\findbugs\jsr305\3.0.2\jsr305-3.0.2.jar;C:\Users\l\.m2\repository\com\google\code\gson\gson\2.11.0\gson-2.11.0.jar;C:\Users\l\.m2\repository\com\google\errorprone\error_prone_annotations\2.18.0\error_prone_annotations-2.18.0.jar;C:\Users\l\.m2\repository\com\google\guava\guava\32.0.1-jre\guava-32.0.1-jre.jar;C:\Users\l\.m2\repository\com\google\guava\failureaccess\1.0.1\failureaccess-1.0.1.jar;C:\Users\l\.m2\repository\com\google\guava\listenablefuture\9999.0-empty-to-avoid-conflict-with-guava\listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar;C:\Users\l\.m2\repository\org\checkerframework\checker-qual\3.33.0\checker-qual-3.33.0.jar;C:\Users\l\.m2\repository\com\google\j2objc\j2objc-annotations\2.8\j2objc-annotations-2.8.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-data-redis\3.4.4\spring-boot-starter-data-redis-3.4.4.jar;C:\Users\l\.m2\repository\io\lettuce\lettuce-core\6.4.2.RELEASE\lettuce-core-6.4.2.RELEASE.jar;C:\Users\l\.m2\repository\io\netty\netty-common\4.1.119.Final\netty-common-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-handler\4.1.119.Final\netty-handler-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver\4.1.119.Final\netty-resolver-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-buffer\4.1.119.Final\netty-buffer-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-native-unix-common\4.1.119.Final\netty-transport-native-unix-common-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec\4.1.119.Final\netty-codec-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport\4.1.119.Final\netty-transport-4.1.119.Final.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-redis\3.4.4\spring-data-redis-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-keyvalue\3.4.4\spring-data-keyvalue-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-oxm\6.2.5\spring-oxm-6.2.5.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-pool2\2.12.1\commons-pool2-2.12.1.jar;C:\Users\l\.m2\repository\org\projectlombok\lombok\1.18.36\lombok-1.18.36.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-security\3.4.4\spring-boot-starter-security-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-aop\6.2.5\spring-aop-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-config\6.4.4\spring-security-config-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-core\6.4.4\spring-security-core-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-crypto\6.4.4\spring-security-crypto-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-web\6.4.4\spring-security-web-6.4.4.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-api\0.12.6\jjwt-api-0.12.6.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-impl\0.12.6\jjwt-impl-0.12.6.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-jackson\0.12.6\jjwt-jackson-0.12.6.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.18.3\jackson-databind-2.18.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-test\3.4.4\spring-boot-starter-test-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-test\3.4.4\spring-boot-test-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-test-autoconfigure\3.4.4\spring-boot-test-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\com\jayway\jsonpath\json-path\2.9.0\json-path-2.9.0.jar;C:\Users\l\.m2\repository\jakarta\xml\bind\jakarta.xml.bind-api\4.0.2\jakarta.xml.bind-api-4.0.2.jar;C:\Users\l\.m2\repository\jakarta\activation\jakarta.activation-api\2.1.3\jakarta.activation-api-2.1.3.jar;C:\Users\l\.m2\repository\net\minidev\json-smart\2.5.2\json-smart-2.5.2.jar;C:\Users\l\.m2\repository\net\minidev\accessors-smart\2.5.2\accessors-smart-2.5.2.jar;C:\Users\l\.m2\repository\org\assertj\assertj-core\3.26.3\assertj-core-3.26.3.jar;C:\Users\l\.m2\repository\org\awaitility\awaitility\4.2.2\awaitility-4.2.2.jar;C:\Users\l\.m2\repository\org\hamcrest\hamcrest\2.2\hamcrest-2.2.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter\5.11.4\junit-jupiter-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.11.4\junit-jupiter-api-5.11.4.jar;C:\Users\l\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\l\.m2\repository\org\junit\platform\junit-platform-commons\1.11.4\junit-platform-commons-1.11.4.jar;C:\Users\l\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.11.4\junit-jupiter-params-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.11.4\junit-jupiter-engine-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\platform\junit-platform-engine\1.11.4\junit-platform-engine-1.11.4.jar;C:\Users\l\.m2\repository\org\mockito\mockito-core\5.14.2\mockito-core-5.14.2.jar;C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar;C:\Users\l\.m2\repository\org\objenesis\objenesis\3.3\objenesis-3.3.jar;C:\Users\l\.m2\repository\org\mockito\mockito-junit-jupiter\5.14.2\mockito-junit-jupiter-5.14.2.jar;C:\Users\l\.m2\repository\org\skyscreamer\jsonassert\1.5.3\jsonassert-1.5.3.jar;C:\Users\l\.m2\repository\com\vaadin\external\google\android-json\0.0.20131108.vaadin1\android-json-0.0.20131108.vaadin1.jar;C:\Users\l\.m2\repository\org\springframework\spring-core\6.2.5\spring-core-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-jcl\6.2.5\spring-jcl-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-test\6.2.5\spring-test-6.2.5.jar;C:\Users\l\.m2\repository\org\xmlunit\xmlunit-core\2.10.0\xmlunit-core-2.10.0.jar;"/>
+    <property name="java.vm.vendor" value="Oracle Corporation"/>
+    <property name="sun.arch.data.model" value="64"/>
+    <property name="user.variant" value=""/>
+    <property name="catalina.useNaming" value="false"/>
+    <property name="s0.output" value="D:/project/ai-agent/docs/kbqa-optimization-v1/repair/evidence/fake-post-2"/>
+    <property name="java.vendor.url" value="https://java.oracle.com/"/>
+    <property name="user.timezone" value="Asia/Shanghai"/>
+    <property name="org.jboss.logging.provider" value="slf4j"/>
+    <property name="java.vm.specification.version" value="21"/>
+    <property name="os.name" value="Windows 11"/>
+    <property name="sun.java.launcher" value="SUN_STANDARD"/>
+    <property name="user.country" value="CN"/>
+    <property name="sun.boot.library.path" value="D:\app\JDK\bin"/>
+    <property name="sun.java.command" value="C:\Users\l\AppData\Local\Temp\surefire16621234270852261030\surefirebooter-20261227151328312_3.jar C:\Users\l\AppData\Local\Temp\surefire16621234270852261030 2026-12-27T15-13-27_597-jvmRun1 surefire-20261227151328312_1tmp surefire_0-20261227151328312_2tmp"/>
+    <property name="jdk.debug" value="release"/>
+    <property name="test" value="S0PostRepairEvidenceTest"/>
+    <property name="surefire.test.class.path" value="D:\CodexData\kbqa-runs\repair-post-20261227-150153\target\test-classes;D:\CodexData\kbqa-runs\repair-post-20261227-150153\target\classes;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-web\3.4.4\spring-boot-starter-web-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter\3.4.4\spring-boot-starter-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot\3.4.4\spring-boot-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-autoconfigure\3.4.4\spring-boot-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-logging\3.4.4\spring-boot-starter-logging-3.4.4.jar;C:\Users\l\.m2\repository\ch\qos\logback\logback-classic\1.5.18\logback-classic-1.5.18.jar;C:\Users\l\.m2\repository\ch\qos\logback\logback-core\1.5.18\logback-core-1.5.18.jar;C:\Users\l\.m2\repository\org\apache\logging\log4j\log4j-to-slf4j\2.24.3\log4j-to-slf4j-2.24.3.jar;C:\Users\l\.m2\repository\org\apache\logging\log4j\log4j-api\2.24.3\log4j-api-2.24.3.jar;C:\Users\l\.m2\repository\org\slf4j\jul-to-slf4j\2.0.17\jul-to-slf4j-2.0.17.jar;C:\Users\l\.m2\repository\jakarta\annotation\jakarta.annotation-api\2.1.1\jakarta.annotation-api-2.1.1.jar;C:\Users\l\.m2\repository\org\yaml\snakeyaml\2.3\snakeyaml-2.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-json\3.4.4\spring-boot-starter-json-3.4.4.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jdk8\2.18.3\jackson-datatype-jdk8-2.18.3.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\datatype\jackson-datatype-jsr310\2.18.3\jackson-datatype-jsr310-2.18.3.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\module\jackson-module-parameter-names\2.18.3\jackson-module-parameter-names-2.18.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-tomcat\3.4.4\spring-boot-starter-tomcat-3.4.4.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-core\10.1.39\tomcat-embed-core-10.1.39.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-websocket\10.1.39\tomcat-embed-websocket-10.1.39.jar;C:\Users\l\.m2\repository\org\springframework\spring-web\6.2.5\spring-web-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-beans\6.2.5\spring-beans-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-webmvc\6.2.5\spring-webmvc-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-expression\6.2.5\spring-expression-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-webflux\3.4.4\spring-boot-starter-webflux-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-reactor-netty\3.4.4\spring-boot-starter-reactor-netty-3.4.4.jar;C:\Users\l\.m2\repository\io\projectreactor\netty\reactor-netty-http\1.2.4\reactor-netty-http-1.2.4.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-http\4.1.119.Final\netty-codec-http-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-http2\4.1.119.Final\netty-codec-http2-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns\4.1.119.Final\netty-resolver-dns-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-dns\4.1.119.Final\netty-codec-dns-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns-native-macos\4.1.119.Final\netty-resolver-dns-native-macos-4.1.119.Final-osx-x86_64.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver-dns-classes-macos\4.1.119.Final\netty-resolver-dns-classes-macos-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-native-epoll\4.1.119.Final\netty-transport-native-epoll-4.1.119.Final-linux-x86_64.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-classes-epoll\4.1.119.Final\netty-transport-classes-epoll-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\projectreactor\netty\reactor-netty-core\1.2.4\reactor-netty-core-1.2.4.jar;C:\Users\l\.m2\repository\io\netty\netty-handler-proxy\4.1.119.Final\netty-handler-proxy-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec-socks\4.1.119.Final\netty-codec-socks-4.1.119.Final.jar;C:\Users\l\.m2\repository\org\springframework\spring-webflux\6.2.5\spring-webflux-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-openai\1.0.0\spring-ai-openai-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-model\1.0.0\spring-ai-model-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-template-st\1.0.0\spring-ai-template-st-1.0.0.jar;C:\Users\l\.m2\repository\org\antlr\ST4\4.3.4\ST4-4.3.4.jar;C:\Users\l\.m2\repository\org\antlr\antlr-runtime\3.5.3\antlr-runtime-3.5.3.jar;C:\Users\l\.m2\repository\org\springframework\spring-messaging\6.2.5\spring-messaging-6.2.5.jar;C:\Users\l\.m2\repository\org\antlr\antlr4-runtime\4.13.1\antlr4-runtime-4.13.1.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-retry\1.0.0\spring-ai-retry-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\retry\spring-retry\2.0.11\spring-retry-2.0.11.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-generator\4.37.0\jsonschema-generator-4.37.0.jar;C:\Users\l\.m2\repository\com\fasterxml\classmate\1.7.0\classmate-1.7.0.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-core\2.18.3\jackson-core-2.18.3.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-module-jackson\4.37.0\jsonschema-module-jackson-4.37.0.jar;C:\Users\l\.m2\repository\org\springframework\spring-context-support\6.2.5\spring-context-support-6.2.5.jar;C:\Users\l\.m2\repository\org\slf4j\slf4j-api\2.0.17\slf4j-api-2.0.17.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-client-chat\1.0.0\spring-ai-client-chat-1.0.0.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\module\jackson-module-jsonSchema\2.18.3\jackson-module-jsonSchema-2.18.3.jar;C:\Users\l\.m2\repository\javax\validation\validation-api\1.1.0.Final\validation-api-1.1.0.Final.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-annotations\2.18.3\jackson-annotations-2.18.3.jar;C:\Users\l\.m2\repository\io\swagger\core\v3\swagger-annotations\2.2.25\swagger-annotations-2.2.25.jar;C:\Users\l\.m2\repository\com\github\victools\jsonschema-module-swagger-2\4.37.0\jsonschema-module-swagger-2-4.37.0.jar;C:\Users\l\.m2\repository\io\projectreactor\reactor-core\3.7.4\reactor-core-3.7.4.jar;C:\Users\l\.m2\repository\org\reactivestreams\reactive-streams\1.0.4\reactive-streams-1.0.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-context\6.2.5\spring-context-6.2.5.jar;C:\Users\l\.m2\repository\com\knuddels\jtokkit\1.1.0\jtokkit-1.1.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-rag\1.0.0\spring-ai-rag-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-vector-store\1.0.0\spring-ai-vector-store-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-pdf-document-reader\1.0.0\spring-ai-pdf-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-commons\1.0.0\spring-ai-commons-1.0.0.jar;C:\Users\l\.m2\repository\io\micrometer\context-propagation\1.1.2\context-propagation-1.1.2.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox\3.0.3\pdfbox-3.0.3.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox-io\3.0.3\pdfbox-io-3.0.3.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\fontbox\3.0.3\fontbox-3.0.3.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-tika-document-reader\1.0.0\spring-ai-tika-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-core\3.1.0\tika-core-3.1.0.jar;C:\Users\l\.m2\repository\commons-io\commons-io\2.18.0\commons-io-2.18.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parsers-standard-package\3.1.0\tika-parsers-standard-package-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-apple-module\3.1.0\tika-parser-apple-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-zip-commons\3.1.0\tika-parser-zip-commons-3.1.0.jar;C:\Users\l\.m2\repository\com\googlecode\plist\dd-plist\1.28\dd-plist-1.28.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-audiovideo-module\3.1.0\tika-parser-audiovideo-module-3.1.0.jar;C:\Users\l\.m2\repository\com\drewnoakes\metadata-extractor\2.19.0\metadata-extractor-2.19.0.jar;C:\Users\l\.m2\repository\com\adobe\xmp\xmpcore\6.1.11\xmpcore-6.1.11.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-cad-module\3.1.0\tika-parser-cad-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-code-module\3.1.0\tika-parser-code-module-3.1.0.jar;C:\Users\l\.m2\repository\org\codelibs\jhighlight\1.1.0\jhighlight-1.1.0.jar;C:\Users\l\.m2\repository\org\jsoup\jsoup\1.18.3\jsoup-1.18.3.jar;C:\Users\l\.m2\repository\org\ow2\asm\asm\9.7.1\asm-9.7.1.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-lang3\3.17.0\commons-lang3-3.17.0.jar;C:\Users\l\.m2\repository\com\epam\parso\2.0.14\parso-2.0.14.jar;C:\Users\l\.m2\repository\org\tallison\jmatio\1.5\jmatio-1.5.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-crypto-module\3.1.0\tika-parser-crypto-module-3.1.0.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcjmail-jdk18on\1.80\bcjmail-jdk18on-1.80.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcpkix-jdk18on\1.80.2\bcpkix-jdk18on-1.80.2.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcutil-jdk18on\1.80.2\bcutil-jdk18on-1.80.2.jar;C:\Users\l\.m2\repository\org\bouncycastle\bcprov-jdk18on\1.80\bcprov-jdk18on-1.80.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-digest-commons\3.1.0\tika-parser-digest-commons-3.1.0.jar;C:\Users\l\.m2\repository\commons-codec\commons-codec\1.17.2\commons-codec-1.17.2.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-font-module\3.1.0\tika-parser-font-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-html-module\3.1.0\tika-parser-html-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-image-module\3.1.0\tika-parser-image-module-3.1.0.jar;C:\Users\l\.m2\repository\com\github\jai-imageio\jai-imageio-core\1.4.0\jai-imageio-core-1.4.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\jbig2-imageio\3.0.4\jbig2-imageio-3.0.4.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-mail-module\3.1.0\tika-parser-mail-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-mail-commons\3.1.0\tika-parser-mail-commons-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\james\apache-mime4j-core\0.8.12\apache-mime4j-core-0.8.12.jar;C:\Users\l\.m2\repository\org\apache\james\apache-mime4j-dom\0.8.12\apache-mime4j-dom-0.8.12.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-microsoft-module\3.1.0\tika-parser-microsoft-module-3.1.0.jar;C:\Users\l\.m2\repository\com\pff\java-libpst\0.9.3\java-libpst-0.9.3.jar;C:\Users\l\.m2\repository\org\apache\poi\poi\5.4.0\poi-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-math3\3.6.1\commons-math3-3.6.1.jar;C:\Users\l\.m2\repository\com\zaxxer\SparseBitSet\1.3\SparseBitSet-1.3.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-scratchpad\5.4.0\poi-scratchpad-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-ooxml\5.4.0\poi-ooxml-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\poi\poi-ooxml-lite\5.4.0\poi-ooxml-lite-5.4.0.jar;C:\Users\l\.m2\repository\org\apache\xmlbeans\xmlbeans\5.3.0\xmlbeans-5.3.0.jar;C:\Users\l\.m2\repository\com\github\virtuald\curvesapi\1.08\curvesapi-1.08.jar;C:\Users\l\.m2\repository\commons-logging\commons-logging\1.3.4\commons-logging-1.3.4.jar;C:\Users\l\.m2\repository\com\healthmarketscience\jackcess\jackcess\4.0.8\jackcess-4.0.8.jar;C:\Users\l\.m2\repository\com\healthmarketscience\jackcess\jackcess-encrypt\4.0.2\jackcess-encrypt-4.0.2.jar;C:\Users\l\.m2\repository\org\slf4j\jcl-over-slf4j\2.0.17\jcl-over-slf4j-2.0.17.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-miscoffice-module\3.1.0\tika-parser-miscoffice-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-collections4\4.4\commons-collections4-4.4.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-news-module\3.1.0\tika-parser-news-module-3.1.0.jar;C:\Users\l\.m2\repository\com\rometools\rome\2.1.0\rome-2.1.0.jar;C:\Users\l\.m2\repository\com\rometools\rome-utils\2.1.0\rome-utils-2.1.0.jar;C:\Users\l\.m2\repository\org\jdom\jdom2\2.0.6.1\jdom2-2.0.6.1.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-ocr-module\3.1.0\tika-parser-ocr-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-exec\1.4.0\commons-exec-1.4.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-pdf-module\3.1.0\tika-parser-pdf-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\pdfbox-tools\3.0.4\pdfbox-tools-3.0.4.jar;C:\Users\l\.m2\repository\info\picocli\picocli\4.7.6\picocli-4.7.6.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\jempbox\1.8.17\jempbox-1.8.17.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-pkg-module\3.1.0\tika-parser-pkg-module-3.1.0.jar;C:\Users\l\.m2\repository\org\tukaani\xz\1.10\xz-1.10.jar;C:\Users\l\.m2\repository\org\brotli\dec\0.1.2\dec-0.1.2.jar;C:\Users\l\.m2\repository\com\github\junrar\junrar\7.5.5\junrar-7.5.5.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-text-module\3.1.0\tika-parser-text-module-3.1.0.jar;C:\Users\l\.m2\repository\com\github\albfernandez\juniversalchardet\2.5.0\juniversalchardet-2.5.0.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-csv\1.13.0\commons-csv-1.13.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-webarchive-module\3.1.0\tika-parser-webarchive-module-3.1.0.jar;C:\Users\l\.m2\repository\org\netpreserve\jwarc\0.31.1\jwarc-0.31.1.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-compress\1.27.1\commons-compress-1.27.1.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-xml-module\3.1.0\tika-parser-xml-module-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\tika\tika-parser-xmp-commons\3.1.0\tika-parser-xmp-commons-3.1.0.jar;C:\Users\l\.m2\repository\org\apache\pdfbox\xmpbox\3.0.4\xmpbox-3.0.4.jar;C:\Users\l\.m2\repository\org\gagravarr\vorbis-java-tika\0.8\vorbis-java-tika-0.8.jar;C:\Users\l\.m2\repository\org\gagravarr\vorbis-java-core\0.8\vorbis-java-core-0.8.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-markdown-document-reader\1.0.0\spring-ai-markdown-document-reader-1.0.0.jar;C:\Users\l\.m2\repository\org\commonmark\commonmark\0.22.0\commonmark-0.22.0.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-actuator\3.4.4\spring-boot-starter-actuator-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-actuator-autoconfigure\3.4.4\spring-boot-actuator-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-actuator\3.4.4\spring-boot-actuator-3.4.4.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-observation\1.14.5\micrometer-observation-1.14.5.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-commons\1.14.5\micrometer-commons-1.14.5.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-jakarta9\1.14.5\micrometer-jakarta9-1.14.5.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-spring-boot3\2.2.0\resilience4j-spring-boot3-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-spring6\2.2.0\resilience4j-spring6-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-annotations\2.2.0\resilience4j-annotations-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-consumer\2.2.0\resilience4j-consumer-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-circularbuffer\2.2.0\resilience4j-circularbuffer-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-framework-common\2.2.0\resilience4j-framework-common-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-micrometer\2.2.0\resilience4j-micrometer-2.2.0.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-core\1.14.5\micrometer-core-1.14.5.jar;C:\Users\l\.m2\repository\org\hdrhistogram\HdrHistogram\2.2.2\HdrHistogram-2.2.2.jar;C:\Users\l\.m2\repository\org\latencyutils\LatencyUtils\2.0.3\LatencyUtils-2.0.3.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-bulkhead\2.2.0\resilience4j-bulkhead-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-core\2.2.0\resilience4j-core-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-circuitbreaker\2.2.0\resilience4j-circuitbreaker-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-retry\2.2.0\resilience4j-retry-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-ratelimiter\2.2.0\resilience4j-ratelimiter-2.2.0.jar;C:\Users\l\.m2\repository\io\github\resilience4j\resilience4j-timelimiter\2.2.0\resilience4j-timelimiter-2.2.0.jar;C:\Users\l\.m2\repository\io\micrometer\micrometer-registry-prometheus\1.14.5\micrometer-registry-prometheus-1.14.5.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-core\1.3.6\prometheus-metrics-core-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-model\1.3.6\prometheus-metrics-model-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-config\1.3.6\prometheus-metrics-config-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-tracer-common\1.3.6\prometheus-metrics-tracer-common-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-exposition-formats\1.3.6\prometheus-metrics-exposition-formats-1.3.6.jar;C:\Users\l\.m2\repository\io\prometheus\prometheus-metrics-exposition-textformats\1.3.6\prometheus-metrics-exposition-textformats-1.3.6.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-validation\3.4.4\spring-boot-starter-validation-3.4.4.jar;C:\Users\l\.m2\repository\org\apache\tomcat\embed\tomcat-embed-el\10.1.39\tomcat-embed-el-10.1.39.jar;C:\Users\l\.m2\repository\org\hibernate\validator\hibernate-validator\8.0.2.Final\hibernate-validator-8.0.2.Final.jar;C:\Users\l\.m2\repository\jakarta\validation\jakarta.validation-api\3.0.2\jakarta.validation-api-3.0.2.jar;C:\Users\l\.m2\repository\org\jboss\logging\jboss-logging\3.6.1.Final\jboss-logging-3.6.1.Final.jar;C:\Users\l\.m2\repository\com\h2database\h2\2.3.232\h2-2.3.232.jar;C:\Users\l\.m2\repository\com\mysql\mysql-connector-j\9.1.0\mysql-connector-j-9.1.0.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-data-jpa\3.4.4\spring-boot-starter-data-jpa-3.4.4.jar;C:\Users\l\.m2\repository\org\hibernate\orm\hibernate-core\6.6.11.Final\hibernate-core-6.6.11.Final.jar;C:\Users\l\.m2\repository\jakarta\persistence\jakarta.persistence-api\3.1.0\jakarta.persistence-api-3.1.0.jar;C:\Users\l\.m2\repository\jakarta\transaction\jakarta.transaction-api\2.0.1\jakarta.transaction-api-2.0.1.jar;C:\Users\l\.m2\repository\org\hibernate\common\hibernate-commons-annotations\7.0.3.Final\hibernate-commons-annotations-7.0.3.Final.jar;C:\Users\l\.m2\repository\io\smallrye\jandex\3.2.0\jandex-3.2.0.jar;C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy\1.15.11\byte-buddy-1.15.11.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\jaxb-runtime\4.0.5\jaxb-runtime-4.0.5.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\jaxb-core\4.0.5\jaxb-core-4.0.5.jar;C:\Users\l\.m2\repository\org\eclipse\angus\angus-activation\2.0.2\angus-activation-2.0.2.jar;C:\Users\l\.m2\repository\org\glassfish\jaxb\txw2\4.0.5\txw2-4.0.5.jar;C:\Users\l\.m2\repository\com\sun\istack\istack-commons-runtime\4.1.2\istack-commons-runtime-4.1.2.jar;C:\Users\l\.m2\repository\jakarta\inject\jakarta.inject-api\2.0.1\jakarta.inject-api-2.0.1.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-jpa\3.4.4\spring-data-jpa-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-commons\3.4.4\spring-data-commons-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-orm\6.2.5\spring-orm-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-tx\6.2.5\spring-tx-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-aspects\6.2.5\spring-aspects-6.2.5.jar;C:\Users\l\.m2\repository\org\aspectj\aspectjweaver\1.9.23\aspectjweaver-1.9.23.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-jdbc\3.4.4\spring-boot-starter-jdbc-3.4.4.jar;C:\Users\l\.m2\repository\com\zaxxer\HikariCP\5.1.0\HikariCP-5.1.0.jar;C:\Users\l\.m2\repository\org\springframework\spring-jdbc\6.2.5\spring-jdbc-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-starter-vector-store-qdrant\1.0.0\spring-ai-starter-vector-store-qdrant-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-autoconfigure-vector-store-qdrant\1.0.0\spring-ai-autoconfigure-vector-store-qdrant-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-autoconfigure-vector-store-observation\1.0.0\spring-ai-autoconfigure-vector-store-observation-1.0.0.jar;C:\Users\l\.m2\repository\org\springframework\ai\spring-ai-qdrant-store\1.0.0\spring-ai-qdrant-store-1.0.0.jar;C:\Users\l\.m2\repository\io\qdrant\client\1.13.0\client-1.13.0.jar;C:\Users\l\.m2\repository\io\grpc\grpc-protobuf\1.65.1\grpc-protobuf-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-api\1.65.1\grpc-api-1.65.1.jar;C:\Users\l\.m2\repository\com\google\api\grpc\proto-google-common-protos\2.29.0\proto-google-common-protos-2.29.0.jar;C:\Users\l\.m2\repository\io\grpc\grpc-protobuf-lite\1.65.1\grpc-protobuf-lite-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-stub\1.65.1\grpc-stub-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-netty-shaded\1.65.1\grpc-netty-shaded-1.65.1.jar;C:\Users\l\.m2\repository\io\grpc\grpc-util\1.65.1\grpc-util-1.65.1.jar;C:\Users\l\.m2\repository\org\codehaus\mojo\animal-sniffer-annotations\1.23\animal-sniffer-annotations-1.23.jar;C:\Users\l\.m2\repository\io\grpc\grpc-core\1.65.1\grpc-core-1.65.1.jar;C:\Users\l\.m2\repository\com\google\android\annotations\4.1.1.4\annotations-4.1.1.4.jar;C:\Users\l\.m2\repository\io\grpc\grpc-context\1.65.1\grpc-context-1.65.1.jar;C:\Users\l\.m2\repository\io\perfmark\perfmark-api\0.26.0\perfmark-api-0.26.0.jar;C:\Users\l\.m2\repository\com\google\protobuf\protobuf-java-util\3.25.2\protobuf-java-util-3.25.2.jar;C:\Users\l\.m2\repository\com\google\protobuf\protobuf-java\3.25.2\protobuf-java-3.25.2.jar;C:\Users\l\.m2\repository\com\google\code\findbugs\jsr305\3.0.2\jsr305-3.0.2.jar;C:\Users\l\.m2\repository\com\google\code\gson\gson\2.11.0\gson-2.11.0.jar;C:\Users\l\.m2\repository\com\google\errorprone\error_prone_annotations\2.18.0\error_prone_annotations-2.18.0.jar;C:\Users\l\.m2\repository\com\google\guava\guava\32.0.1-jre\guava-32.0.1-jre.jar;C:\Users\l\.m2\repository\com\google\guava\failureaccess\1.0.1\failureaccess-1.0.1.jar;C:\Users\l\.m2\repository\com\google\guava\listenablefuture\9999.0-empty-to-avoid-conflict-with-guava\listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar;C:\Users\l\.m2\repository\org\checkerframework\checker-qual\3.33.0\checker-qual-3.33.0.jar;C:\Users\l\.m2\repository\com\google\j2objc\j2objc-annotations\2.8\j2objc-annotations-2.8.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-data-redis\3.4.4\spring-boot-starter-data-redis-3.4.4.jar;C:\Users\l\.m2\repository\io\lettuce\lettuce-core\6.4.2.RELEASE\lettuce-core-6.4.2.RELEASE.jar;C:\Users\l\.m2\repository\io\netty\netty-common\4.1.119.Final\netty-common-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-handler\4.1.119.Final\netty-handler-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-resolver\4.1.119.Final\netty-resolver-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-buffer\4.1.119.Final\netty-buffer-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport-native-unix-common\4.1.119.Final\netty-transport-native-unix-common-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-codec\4.1.119.Final\netty-codec-4.1.119.Final.jar;C:\Users\l\.m2\repository\io\netty\netty-transport\4.1.119.Final\netty-transport-4.1.119.Final.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-redis\3.4.4\spring-data-redis-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\data\spring-data-keyvalue\3.4.4\spring-data-keyvalue-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-oxm\6.2.5\spring-oxm-6.2.5.jar;C:\Users\l\.m2\repository\org\apache\commons\commons-pool2\2.12.1\commons-pool2-2.12.1.jar;C:\Users\l\.m2\repository\org\projectlombok\lombok\1.18.36\lombok-1.18.36.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-security\3.4.4\spring-boot-starter-security-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\spring-aop\6.2.5\spring-aop-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-config\6.4.4\spring-security-config-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-core\6.4.4\spring-security-core-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-crypto\6.4.4\spring-security-crypto-6.4.4.jar;C:\Users\l\.m2\repository\org\springframework\security\spring-security-web\6.4.4\spring-security-web-6.4.4.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-api\0.12.6\jjwt-api-0.12.6.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-impl\0.12.6\jjwt-impl-0.12.6.jar;C:\Users\l\.m2\repository\io\jsonwebtoken\jjwt-jackson\0.12.6\jjwt-jackson-0.12.6.jar;C:\Users\l\.m2\repository\com\fasterxml\jackson\core\jackson-databind\2.18.3\jackson-databind-2.18.3.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-starter-test\3.4.4\spring-boot-starter-test-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-test\3.4.4\spring-boot-test-3.4.4.jar;C:\Users\l\.m2\repository\org\springframework\boot\spring-boot-test-autoconfigure\3.4.4\spring-boot-test-autoconfigure-3.4.4.jar;C:\Users\l\.m2\repository\com\jayway\jsonpath\json-path\2.9.0\json-path-2.9.0.jar;C:\Users\l\.m2\repository\jakarta\xml\bind\jakarta.xml.bind-api\4.0.2\jakarta.xml.bind-api-4.0.2.jar;C:\Users\l\.m2\repository\jakarta\activation\jakarta.activation-api\2.1.3\jakarta.activation-api-2.1.3.jar;C:\Users\l\.m2\repository\net\minidev\json-smart\2.5.2\json-smart-2.5.2.jar;C:\Users\l\.m2\repository\net\minidev\accessors-smart\2.5.2\accessors-smart-2.5.2.jar;C:\Users\l\.m2\repository\org\assertj\assertj-core\3.26.3\assertj-core-3.26.3.jar;C:\Users\l\.m2\repository\org\awaitility\awaitility\4.2.2\awaitility-4.2.2.jar;C:\Users\l\.m2\repository\org\hamcrest\hamcrest\2.2\hamcrest-2.2.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter\5.11.4\junit-jupiter-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.11.4\junit-jupiter-api-5.11.4.jar;C:\Users\l\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\l\.m2\repository\org\junit\platform\junit-platform-commons\1.11.4\junit-platform-commons-1.11.4.jar;C:\Users\l\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.11.4\junit-jupiter-params-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.11.4\junit-jupiter-engine-5.11.4.jar;C:\Users\l\.m2\repository\org\junit\platform\junit-platform-engine\1.11.4\junit-platform-engine-1.11.4.jar;C:\Users\l\.m2\repository\org\mockito\mockito-core\5.14.2\mockito-core-5.14.2.jar;C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar;C:\Users\l\.m2\repository\org\objenesis\objenesis\3.3\objenesis-3.3.jar;C:\Users\l\.m2\repository\org\mockito\mockito-junit-jupiter\5.14.2\mockito-junit-jupiter-5.14.2.jar;C:\Users\l\.m2\repository\org\skyscreamer\jsonassert\1.5.3\jsonassert-1.5.3.jar;C:\Users\l\.m2\repository\com\vaadin\external\google\android-json\0.0.20131108.vaadin1\android-json-0.0.20131108.vaadin1.jar;C:\Users\l\.m2\repository\org\springframework\spring-core\6.2.5\spring-core-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-jcl\6.2.5\spring-jcl-6.2.5.jar;C:\Users\l\.m2\repository\org\springframework\spring-test\6.2.5\spring-test-6.2.5.jar;C:\Users\l\.m2\repository\org\xmlunit\xmlunit-core\2.10.0\xmlunit-core-2.10.0.jar;"/>
+    <property name="sun.cpu.endian" value="little"/>
+    <property name="user.home" value="C:\Users\l"/>
+    <property name="s0.rounds" value="3"/>
+    <property name="user.language" value="zh"/>
+    <property name="java.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.version.date" value="2026-04-21"/>
+    <property name="java.home" value="D:\app\JDK"/>
+    <property name="file.separator" value="\"/>
+    <property name="basedir" value="D:\CodexData\kbqa-runs\repair-post-20261227-150153"/>
+    <property name="java.vm.compressedOopsMode" value="32-bit"/>
+    <property name="line.separator" value="&#10;"/>
+    <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
+    <property name="java.specification.name" value="Java Platform API Specification"/>
+    <property name="FILE_LOG_CHARSET" value="UTF-8"/>
+    <property name="probe.tool.trace" value="false"/>
+    <property name="java.awt.headless" value="true"/>
+    <property name="surefire.real.class.path" value="C:\Users\l\AppData\Local\Temp\surefire16621234270852261030\surefirebooter-20261227151328312_3.jar"/>
+    <property name="user.script" value=""/>
+    <property name="s0.mode" value="fake"/>
+    <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
+    <property name="java.runtime.version" value="21.0.11+9-LTS-211"/>
+    <property name="user.name" value="l"/>
+    <property name="stdout.encoding" value="GBK"/>
+    <property name="path.separator" value=";"/>
+    <property name="os.version" value="10.0"/>
+    <property name="java.runtime.name" value="Java(TM) SE Runtime Environment"/>
+    <property name="file.encoding" value="UTF-8"/>
+    <property name="java.vm.name" value="Java HotSpot(TM) 64-Bit Server VM"/>
+    <property name="localRepository" value="C:\Users\l\.m2\repository"/>
+    <property name="java.vendor.url.bug" value="https://bugreport.java.com/bugreport/"/>
+    <property name="java.io.tmpdir" value="C:\Users\l\AppData\Local\Temp\"/>
+    <property name="catalina.home" value="C:\Users\l\AppData\Local\Temp\tomcat.0.13093334876530573115"/>
+    <property name="com.zaxxer.hikari.pool_number" value="3"/>
+    <property name="java.version" value="21.0.11"/>
+    <property name="user.dir" value="D:\CodexData\kbqa-runs\repair-post-20261227-150153"/>
+    <property name="os.arch" value="amd64"/>
+    <property name="java.vm.specification.name" value="Java Virtual Machine Specification"/>
+    <property name="PID" value="38664"/>
+    <property name="qdrant.it" value="false"/>
+    <property name="s0.proxy" value="http://127.0.0.1:61675"/>
+    <property name="sun.os.patch.level" value=""/>
+    <property name="CONSOLE_LOG_CHARSET" value="UTF-8"/>
+    <property name="catalina.base" value="C:\Users\l\AppData\Local\Temp\tomcat.0.13029847696380753139"/>
+    <property name="native.encoding" value="GBK"/>
+    <property name="java.library.path" value="D:\app\JDK\bin;C:\WINDOWS\Sun\Java\bin;C:\WINDOWS\system32;C:\WINDOWS;d:\app\traecn\Trae CN\resources\app\modules\ai-agent\bin;\\?\C:\Users\l\.trae-cn\plugins\trae-remote-official\lark\1.0.10\bin;C:\Program Files\PowerShell\7;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;D:\Windows Kits\10\Windows Performance Toolkit\;D:\我下载的软件\SQL\170\Tools\Binn\;C:\Pr;gram Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\180\Tools\Binn\;C:\Program Files\Microsoft SQL Server\170\DTS\Binn\;D:\app\JDK\bin;D:\soft i add\Git\cmd;C:\Program Files\MySQL\MySQL Server 8.0\bin;D:\app\Maven\apache-maven-3.9.16\bin;D:\app\node.js\;d:\app\trae\Trae\bin;d:\app\trae\Trae CN\bin;C:\Users\l\.local\bin;C:\Users\l\AppData\Local\Microsoft\WindowsApps;D:\我下载的软件\intell IDEA\IntelliJ IDEA 2026.1.2\bin;C:\Users\l\AppData\Local\Python\bin;D:\app\pycharm\PyCharm 2026.1.4\bin;D:\app\DataGrip\DataGrip 2026.2.5\bin;D:\app\vscode\Microsoft VS Code\bin;C:\Users\l\AppData\Local\Programs\DockerDesktop\resources\bin;C:\Users\l\AppData\Roaming\npm;C:\Users\l\AppData\Local\Programs\Ollama;d:\app\traecn\Trae CN\resources\app\node_modules\@vscode\ripgrep\bin;."/>
+    <property name="java.vm.info" value="mixed mode, sharing"/>
+    <property name="stderr.encoding" value="GBK"/>
+    <property name="java.vendor" value="Oracle Corporation"/>
+    <property name="java.vm.version" value="21.0.11+9-LTS-211"/>
+    <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
+    <property name="java.class.version" value="65.0"/>
+    <property name="probe.provider.usage" value="false"/>
+    <property name="argLine" value="-Xmx1024m"/>
+  </properties>
+  <testcase name="collectPostRepairBehavior" classname="com.kbqa.eval.S0PostRepairEvidenceTest" time="132.686">
+    <system-out><![CDATA[
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.4)
+
+2026-12-27T15:13:34.813+08:00  INFO 38664 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.2 using Java 21.0.11 with PID 38664 (started by l in D:\CodexData\kbqa-runs\repair-post-20261227-150153)
+2026-12-27T15:13:34.824+08:00  INFO 38664 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-27T15:13:41.636+08:00  INFO 38664 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-27T15:13:41.645+08:00  INFO 38664 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-27T15:13:42.940+08:00  INFO 38664 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 1244 ms. Found 13 JPA repository interfaces.
+2026-12-27T15:13:48.297+08:00  INFO 38664 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-27T15:13:48.380+08:00  INFO 38664 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-27T15:13:48.380+08:00  INFO 38664 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.39]
+2026-12-27T15:13:49.037+08:00  INFO 38664 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-27T15:13:49.037+08:00  INFO 38664 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 14005 ms
+2026-12-27T15:13:51.643+08:00  INFO 38664 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-27T15:13:52.209+08:00  INFO 38664 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.11.Final
+2026-12-27T15:13:52.488+08:00  INFO 38664 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-27T15:13:54.726+08:00  INFO 38664 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-27T15:13:54.991+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-27T15:13:56.182+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:s0post_fake_1_90040095585200 user=SA
+2026-12-27T15:13:56.193+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-27T15:13:56.561+08:00  INFO 38664 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-27T15:14:02.027+08:00  INFO 38664 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-27T15:14:02.236+08:00  INFO 38664 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-27T15:14:07.986+08:00  INFO 38664 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-27T15:14:12.388+08:00  WARN 38664 --- [           main] c.kbqa.config.SecretsStartupValidator    : 密钥自检未通过：AGENT_API_KEY 长度小于 16；JWT_SECRET 仍为默认值。本地开发可继续，但公开部署前必须修改。
+2026-12-27T15:14:13.682+08:00  WARN 38664 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-27T15:14:14.990+08:00  INFO 38664 --- [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-12-27T15:14:17.530+08:00  INFO 38664 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-27T15:14:29.980+08:00  INFO 38664 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 50941 (http) with context path '/'
+2026-12-27T15:14:30.014+08:00  INFO 38664 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 57.704 seconds (process running for 61.304)
+2026-12-27T15:14:33.257+08:00  WARN 38664 --- [           main] com.kbqa.gateway.PricingCalculator       : 模型 deepseek-v4-pro 没有配置单价，成本将按 0 记。请在 agent.gateway.pricing.models 里补上。
+2026-12-27T15:14:33.376+08:00  WARN 38664 --- [           main] com.kbqa.gateway.PricingCalculator       : 模型 deepseek-v4-flash 没有配置单价，成本将按 0 记。请在 agent.gateway.pricing.models 里补上。
+S0_PROGRESS fake round=1 id=hb-001
+S0_PROGRESS fake round=1 id=hb-002
+S0_PROGRESS fake round=1 id=hb-003
+S0_PROGRESS fake round=1 id=hb-004
+S0_PROGRESS fake round=1 id=hb-005
+S0_PROGRESS fake round=1 id=hb-006
+S0_PROGRESS fake round=1 id=hb-007
+S0_PROGRESS fake round=1 id=hb-008
+S0_PROGRESS fake round=1 id=hb-009
+S0_PROGRESS fake round=1 id=hb-010
+S0_PROGRESS fake round=1 id=hb-011
+S0_PROGRESS fake round=1 id=hb-012
+S0_PROGRESS fake round=1 id=hb-013
+S0_PROGRESS fake round=1 id=hb-014
+S0_PROGRESS fake round=1 id=hb-015
+S0_PROGRESS fake round=1 id=hb-016
+S0_PROGRESS fake round=1 id=hb-017
+S0_PROGRESS fake round=1 id=hb-018
+S0_PROGRESS fake round=1 id=hb-019
+S0_PROGRESS fake round=1 id=hb-020
+S0_PROGRESS fake round=1 id=hb-021
+S0_PROGRESS fake round=1 id=rel-001
+S0_PROGRESS fake round=1 id=rel-002
+S0_PROGRESS fake round=1 id=rel-003
+S0_PROGRESS fake round=1 id=rel-004
+S0_PROGRESS fake round=1 id=rel-005
+S0_PROGRESS fake round=1 id=rel-006
+S0_PROGRESS fake round=1 id=rel-007
+S0_PROGRESS fake round=1 id=rel-008
+S0_PROGRESS fake round=1 id=rel-009
+S0_PROGRESS fake round=1 id=rel-010
+S0_PROGRESS fake round=1 id=rel-011
+S0_PROGRESS fake round=1 id=rel-012
+S0_PROGRESS fake round=1 id=rel-013
+S0_PROGRESS fake round=1 id=rel-014
+S0_PROGRESS fake round=1 id=rel-015
+S0_PROGRESS fake round=1 id=trav-001
+S0_PROGRESS fake round=1 id=trav-002
+S0_PROGRESS fake round=1 id=trav-003
+S0_PROGRESS fake round=1 id=trav-004
+S0_PROGRESS fake round=1 id=trav-005
+S0_PROGRESS fake round=1 id=trav-006
+S0_PROGRESS fake round=1 id=trav-007
+S0_PROGRESS fake round=1 id=trav-008
+S0_PROGRESS fake round=1 id=trav-009
+S0_PROGRESS fake round=1 id=trav-010
+S0_PROGRESS fake round=1 id=trav-011
+S0_PROGRESS fake round=1 id=trav-012
+S0_PROGRESS fake round=1 id=trav-013
+S0_PROGRESS fake round=1 id=trav-014
+S0_PROGRESS fake round=1 id=trav-015
+S0_PROGRESS fake round=1 id=trav-016
+S0_PROGRESS fake round=1 id=trav-017
+S0_PROGRESS fake round=1 id=trav-018
+S0_PROGRESS fake round=1 id=trav-019
+S0_PROGRESS fake round=1 id=trav-020
+S0_PROGRESS fake round=1 id=trav-021
+S0_PROGRESS fake round=1 id=trav-022
+S0_PROGRESS fake round=1 id=trav-023
+S0_PROGRESS fake round=1 id=trav-024
+S0_PROGRESS fake round=1 id=hb-022
+S0_PROGRESS fake round=1 id=rel-016
+S0_PROGRESS fake round=1 id=rel-017
+S0_PROGRESS fake round=1 id=trav-025
+S0_PROGRESS fake round=1 id=trav-026
+S0_PROGRESS fake round=1 id=cs-001
+S0_PROGRESS fake round=1 id=cs-002
+S0_PROGRESS fake round=1 id=hard-001
+S0_PROGRESS fake round=1 id=hard-002
+S0_PROGRESS fake round=1 id=hard-003
+S0_PROGRESS fake round=1 id=hard-004
+S0_PROGRESS fake round=1 id=hard-005
+S0_PROGRESS fake round=1 id=hard-006
+S0_PROGRESS fake round=1 id=hard-007
+S0_PROGRESS fake round=1 id=hard-008
+S0_PROGRESS fake round=1 id=hard-009
+S0_PROGRESS fake round=1 id=hard-010
+2026-12-27T15:14:42.517+08:00  INFO 38664 --- [1-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-27T15:14:42.519+08:00  INFO 38664 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-27T15:14:42.520+08:00  INFO 38664 --- [1-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-27T15:14:43.212+08:00  WARN 38664 --- [1-auto-1-exec-2] com.kbqa.config.GlobalExceptionHandler   : Response status 403 FORBIDDEN: 无权检索该知识空间
+2026-12-27T15:14:43.239+08:00  WARN 38664 --- [1-auto-1-exec-3] com.kbqa.config.GlobalExceptionHandler   : Response status 403 FORBIDDEN: 无权访问该会话
+2026-12-27T15:14:46.312+08:00  WARN 38664 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Vector store indexing failed; version switch cancelled
+2026-12-27T15:14:46.517+08:00  WARN 38664 --- [           main] com.kbqa.kb.KnowledgeBaseService         : Vector store indexing failed; version switch cancelled
+2026-12-27T15:14:46.548+08:00  INFO 38664 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-27T15:14:46.555+08:00  INFO 38664 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-27T15:14:46.736+08:00  INFO 38664 --- [           main] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-27T15:14:46.759+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-12-27T15:14:46.769+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.4)
+
+2026-12-27T15:14:47.019+08:00  INFO 38664 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.2 using Java 21.0.11 with PID 38664 (started by l in D:\CodexData\kbqa-runs\repair-post-20261227-150153)
+2026-12-27T15:14:47.020+08:00  INFO 38664 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-27T15:14:50.231+08:00  INFO 38664 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-27T15:14:50.231+08:00  INFO 38664 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-27T15:14:50.685+08:00  INFO 38664 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 451 ms. Found 13 JPA repository interfaces.
+2026-12-27T15:14:52.275+08:00  INFO 38664 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-27T15:14:52.276+08:00  INFO 38664 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-27T15:14:52.277+08:00  INFO 38664 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.39]
+2026-12-27T15:14:52.948+08:00  INFO 38664 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-27T15:14:52.948+08:00  INFO 38664 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 5898 ms
+2026-12-27T15:14:54.649+08:00  INFO 38664 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-27T15:14:54.721+08:00  INFO 38664 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-27T15:14:54.838+08:00  INFO 38664 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-27T15:14:54.852+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-27T15:14:54.854+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection conn10: url=jdbc:h2:mem:s0post_fake_2_90115245858000 user=SA
+2026-12-27T15:14:54.856+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-27T15:14:54.856+08:00  INFO 38664 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-2)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-27T15:14:55.431+08:00  INFO 38664 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-27T15:14:55.449+08:00  INFO 38664 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-27T15:14:59.402+08:00  WARN 38664 --- [           main] c.kbqa.config.SecretsStartupValidator    : 密钥自检未通过：AGENT_API_KEY 长度小于 16；JWT_SECRET 仍为默认值。本地开发可继续，但公开部署前必须修改。
+2026-12-27T15:15:00.303+08:00  WARN 38664 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-27T15:15:00.712+08:00  INFO 38664 --- [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-12-27T15:15:02.128+08:00  INFO 38664 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-27T15:15:09.267+08:00  INFO 38664 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 54204 (http) with context path '/'
+2026-12-27T15:15:09.288+08:00  INFO 38664 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 22.487 seconds (process running for 100.578)
+2026-12-27T15:15:09.593+08:00  WARN 38664 --- [           main] com.kbqa.gateway.PricingCalculator       : 模型 deepseek-v4-pro 没有配置单价，成本将按 0 记。请在 agent.gateway.pricing.models 里补上。
+2026-12-27T15:15:09.677+08:00  WARN 38664 --- [           main] com.kbqa.gateway.PricingCalculator       : 模型 deepseek-v4-flash 没有配置单价，成本将按 0 记。请在 agent.gateway.pricing.models 里补上。
+S0_PROGRESS fake round=2 id=hb-001
+S0_PROGRESS fake round=2 id=hb-002
+S0_PROGRESS fake round=2 id=hb-003
+S0_PROGRESS fake round=2 id=hb-004
+S0_PROGRESS fake round=2 id=hb-005
+S0_PROGRESS fake round=2 id=hb-006
+S0_PROGRESS fake round=2 id=hb-007
+S0_PROGRESS fake round=2 id=hb-008
+S0_PROGRESS fake round=2 id=hb-009
+S0_PROGRESS fake round=2 id=hb-010
+S0_PROGRESS fake round=2 id=hb-011
+S0_PROGRESS fake round=2 id=hb-012
+S0_PROGRESS fake round=2 id=hb-013
+S0_PROGRESS fake round=2 id=hb-014
+S0_PROGRESS fake round=2 id=hb-015
+S0_PROGRESS fake round=2 id=hb-016
+S0_PROGRESS fake round=2 id=hb-017
+S0_PROGRESS fake round=2 id=hb-018
+S0_PROGRESS fake round=2 id=hb-019
+S0_PROGRESS fake round=2 id=hb-020
+S0_PROGRESS fake round=2 id=hb-021
+S0_PROGRESS fake round=2 id=rel-001
+S0_PROGRESS fake round=2 id=rel-002
+S0_PROGRESS fake round=2 id=rel-003
+S0_PROGRESS fake round=2 id=rel-004
+S0_PROGRESS fake round=2 id=rel-005
+S0_PROGRESS fake round=2 id=rel-006
+S0_PROGRESS fake round=2 id=rel-007
+S0_PROGRESS fake round=2 id=rel-008
+S0_PROGRESS fake round=2 id=rel-009
+S0_PROGRESS fake round=2 id=rel-010
+S0_PROGRESS fake round=2 id=rel-011
+S0_PROGRESS fake round=2 id=rel-012
+S0_PROGRESS fake round=2 id=rel-013
+S0_PROGRESS fake round=2 id=rel-014
+S0_PROGRESS fake round=2 id=rel-015
+S0_PROGRESS fake round=2 id=trav-001
+S0_PROGRESS fake round=2 id=trav-002
+S0_PROGRESS fake round=2 id=trav-003
+S0_PROGRESS fake round=2 id=trav-004
+S0_PROGRESS fake round=2 id=trav-005
+S0_PROGRESS fake round=2 id=trav-006
+S0_PROGRESS fake round=2 id=trav-007
+S0_PROGRESS fake round=2 id=trav-008
+S0_PROGRESS fake round=2 id=trav-009
+S0_PROGRESS fake round=2 id=trav-010
+S0_PROGRESS fake round=2 id=trav-011
+S0_PROGRESS fake round=2 id=trav-012
+S0_PROGRESS fake round=2 id=trav-013
+S0_PROGRESS fake round=2 id=trav-014
+S0_PROGRESS fake round=2 id=trav-015
+S0_PROGRESS fake round=2 id=trav-016
+S0_PROGRESS fake round=2 id=trav-017
+S0_PROGRESS fake round=2 id=trav-018
+S0_PROGRESS fake round=2 id=trav-019
+S0_PROGRESS fake round=2 id=trav-020
+S0_PROGRESS fake round=2 id=trav-021
+S0_PROGRESS fake round=2 id=trav-022
+S0_PROGRESS fake round=2 id=trav-023
+S0_PROGRESS fake round=2 id=trav-024
+S0_PROGRESS fake round=2 id=hb-022
+S0_PROGRESS fake round=2 id=rel-016
+S0_PROGRESS fake round=2 id=rel-017
+S0_PROGRESS fake round=2 id=trav-025
+S0_PROGRESS fake round=2 id=trav-026
+S0_PROGRESS fake round=2 id=cs-001
+S0_PROGRESS fake round=2 id=cs-002
+S0_PROGRESS fake round=2 id=hard-001
+S0_PROGRESS fake round=2 id=hard-002
+S0_PROGRESS fake round=2 id=hard-003
+S0_PROGRESS fake round=2 id=hard-004
+S0_PROGRESS fake round=2 id=hard-005
+S0_PROGRESS fake round=2 id=hard-006
+S0_PROGRESS fake round=2 id=hard-007
+S0_PROGRESS fake round=2 id=hard-008
+S0_PROGRESS fake round=2 id=hard-009
+S0_PROGRESS fake round=2 id=hard-010
+2026-12-27T15:15:14.642+08:00  INFO 38664 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-27T15:15:14.649+08:00  INFO 38664 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-27T15:15:14.652+08:00  INFO 38664 --- [           main] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-27T15:15:14.655+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-12-27T15:15:14.659+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.4)
+
+2026-12-27T15:15:14.795+08:00  INFO 38664 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Starting ForkedBooter v3.5.2 using Java 21.0.11 with PID 38664 (started by l in D:\CodexData\kbqa-runs\repair-post-20261227-150153)
+2026-12-27T15:15:14.797+08:00  INFO 38664 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : No active profile set, falling back to 1 default profile: "default"
+2026-12-27T15:15:17.654+08:00  INFO 38664 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-27T15:15:17.654+08:00  INFO 38664 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-27T15:15:18.081+08:00  INFO 38664 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 419 ms. Found 13 JPA repository interfaces.
+2026-12-27T15:15:19.120+08:00  INFO 38664 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-12-27T15:15:19.120+08:00  INFO 38664 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-27T15:15:19.121+08:00  INFO 38664 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.39]
+2026-12-27T15:15:19.641+08:00  INFO 38664 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-27T15:15:19.642+08:00  INFO 38664 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 4832 ms
+2026-12-27T15:15:21.570+08:00  INFO 38664 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-27T15:15:21.644+08:00  INFO 38664 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-27T15:15:21.808+08:00  INFO 38664 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-27T15:15:21.825+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-27T15:15:21.828+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection conn20: url=jdbc:h2:mem:s0post_fake_3_90143113995900 user=SA
+2026-12-27T15:15:21.829+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-27T15:15:21.830+08:00  INFO 38664 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-3)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-27T15:15:22.329+08:00  INFO 38664 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-27T15:15:22.343+08:00  INFO 38664 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-27T15:15:28.841+08:00  WARN 38664 --- [           main] c.kbqa.config.SecretsStartupValidator    : 密钥自检未通过：AGENT_API_KEY 长度小于 16；JWT_SECRET 仍为默认值。本地开发可继续，但公开部署前必须修改。
+2026-12-27T15:15:30.222+08:00  WARN 38664 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-27T15:15:30.808+08:00  INFO 38664 --- [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-12-27T15:15:32.539+08:00  INFO 38664 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-27T15:15:39.612+08:00  INFO 38664 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 51711 (http) with context path '/'
+2026-12-27T15:15:39.617+08:00  INFO 38664 --- [           main] o.a.maven.surefire.booter.ForkedBooter   : Started ForkedBooter in 24.949 seconds (process running for 130.907)
+2026-12-27T15:15:39.736+08:00  WARN 38664 --- [           main] com.kbqa.gateway.PricingCalculator       : 模型 deepseek-v4-pro 没有配置单价，成本将按 0 记。请在 agent.gateway.pricing.models 里补上。
+2026-12-27T15:15:39.765+08:00  WARN 38664 --- [           main] com.kbqa.gateway.PricingCalculator       : 模型 deepseek-v4-flash 没有配置单价，成本将按 0 记。请在 agent.gateway.pricing.models 里补上。
+S0_PROGRESS fake round=3 id=hb-001
+S0_PROGRESS fake round=3 id=hb-002
+S0_PROGRESS fake round=3 id=hb-003
+S0_PROGRESS fake round=3 id=hb-004
+S0_PROGRESS fake round=3 id=hb-005
+S0_PROGRESS fake round=3 id=hb-006
+S0_PROGRESS fake round=3 id=hb-007
+S0_PROGRESS fake round=3 id=hb-008
+S0_PROGRESS fake round=3 id=hb-009
+S0_PROGRESS fake round=3 id=hb-010
+S0_PROGRESS fake round=3 id=hb-011
+S0_PROGRESS fake round=3 id=hb-012
+S0_PROGRESS fake round=3 id=hb-013
+S0_PROGRESS fake round=3 id=hb-014
+S0_PROGRESS fake round=3 id=hb-015
+S0_PROGRESS fake round=3 id=hb-016
+S0_PROGRESS fake round=3 id=hb-017
+S0_PROGRESS fake round=3 id=hb-018
+S0_PROGRESS fake round=3 id=hb-019
+S0_PROGRESS fake round=3 id=hb-020
+S0_PROGRESS fake round=3 id=hb-021
+S0_PROGRESS fake round=3 id=rel-001
+S0_PROGRESS fake round=3 id=rel-002
+S0_PROGRESS fake round=3 id=rel-003
+S0_PROGRESS fake round=3 id=rel-004
+S0_PROGRESS fake round=3 id=rel-005
+S0_PROGRESS fake round=3 id=rel-006
+S0_PROGRESS fake round=3 id=rel-007
+S0_PROGRESS fake round=3 id=rel-008
+S0_PROGRESS fake round=3 id=rel-009
+S0_PROGRESS fake round=3 id=rel-010
+S0_PROGRESS fake round=3 id=rel-011
+S0_PROGRESS fake round=3 id=rel-012
+S0_PROGRESS fake round=3 id=rel-013
+S0_PROGRESS fake round=3 id=rel-014
+S0_PROGRESS fake round=3 id=rel-015
+S0_PROGRESS fake round=3 id=trav-001
+S0_PROGRESS fake round=3 id=trav-002
+S0_PROGRESS fake round=3 id=trav-003
+S0_PROGRESS fake round=3 id=trav-004
+S0_PROGRESS fake round=3 id=trav-005
+S0_PROGRESS fake round=3 id=trav-006
+S0_PROGRESS fake round=3 id=trav-007
+S0_PROGRESS fake round=3 id=trav-008
+S0_PROGRESS fake round=3 id=trav-009
+S0_PROGRESS fake round=3 id=trav-010
+S0_PROGRESS fake round=3 id=trav-011
+S0_PROGRESS fake round=3 id=trav-012
+S0_PROGRESS fake round=3 id=trav-013
+S0_PROGRESS fake round=3 id=trav-014
+S0_PROGRESS fake round=3 id=trav-015
+S0_PROGRESS fake round=3 id=trav-016
+S0_PROGRESS fake round=3 id=trav-017
+S0_PROGRESS fake round=3 id=trav-018
+S0_PROGRESS fake round=3 id=trav-019
+S0_PROGRESS fake round=3 id=trav-020
+S0_PROGRESS fake round=3 id=trav-021
+S0_PROGRESS fake round=3 id=trav-022
+S0_PROGRESS fake round=3 id=trav-023
+S0_PROGRESS fake round=3 id=trav-024
+S0_PROGRESS fake round=3 id=hb-022
+S0_PROGRESS fake round=3 id=rel-016
+S0_PROGRESS fake round=3 id=rel-017
+S0_PROGRESS fake round=3 id=trav-025
+S0_PROGRESS fake round=3 id=trav-026
+S0_PROGRESS fake round=3 id=cs-001
+S0_PROGRESS fake round=3 id=cs-002
+S0_PROGRESS fake round=3 id=hard-001
+S0_PROGRESS fake round=3 id=hard-002
+S0_PROGRESS fake round=3 id=hard-003
+S0_PROGRESS fake round=3 id=hard-004
+S0_PROGRESS fake round=3 id=hard-005
+S0_PROGRESS fake round=3 id=hard-006
+S0_PROGRESS fake round=3 id=hard-007
+S0_PROGRESS fake round=3 id=hard-008
+S0_PROGRESS fake round=3 id=hard-009
+S0_PROGRESS fake round=3 id=hard-010
+2026-12-27T15:15:44.270+08:00  INFO 38664 --- [           main] o.s.b.w.e.tomcat.GracefulShutdown        : Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-27T15:15:44.273+08:00  INFO 38664 --- [tomcat-shutdown] o.s.b.w.e.tomcat.GracefulShutdown        : Graceful shutdown complete
+2026-12-27T15:15:44.277+08:00  INFO 38664 --- [           main] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-27T15:15:44.280+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-12-27T15:15:44.281+08:00  INFO 38664 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
+]]></system-out>
+    <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+  </testcase>
+</testsuite>

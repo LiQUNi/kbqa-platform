@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-27T05:42:09.133Z",
+  "source": "D:\\project\\ai-agent\\docs\\kbqa-optimization-v1\\evidence\\live-proxy\\budget-state.json",
+  "priorState": {
+    "mode": "live",
+    "limitCny": 10,
+    "safetyThresholdCny": 9,
+    "accountedPeakOrReservedCny": 1.560099,
+    "pendingCny": 0,
+    "halted": true,
+    "requestCount": 204,
+    "tariffSource": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "amountKind": "provider-usage-at-conservative-peak-tariff-not-invoice"
+  },
+  "accountedAndReservedMicros": 1560099,
+  "priorUnknownReservationReleased": false,
+  "reason": "sampling deadline corrected to original 60s HTTP timeout; independent new full measurement; same cumulative budget"
+}

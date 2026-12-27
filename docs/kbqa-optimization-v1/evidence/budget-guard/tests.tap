@@ -1,0 +1,13 @@
+✔ rejects request whose worst case exceeds remaining budget (1.7998ms)
+✔ reserves before dispatch and disallows concurrent fallback (0.4488ms)
+✔ missing usage charges reservation and halts further calls (0.1476ms)
+✔ usage exceeding bounds halts instead of treating cost as zero (0.098ms)
+✔ rejects unknown providers, unbounded outputs, streams and tools (0.164ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134.7658

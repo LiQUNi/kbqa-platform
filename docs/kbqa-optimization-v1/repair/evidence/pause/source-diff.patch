@@ -1,0 +1,441 @@
+diff --git a/src/main/java/com/kbqa/kb/KbQaController.java b/src/main/java/com/kbqa/kb/KbQaController.java
+index 049f58d..75e6202 100644
+--- a/src/main/java/com/kbqa/kb/KbQaController.java
++++ b/src/main/java/com/kbqa/kb/KbQaController.java
+@@ -156,7 +156,7 @@ public class KbQaController {
+         }
+         // Non-admin users can only view their own conversations
+         boolean isAdmin = permissionService.canAdmin(spaceId, userId);
+-        List<KbMessage> messages = qaService.getMessages(conversationId);
++        List<KbMessage> messages = qaService.getMessages(spaceId, conversationId);
+         if (!isAdmin) {
+             boolean ownsConversation = messages.stream()
+                     .allMatch(m -> userId.equals(m.getUserId()));
+diff --git a/src/main/java/com/kbqa/kb/KbQaService.java b/src/main/java/com/kbqa/kb/KbQaService.java
+index e2c5644..0df5110 100644
+--- a/src/main/java/com/kbqa/kb/KbQaService.java
++++ b/src/main/java/com/kbqa/kb/KbQaService.java
+@@ -10,6 +10,8 @@ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ import org.springframework.stereotype.Service;
+ import org.springframework.transaction.annotation.Transactional;
++import org.springframework.http.HttpStatus;
++import org.springframework.web.server.ResponseStatusException;
+ 
+ import java.util.*;
+ 
+@@ -66,14 +68,24 @@ public class KbQaService {
+             throw new IllegalArgumentException("userId 不能为空");
+         }
+ 
+-        // Save user message before retrieval
++        if (conversationId == null || conversationId.isBlank()) {
++            throw new IllegalArgumentException("conversationId 不能为空");
++        }
++        if (messageRepo.existsByConversationIdAndSpaceIdNot(conversationId, spaceId)
++                || messageRepo.existsByConversationIdAndUserIdNot(conversationId, userId)) {
++            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权使用该会话");
++        }
++        // Scope the query itself as well: concurrent first writes must not mix histories.
++        List<KbMessage> history = messageRepo.findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc(
++                spaceId, conversationId, userId);
++
++        // Save user message only after the ownership check.
+         String userMessageId = UUID.randomUUID().toString();
+         KbMessage userMsg = new KbMessage(spaceId, conversationId, userMessageId, userId,
+                 "user", question, null, null);
+         messageRepo.save(userMsg);
+ 
+         // Read conversation history for multi-turn context (last 10 messages, excluding failed assistant responses)
+-        List<KbMessage> history = messageRepo.findByConversationIdOrderByCreatedAtAsc(conversationId);
+         List<KbMessage> recentHistory = history.stream()
+                 .filter(m -> !"assistant".equals(m.getRole()) || (m.getContent() != null && !m.getContent().isBlank()
+                         && !m.getContent().startsWith("回答生成失败")))
+@@ -149,8 +161,11 @@ public class KbQaService {
+         return new QaResult(messageId, answer, citations, confidence, topScore, conversationId);
+     }
+ 
+-    public List<KbMessage> getMessages(String conversationId) {
+-        return messageRepo.findByConversationIdOrderByCreatedAtAsc(conversationId);
++    public List<KbMessage> getMessages(String spaceId, String conversationId) {
++        if (messageRepo.existsByConversationIdAndSpaceIdNot(conversationId, spaceId)) {
++            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "无权访问该会话");
++        }
++        return messageRepo.findBySpaceIdAndConversationIdOrderByCreatedAtAsc(spaceId, conversationId);
+     }
+ 
+     @Transactional
+diff --git a/src/main/java/com/kbqa/kb/KnowledgeBaseService.java b/src/main/java/com/kbqa/kb/KnowledgeBaseService.java
+index 43afe62..6162909 100644
+--- a/src/main/java/com/kbqa/kb/KnowledgeBaseService.java
++++ b/src/main/java/com/kbqa/kb/KnowledgeBaseService.java
+@@ -11,6 +11,9 @@ import org.springframework.ai.vectorstore.filter.Filter;
+ import org.springframework.core.io.ByteArrayResource;
+ import org.springframework.stereotype.Service;
+ import org.springframework.transaction.annotation.Transactional;
++import org.springframework.http.HttpStatus;
++import org.springframework.web.server.ResponseStatusException;
++import org.springframework.dao.IncorrectResultSizeDataAccessException;
+ import org.springframework.web.multipart.MultipartFile;
+ 
+ import java.io.IOException;
+@@ -94,25 +97,32 @@ public class KnowledgeBaseService {
+ 
+         List<DocumentVersion> existing = versionRepo.findByDocumentIdOrderByVersionNoDesc(doc.getId());
+         int versionNo = existing.isEmpty() ? 1 : existing.get(0).getVersionNo() + 1;
+-        for (DocumentVersion v : existing) {
+-            v.setActive(false);
+-            versionRepo.save(v);
+-            disableChunksForVersion(v.getId());
+-        }
+-
+         DocumentVersion version = new DocumentVersion(doc.getId(), spaceId, versionNo);
++        version.setActive(false);
+         version.setContentHash(hash);
+         version.setParseStatus("parsing");
+         version = versionRepo.save(version);
+ 
+         List<Chunk> chunks = splitIntoChunks(content, version.getId(), spaceId, doc.getId());
++        chunks.forEach(c -> c.setEnabled(false));
+         chunkRepo.saveAll(chunks);
+         version.setChunkCount(chunks.size());
+-        version.setParseStatus("ready");
+         versionRepo.save(version);
+ 
+         indexToVectorStore(chunks, spaceId, doc.getId(), version.getId());
+ 
++        // The previous version stays readable until the new external write succeeds.
++        for (DocumentVersion v : existing) {
++            v.setActive(false);
++            versionRepo.save(v);
++            disableChunksForVersion(v.getId());
++        }
++        chunks.forEach(c -> c.setEnabled(true));
++        chunkRepo.saveAll(chunks);
++        version.setParseStatus("ready");
++        version.setActive(true);
++        versionRepo.save(version);
++
+         doc.setStatus("ready");
+         doc = docRepo.save(doc);
+ 
+@@ -138,10 +148,25 @@ public class KnowledgeBaseService {
+ 
+     @Transactional
+     public DocumentVersion rollbackToVersion(String documentId, int targetVersionNo) {
++        Document document = docRepo.findByIdForUpdate(documentId)
++                .orElseThrow(() -> new IllegalArgumentException("文档不存在: " + documentId));
+         List<DocumentVersion> all = versionRepo.findByDocumentIdOrderByVersionNoDesc(documentId);
+         DocumentVersion target = versionRepo.findByDocumentIdAndVersionNo(documentId, targetVersionNo)
+                 .orElseThrow(() -> new IllegalArgumentException("版本不存在: " + targetVersionNo));
+ 
++        List<Chunk> targetChunks = chunkRepo.findByVersionId(target.getId());
++        if (!document.getSpaceId().equals(target.getSpaceId())
++                || !"ready".equals(target.getParseStatus()) || targetChunks.isEmpty()
++                || targetChunks.size() != target.getChunkCount()
++                || targetChunks.stream().anyMatch(c -> !documentId.equals(c.getDocumentId())
++                    || !target.getSpaceId().equals(c.getSpaceId()) || !target.getId().equals(c.getVersionId())
++                    || c.getContent() == null || c.getContent().isBlank())) {
++            throw new ResponseStatusException(HttpStatus.CONFLICT, "回滚目标内容不完整或未就绪");
++        }
++        if (target.isActive() && targetChunks.stream().allMatch(Chunk::isEnabled)
++                && all.stream().noneMatch(v -> !v.getId().equals(target.getId()) && v.isActive())) return target;
++        indexToVectorStore(targetChunks, target.getSpaceId(), documentId, target.getId());
++
+         int previousActiveNo = all.stream()
+                 .filter(DocumentVersion::isActive)
+                 .mapToInt(DocumentVersion::getVersionNo)
+@@ -149,6 +174,7 @@ public class KnowledgeBaseService {
+                 .orElse(0);
+ 
+         for (DocumentVersion v : all) {
++            if (v.getId().equals(target.getId())) continue;
+             v.setActive(false);
+             versionRepo.save(v);
+             disableChunksForVersion(v.getId());
+@@ -157,7 +183,8 @@ public class KnowledgeBaseService {
+         target.setActive(true);
+         target.setRollbackFromVersion(previousActiveNo);
+         versionRepo.save(target);
+-        enableChunksForVersion(target.getId());
++        targetChunks.forEach(c -> c.setEnabled(true));
++        chunkRepo.saveAll(targetChunks);
+ 
+         log.info("Rolled back document '{}' to version {}", documentId, targetVersionNo);
+         return target;
+@@ -182,12 +209,13 @@ public class KnowledgeBaseService {
+                 // starts empty. Fall back to persisted chunks instead of returning no answer.
+                 return searchChunksFromDb(spaceId, query, topK);
+             }
+-            return results.stream()
+-                    .map(doc -> chunkFromDocument(doc))
++            List<Chunk> verified = results.stream()
++                    .map(doc -> chunkFromDocument(doc, spaceId))
+                     .filter(Objects::nonNull)
+                     .toList();
++            return verified.isEmpty() ? searchChunksFromDb(spaceId, query, topK) : verified;
+         } catch (Exception e) {
+-            log.warn("Vector store search failed, falling back to DB search: {}", e.getMessage());
++            log.warn("Vector store search failed; using database validation ({})", e.getClass().getSimpleName());
+             return searchChunksFromDb(spaceId, query, topK);
+         }
+     }
+@@ -196,6 +224,7 @@ public class KnowledgeBaseService {
+         List<Chunk> spaceChunks = chunkRepo.findBySpaceIdAndEnabledTrue(spaceId);
+         String queryLower = query.toLowerCase();
+         return spaceChunks.stream()
++                .filter(c -> isCurrentChunk(c, spaceId))
+                 .map(c -> Map.entry(c, scoreSimilarity(c.getContent().toLowerCase(), queryLower)))
+                 .filter(e -> e.getValue() >= MIN_SEARCH_SCORE)
+                 .sorted((a, b) -> Double.compare(b.getValue(), a.getValue()))
+@@ -204,29 +233,38 @@ public class KnowledgeBaseService {
+                 .toList();
+     }
+ 
+-    private Chunk chunkFromDocument(org.springframework.ai.document.Document doc) {
++    private Chunk chunkFromDocument(org.springframework.ai.document.Document doc, String requestedSpaceId) {
+         Map<String, Object> meta = doc.getMetadata();
+         String chunkId = meta.get("chunk_id") != null ? String.valueOf(meta.get("chunk_id")) : null;
+         String versionId = meta.get("version_id") != null ? String.valueOf(meta.get("version_id")) : null;
+         String spaceId = meta.get("space_id") != null ? String.valueOf(meta.get("space_id")) : null;
+         String documentId = meta.get("document_id") != null ? String.valueOf(meta.get("document_id")) : null;
+-        Object headingObj = meta.get("heading");
+-        String heading = headingObj != null ? String.valueOf(headingObj) : null;
+-        Object chunkIndexObj = meta.get("chunk_index");
+-        int chunkIndex = 0;
+-        if (chunkIndexObj instanceof Number n) {
+-            chunkIndex = n.intValue();
+-        }
+-
+-        if (versionId == null || spaceId == null || documentId == null) {
++        if (chunkId == null || versionId == null || !requestedSpaceId.equals(spaceId) || documentId == null) {
+             return null;
+         }
+ 
+-        Chunk chunk = new Chunk(versionId, spaceId, documentId, doc.getText(), chunkIndex);
+-        if (chunkId != null) chunk.setId(chunkId);
+-        if (heading != null) chunk.setHeading(heading);
+-        chunk.setEnabled(true);
+-        return chunk;
++        return chunkRepo.findById(chunkId)
++                .filter(c -> versionId.equals(c.getVersionId()) && documentId.equals(c.getDocumentId()))
++                .filter(c -> isCurrentChunk(c, requestedSpaceId))
++                .orElse(null);
++    }
++
++    private boolean isCurrentChunk(Chunk chunk, String spaceId) {
++        if (!chunk.isEnabled() || !spaceId.equals(chunk.getSpaceId())) return false;
++        boolean documentMatches = docRepo.findById(chunk.getDocumentId())
++                .map(d -> spaceId.equals(d.getSpaceId())).orElse(false);
++        if (!documentMatches) return false;
++        boolean valid = versionRepo.findById(chunk.getVersionId())
++                .filter(v -> spaceId.equals(v.getSpaceId()) && chunk.getDocumentId().equals(v.getDocumentId()))
++                .map(v -> v.isActive() && "ready".equals(v.getParseStatus())).orElse(false);
++        if (!valid) return false;
++        try {
++            return versionRepo.findByDocumentIdAndActiveTrue(chunk.getDocumentId())
++                    .map(v -> chunk.getVersionId().equals(v.getId())).orElse(false);
++        } catch (IncorrectResultSizeDataAccessException ambiguousLegacyVersions) {
++            // Preserve inconsistent legacy rows for investigation, but never choose one arbitrarily.
++            return false;
++        }
+     }
+ 
+     private String extractText(MultipartFile file, String filename) throws IOException {
+@@ -303,11 +341,12 @@ public class KnowledgeBaseService {
+                 meta.put("chunk_id", c.getId() != null ? c.getId() : "");
+                 meta.put("chunk_index", c.getChunkIndex());
+                 if (c.getHeading() != null) meta.put("heading", c.getHeading());
+-                aiDocs.add(new org.springframework.ai.document.Document(c.getContent(), meta));
++                aiDocs.add(new org.springframework.ai.document.Document(c.getId(), c.getContent(), meta));
+             }
+             vectorStore.add(aiDocs);
+         } catch (Exception e) {
+-            log.warn("Vector store indexing failed (non-fatal): {}", e.getMessage());
++            log.warn("Vector store indexing failed; version switch cancelled");
++            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "索引写入失败，版本未切换");
+         }
+     }
+ 
+@@ -326,21 +365,7 @@ public class KnowledgeBaseService {
+                     new Filter.Value(versionId));
+             vectorStore.delete(filterExpr);
+         } catch (Exception e) {
+-            log.warn("Failed to delete version vectors from vector store: {}", e.getMessage());
+-        }
+-    }
+-
+-    private void enableChunksForVersion(String versionId) {
+-        List<Chunk> chunks = chunkRepo.findByVersionId(versionId);
+-        for (Chunk c : chunks) {
+-            c.setEnabled(true);
+-        }
+-        chunkRepo.saveAll(chunks);
+-
+-        // Re-add vectors for this version to vector store
+-        if (!chunks.isEmpty()) {
+-            Chunk first = chunks.get(0);
+-            indexToVectorStore(chunks, first.getSpaceId(), first.getDocumentId(), versionId);
++            log.warn("Old vector cleanup failed; database validation remains authoritative ({})", e.getClass().getSimpleName());
+         }
+     }
+ 
+diff --git a/src/main/java/com/kbqa/kb/repository/DocumentRepository.java b/src/main/java/com/kbqa/kb/repository/DocumentRepository.java
+index e5cbae5..b9e3123 100644
+--- a/src/main/java/com/kbqa/kb/repository/DocumentRepository.java
++++ b/src/main/java/com/kbqa/kb/repository/DocumentRepository.java
+@@ -2,6 +2,10 @@ package com.kbqa.kb.repository;
+ 
+ import com.kbqa.kb.entity.Document;
+ import org.springframework.data.jpa.repository.JpaRepository;
++import org.springframework.data.jpa.repository.Lock;
++import org.springframework.data.jpa.repository.Query;
++import org.springframework.data.repository.query.Param;
++import jakarta.persistence.LockModeType;
+ import org.springframework.stereotype.Repository;
+ 
+ import java.util.List;
+@@ -10,5 +14,10 @@ import java.util.Optional;
+ @Repository
+ public interface DocumentRepository extends JpaRepository<Document, String> {
+     List<Document> findBySpaceId(String spaceId);
++    @Lock(LockModeType.PESSIMISTIC_WRITE)
+     Optional<Document> findBySpaceIdAndFilename(String spaceId, String filename);
++
++    @Lock(LockModeType.PESSIMISTIC_WRITE)
++    @Query("select d from Document d where d.id = :id")
++    Optional<Document> findByIdForUpdate(@Param("id") String id);
+ }
+diff --git a/src/main/java/com/kbqa/kb/repository/KbMessageRepository.java b/src/main/java/com/kbqa/kb/repository/KbMessageRepository.java
+index f862a56..f5a172b 100644
+--- a/src/main/java/com/kbqa/kb/repository/KbMessageRepository.java
++++ b/src/main/java/com/kbqa/kb/repository/KbMessageRepository.java
+@@ -10,6 +10,10 @@ import java.util.Optional;
+ @Repository
+ public interface KbMessageRepository extends JpaRepository<KbMessage, String> {
+     List<KbMessage> findByConversationIdOrderByCreatedAtAsc(String conversationId);
++    List<KbMessage> findBySpaceIdAndConversationIdOrderByCreatedAtAsc(String spaceId, String conversationId);
++    List<KbMessage> findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc(String spaceId, String conversationId, String userId);
++    boolean existsByConversationIdAndSpaceIdNot(String conversationId, String spaceId);
++    boolean existsByConversationIdAndUserIdNot(String conversationId, String userId);
+     Optional<KbMessage> findByMessageId(String messageId);
+     void deleteByConversationId(String conversationId);
+ }
+diff --git a/src/test/java/com/kbqa/kb/KbQaServiceTest.java b/src/test/java/com/kbqa/kb/KbQaServiceTest.java
+index fa9131b..6719714 100644
+--- a/src/test/java/com/kbqa/kb/KbQaServiceTest.java
++++ b/src/test/java/com/kbqa/kb/KbQaServiceTest.java
+@@ -194,10 +194,10 @@ class KbQaServiceTest {
+         KbMessage msg2 = new KbMessage("space-001", "conv-1", "msg-2", "user-001",
+                 "assistant", "Hi there", "high", 0.8);
+ 
+-        when(messageRepo.findByConversationIdOrderByCreatedAtAsc("conv-1"))
++        when(messageRepo.findBySpaceIdAndConversationIdOrderByCreatedAtAsc("space-001", "conv-1"))
+                 .thenReturn(List.of(msg1, msg2));
+ 
+-        List<KbMessage> messages = qaService.getMessages("conv-1");
++        List<KbMessage> messages = qaService.getMessages("space-001", "conv-1");
+ 
+         assertEquals(2, messages.size());
+         assertEquals("user", messages.get(0).getRole());
+@@ -234,7 +234,7 @@ class KbQaServiceTest {
+         KbMessage priorAssistant = new KbMessage("space-001", "conv-multi", "msg-prior-assistant", "user-001",
+                 "assistant", "部署命令是 mvn spring-boot:run", "high", 0.85);
+ 
+-        when(messageRepo.findByConversationIdOrderByCreatedAtAsc("conv-multi"))
++        when(messageRepo.findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc("space-001", "conv-multi", "user-001"))
+                 .thenReturn(List.of(priorUser, priorAssistant));
+ 
+         Chunk c1 = new Chunk("ver-001", "space-001", "doc-001", "deploy with mvn spring-boot:run on port 8080", 0);
+@@ -305,7 +305,7 @@ class KbQaServiceTest {
+                     "space-001", "conv-history", "history-answer-" + i, "user-001",
+                     "assistant", "old answer " + i, "medium", 0.5));
+         }
+-        when(messageRepo.findByConversationIdOrderByCreatedAtAsc("conv-history"))
++        when(messageRepo.findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc("space-001", "conv-history", "user-001"))
+                 .thenReturn(allHistory);
+ 
+         Chunk chunk = new Chunk("ver-001", "space-001", "doc-001", "latest content", 0);
+diff --git a/src/test/java/com/kbqa/kb/KnowledgeBaseServiceTest.java b/src/test/java/com/kbqa/kb/KnowledgeBaseServiceTest.java
+index 1c82c91..1241ab3 100644
+--- a/src/test/java/com/kbqa/kb/KnowledgeBaseServiceTest.java
++++ b/src/test/java/com/kbqa/kb/KnowledgeBaseServiceTest.java
+@@ -51,10 +51,14 @@ class KnowledgeBaseServiceTest {
+         });
+         when(versionRepo.save(any(DocumentVersion.class))).thenAnswer(inv -> {
+             DocumentVersion v = inv.getArgument(0);
+-            ReflectionTestUtils.setField(v, "id", "ver-001");
++            ReflectionTestUtils.setField(v, "id", String.format("ver-%03d", v.getVersionNo()));
+             return v;
+         });
+-        when(chunkRepo.saveAll(anyList())).thenAnswer(inv -> inv.getArgument(0));
++        when(chunkRepo.saveAll(anyList())).thenAnswer(inv -> {
++            List<Chunk> values = inv.getArgument(0);
++            values.forEach(c -> { if (c.getId() == null) c.setId(java.util.UUID.randomUUID().toString()); });
++            return values;
++        });
+     }
+ 
+     @Test
+@@ -83,7 +87,7 @@ class KnowledgeBaseServiceTest {
+         assertEquals("ready", doc.getStatus());
+         verify(docRepo, org.mockito.Mockito.atLeast(1)).save(any(Document.class));
+         verify(versionRepo, org.mockito.Mockito.atLeast(1)).save(any(DocumentVersion.class));
+-        verify(chunkRepo).saveAll(anyList());
++        verify(chunkRepo, atLeastOnce()).saveAll(anyList());
+         verify(vectorStore).add(anyList());
+     }
+ 
+@@ -110,7 +114,15 @@ class KnowledgeBaseServiceTest {
+     void rollbackDeactivatesCurrentAndActivatesTarget() {
+         DocumentVersion v1 = new DocumentVersion("doc-001", "space-001", 1);
+         ReflectionTestUtils.setField(v1, "id", "ver-001");
+-        v1.setActive(true);
++        v1.setActive(false);
++        v1.setParseStatus("ready");
++        v1.setChunkCount(1);
++        Chunk old = new Chunk("ver-001", "space-001", "doc-001", "Original content", 0);
++        old.setId("chunk-original");
++        when(chunkRepo.findByVersionId("ver-001")).thenReturn(List.of(old));
++        Document document = new Document("space-001", "test.txt", "text/plain");
++        document.setId("doc-001");
++        when(docRepo.findByIdForUpdate("doc-001")).thenReturn(java.util.Optional.of(document));
+ 
+         DocumentVersion v2 = new DocumentVersion("doc-001", "space-001", 2);
+         ReflectionTestUtils.setField(v2, "id", "ver-002");
+@@ -151,6 +163,10 @@ class KnowledgeBaseServiceTest {
+ 
+         when(vectorStore.similaritySearch(any(org.springframework.ai.vectorstore.SearchRequest.class)))
+                 .thenReturn(List.of(d1, d2));
++        Chunk canonical = new Chunk("ver-001", "space-001", "doc-001", "Java virtual threads guide", 0);
++        canonical.setId("chunk-001");
++        when(chunkRepo.findById("chunk-001")).thenReturn(java.util.Optional.of(canonical));
++        current(canonical);
+ 
+         List<Chunk> results = kbService.searchChunks("space-001", "Java threads", 5);
+         assertFalse(results.isEmpty());
+@@ -167,6 +183,7 @@ class KnowledgeBaseServiceTest {
+                 .thenReturn(List.of());
+         when(chunkRepo.findBySpaceIdAndEnabledTrue("space-001"))
+                 .thenReturn(List.of(persisted));
++        current(persisted);
+ 
+         List<Chunk> results = kbService.searchChunks("space-001", "Java threads", 5);
+ 
+@@ -174,6 +191,16 @@ class KnowledgeBaseServiceTest {
+         assertEquals("chunk-persisted", results.get(0).getId());
+     }
+ 
++    private void current(Chunk chunk) {
++        Document document = new Document(chunk.getSpaceId(), "test.txt", "text/plain");
++        document.setId(chunk.getDocumentId());
++        when(docRepo.findById(document.getId())).thenReturn(java.util.Optional.of(document));
++        DocumentVersion version = new DocumentVersion(document.getId(), document.getSpaceId(), 1);
++        version.setId(chunk.getVersionId());version.setParseStatus("ready");
++        when(versionRepo.findById(version.getId())).thenReturn(java.util.Optional.of(version));
++        when(versionRepo.findByDocumentIdAndActiveTrue(document.getId())).thenReturn(java.util.Optional.of(version));
++    }
++
+     @Test
+     void uploadEmptyFileFails() {
+         MockMultipartFile file = new MockMultipartFile(

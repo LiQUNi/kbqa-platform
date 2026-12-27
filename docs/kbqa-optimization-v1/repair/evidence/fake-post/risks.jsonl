@@ -1,0 +1,1 @@
+{"id":"KI-01","expectedStatus":403,"actualStatus":403,"gatewayCalled":false,"invariantPass":true,"evidenceKind":"real isolated JPA history + captured fake gateway; post-repair","sourceVariant":"post-repair"}

@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-27T05:19:38.567Z",
+  "purpose": "bounded credential/usage canary; not a quality sample",
+  "status": 200,
+  "responseModel": "deepseek-flash",
+  "usage": {
+    "prompt_tokens": 36,
+    "completion_tokens": 20,
+    "total_tokens": 56,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 17,
+      "safety_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 36
+  },
+  "finishReason": "stop",
+  "state": {
+    "mode": "live",
+    "limitCny": 10,
+    "safetyThresholdCny": 9,
+    "accountedPeakOrReservedCny": 0.000232,
+    "pendingCny": 0,
+    "halted": false,
+    "requestCount": 1,
+    "tariffSource": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+    "amountKind": "provider-usage-at-conservative-peak-tariff-not-invoice"
+  }
+}

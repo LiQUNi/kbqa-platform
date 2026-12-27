@@ -99,3 +99,347 @@ D-01至D-09全部OPEN；本包建议不等于ACCEPTED。待决定的问题/最�
 ### 限制及下一授权动作
 
 下一动作是用户审阅本包；若采用，先明确授权导入实际源码仓库，再按阶段执行。可直接复用 [CP-001授权示例](#cp-001)。未获采用/实施授权前不导入、不运行S0或其他阶段。当前无文档阻塞；后续阶段的决策/环境缺口按对应spec处理，不用本次DOCS_READY替代任何业务PASS。
+
+<a id="cp-003"></a>
+## CP-003 V1-S0-A 开工与现场重核
+
+触发：用户授权后开工；旧检查点保留，历史路径不继承。
+
+### 授权与工作卡
+
+- 用户原文：“完整授权v1-s0，现在开始执行”。随后明确：“仅本地隔离与 fake；验收满足后允许本地提交，LIVE 暂不授权”。采用本版本 S0 范围，终点为 S0-A→B→C 或首个不能安全继续的阻塞；不进入 S1，不修复业务代码。
+- 实际仓库 D:/project/ai-agent；开工 main，base/HEAD=fbaf129126d2351cfac40422e10085f36ce71864。创建独立分支 v1-s0-baseline，未覆盖既有分支。开工 staged/unstaged/untracked 均为空，无用户未提交改动。旧 CP-001/002 的内外层目录描述只代表历史现场。
+- 当前唯一批次 S0-A。入口：静态 index.html → KnowledgeBaseController / KbQaController → PermissionService、KnowledgeBaseService、KbQaService → JPA Repository / VectorStore → ModelGateway、模型供应商、Redis/Qdrant；EvalApplicationRunner → EvalRunner 有播种与模型/Judge副作用。具体锚点由 current-architecture 报告补齐。
+- 允许文件：本 ledger、README 接续锚点；architecture/current-architecture.md、testing/test-inventory.md、baseline/runbook.md、baseline/environment-manifest.json、baseline/source-inputs.sha256、known-issues.md。新增文件分别供审计复核、后续隔离执行及接手续读使用，不新增业务模块。
+- 排除：src、pom、现有评测与期望答案、原报告、.env、现有 compose 运行、在用资源、真实/付费调用、迁库、S1+、push/merge/deploy。没有迁移，不涉及在途写切换；恢复为停止本轮工作并保留证据，不回滚用户文件。
+- 输入：固定 HEAD 源码和声明配置；输出：调用链、JPA声明表/约束、测试清单、环境缺口及复现方案。未知/未测明示；错误保留，不替换为通过。
+- owner/不变量：DB拥有版本与授权事实，索引/缓存为派生；保留ID/版本/定位，不以相似度充答案概率；普通账号与管理入口分别盘点。
+- 验收：S0-AC-01/02；其余ID仍未执行。环境：Windows 11 amd64，JDK 21.0.11，Maven wrapper 3.9.16；只读核验，无应用/数据库/容器启动。测试资源尚未建立，任何运行前须核验库/账号/collection/卷owner与销毁范围。
+- 风险：原评测自动播种并调用Judge；原compose固定容器/卷且Qdrant latest未固定摘要；LIVE未授权。按S0-A停点，若预算/隔离不足，完成盘点即BLOCKED，不执行依赖运行。D-07 LIVE缺口不能由fake替代；D-08未冻结不测正式性能。
+- 本地提交已获条件授权，仅强制验收及Git门禁满足时执行；当前未满足，不暂存、不提交WIP。命令：Git status/branch/HEAD/root、rg文件清单、Get-Content、java -version、mvnw.cmd -version 均已完成；未执行Maven test/verify、Eval、负载或外部模型调用。真实实现提交：无。
+
+### 下一动作
+
+继续S0-A只读调用链、DDL声明、测试/脚本副作用和隔离方案核查；缺少必选LIVE与D-08条件时，写阻塞检查点并更新README固定引用，不进入依赖批次。
+
+<a id="cp-004"></a>
+## CP-004 V1-S0-A 盘点交付、阻塞与暂停交接
+
+触发：S0-A只读盘点交付、前置阻塞、会话暂停交接合并。精确UTC见下方本轮检查时间。CP-003工作卡及用户授权继续有效，不覆盖历史记录。
+
+### 执行结果与验收
+
+- S0保持BLOCKED，当前唯一实施批次S0-A；S0-B/S0-C未开始，不进入S1。S0-A的静态盘点已交付，但不将设计/盘点子项记为完整业务验收PASS。
+- S0-AC-01：IN_PROGRESS（部分静态证据）。实际仓库、HEAD、工作区边界、JDK/Maven、声明依赖/配置及189个输入hash已记录；实库/镜像摘要/模型、独立运行与第二次重建尚未核验。
+- S0-AC-02：IN_PROGRESS（部分静态证据）。HTTP/UI→权限→服务→Repository/外部依赖、13张JPA声明表及通用Agent/Legacy/未接OTA边界已核对；真实DDL、HTTP普通用户及外部组件行为未测。
+- S0-AC-03/04/05：NOT_STARTED。39个测试类、274个独立行@Test、7个@SpringBootTest文件仅为源码统计；实际运行总数/通过/失败/错误/跳过均not_measured。没有编译、test/verify、Eval、负载、浏览器或LIVE成绩；没有使用历史报告替代。
+- S0-AC-06：NOT_STARTED（已提供静态风险材料，尚未运行反例）。known-issues列11项入口、合成最小反例、影响、建议及受影响验收；KI-01/02历史/消息隔离与KI-03/04版本风险优先。控制流发现不等于运行复现，不宣称缺陷已修。共享/发布安全门未解除。
+
+### 决定、阻塞及权限
+
+用户已明确批准本地隔离/fake和验收后本地提交；明确未授权LIVE。D-07的LIVE供应商、QA/embedding/Judge模型、金额/Token上限及价格来源仍缺；D-08基线测量协议尚未冻结（runbook列待确定字段，未编造数值）。其余决定未关闭，不继承历史授权。
+
+直接适用S0-A plan停点：“隔离/LIVE授权不足时只完成盘点并登记BLOCKED，不执行依赖运行。”因此本轮未进入S0-B；fake权限不能替代必选LIVE证据或自行取消停点。没有降低spec或改批次名绕过门禁。测试资源未创建，环境隔离/owner尚未证明；没有访问任何现有DB、collection、卷或.env值。没有调用付费模型、数据迁移、清理或应用运行。
+
+当前不满足全部强制验收，不能标READY_TO_COMMIT；虽然具有条件本地提交授权，条件尚未满足，因此未暂存/未提交WIP。业务代码、pom、现有评测期望/报告和有效规则均未修改。
+
+### 文件与检查证据
+
+新增职责与文件均在CP-003白名单内：current-architecture记录真实链路和DDL声明，test-inventory登记运行前清单，runbook供后续隔离复现，manifest提供脱敏环境事实，source-inputs.sha256固定输入，known-issues记录风险与反例设计。未生成空白业务报告或伪造逐题结果。
+
+文档检查命令结果：本命名空间39份Markdown、463个本地链接/固定锚点解析有效；189项源码/输入SHA256重新计算一致；manifest可解析；UTF-8替换字符检查和明显密钥/Bearer/私钥格式检查无命中；git diff --check退出0。人工复核scope、owner、错误语义、静态/实际边界与LIVE/fake区分。文档检查不证明业务验收通过。
+
+Git现场：分支v1-s0-baseline；HEAD/base仍fbaf129126d2351cfac40422e10085f36ce71864；staged为空；unstaged为ledger.md、README.md；untracked精确清单如下（均位于docs/kbqa-optimization-v1/）：
+
+- architecture/current-architecture.md
+- testing/test-inventory.md
+- baseline/runbook.md
+- baseline/environment-manifest.json
+- baseline/source-inputs.sha256
+- known-issues.md
+
+用户原改动边界：开工工作区干净，现有全部改动均为本轮文档；没有stash/reset/clean或覆盖原分支。真实提交：无；HEAD未变化。ledger/README为本次记录及固定锚点引用，避免自引用哈希；其余交付hash如下。
+
+| 相对版本目录路径 | SHA256 |
+|---|---|
+| architecture/current-architecture.md | 3541815371026f4d21d5e9dc263d533bab7ed1fc517d522ecc502dbe454619d3 |
+| testing/test-inventory.md | 6c308b98820a36eb874b80741ee897d711bab8058368997801c6027684860840 |
+| baseline/runbook.md | 477ee679767d5890e1098325e2339500d26bb29e630ce8fd7d59f4423cfed393 |
+| baseline/environment-manifest.json | 6975792a644ba01817a73a30c28e4579a1758db992e3208edae421f20391410f |
+| baseline/source-inputs.sha256 | aaee5738e327cdc19445abd9cefa1c662c3147a617da982a74329b43cc484b1f |
+| known-issues.md | 76c5ddcde47c25226048b2761e959704918277700fea63237532806e651a5bc3 |
+
+本轮检查UTC：2026-12-27T05:03:55.9899675Z。
+
+### 下一动作及恢复条件
+
+当前停在S0-A，不需要重新授权已经批准的本地/fake或条件提交。恢复需补足本计划要求的LIVE明确预算/供应商，以及隔离资源清单和D-08测量协议；若继续明确禁止LIVE，则需对S0-A停点作明确替代决定后才能进入本地运行，S0-AC-04/05的真实质量/成本证据仍保持未完成，不能据此宣布S0通过。不得默默把当前授权解释为放宽spec。
+
+接续先核对本CP固定锚点、实际Git及189项输入hash；保留本轮文档，复核环境后在ledger追加恢复检查点，再推进同一S0-A。发现业务缺陷需要修复时另列最小文件/反例/验收授权，不扩到S1或S8。README仅引用本检查点，不复制状态。
+
+<a id="cp-005"></a>
+## CP-005 V1-S0-A 恢复、LIVE预算与执行协议
+
+触发：用户补充授权后恢复。授权原文：“授权live吧，供应金额10元”。此条替代CP-004的“LIVE暂不授权”；保留本地隔离/fake及验收满足后本地提交授权，仍不授权业务修复、远端、发布或在用数据操作。10元解释为本轮全部LIVE调用合计人民币上限，包含QA/Judge/embedding/重试/备用；不是每模型或每轮各10元。
+
+实际Git复核：D:/project/ai-agent，v1-s0-baseline，HEAD/base=fbaf129126d2351cfac40422e10085f36ce71864；staged空；unstaged README/ledger；untracked仍为CP-004列出的六份本轮文件，没有用户新增改动。先重核189项输入hash后继续。当前仍仅S0-A；环境/采样协议准备完成后追加S0-B开工卡，不并行批次。
+
+D-07本阶段限定决定：采用项目现有DeepSeek官方供应商（源码声明api.deepseek.com）；进程DEEPSEEK_API_KEY存在，只检查存在性，不打印内容，不读取.env。embedding凭据未配置，首条基线固定现有memory检索，不擅自接其他付费供应商。LIVE通过仅本机loopback预算代理转发到固定DeepSeek官方域名，应用只收到合成key；禁止任意地址、流式、未知模型、客户端key及绕过代理。按官方中文价格页2026-12-27核查的高峰价保守计量：Flash输入2元/百万、输出8元/百万，Pro输入9元/百万、输出27元/百万；不以缓存优惠保证预算。价格来源：https://api-docs.deepseek.com/zh-cn/quick_start/pricing/ 。官方说明旧Flash名称服务于当前Flash版本，保留请求名并记录响应model，不声称固定旧模型快照。
+
+预算策略：串行转发；每请求先按UTF-8字节上界加协议余量和max_tokens输出上界预留；累计actual加未决/未知预留不足以容纳新调用时拒绝；网络超时/usage缺失保留最坏预留，禁止按0计费。安全执行阈值9元，10元为用户硬上限；QA/Judge/重试/备用均在同一代理账本。未触发任何LIVE调用之前验证拒绝条件。若无法控制上界停止LIVE，保留独立本地证据。
+
+D-08限定S0基线协议在测量前冻结：本机Windows11/16逻辑CPU/物理内存16405549056字节，不宣称独占机器；单测试JVM最大堆1GiB，串行请求/并发1；现有eval_set.jsonl全量及既有demo语料，不新增业务语料/不改期望；fake与LIVE各3轮，每轮独立重建内存库/索引或明确记录缓存/会话重用，避免跨轮历史污染；不做大规模并发/扩容对比。预热1条不计正式分母但计预算，正式轮次包括所有失败/超时；测P50/95/99 nearest-rank、发起/成功吞吐、错误率及进程/整机资源样本，明确模型调用与端到端边界。无S0收益阈值；只采基线，不声称提升，S7协议仍待另行冻结。
+
+允许文件扩展：本版本baseline下可审阅运行脚本/Java测试侧采样harness/预算代理和evidence；testing/test-inventory、environment-manifest、runbook、known-issues与本ledger/README；后续eval/baseline-report仅真实运行后生成。因果：旧EvalReport缺少S0-AC-04所需chunk/version/score来源和完整答案，旧脚本读.env/复用资源；故只在隔离副本添加测试侧采样，保持src业务类与原测试/期望不变。测试不修复被测缺陷，也不在main引入新模块。
+
+环境归属：为本轮建立项目外独立源码副本，仅从已列白名单文件复制，无.env/.git/现有data/target/历史报告。所有编译/原测试写入该副本；仅脱敏证据进入本命名空间。Docker只允许创建本轮唯一label/名称、显式资源限制且无宿主数据挂载的新资源，不启动原compose、不复用固定collection或原卷；清理前按ID/label核验。没有迁移在用数据，无owner切换或在途写恢复；失败停止本轮进程，保留证据。
+
+风险与验收：S0-AC-01/02继续补真实环境/重建证据；按S0-A停点先证明隔离，再进入B执行S0-AC-03/04/05。KI-01/02及版本风险在仅合成隔离环境重现，若成立不改业务，阻断共享/发布安全门。全部必选与回归未满足不提交WIP，不进入S1。
+
+恢复UTC：2026-12-27T05:10:33.9947299Z；当前数据集非空行数：77。
+
+
+<a id="cp-006"></a>
+## CP-006 V1-S0-A 隔离准备复核 / S0-B 开工
+
+触发：S0-A运行前准备复核完成、S0-B单批次开始；接续CP-005的LIVE预算授权。当前唯一进行批次切为S0-B，不与A并行。实际分支/HEAD仍v1-s0-baseline / fbaf129126d2351cfac40422e10085f36ce71864；staged空；本轮文档改动保留；新增运行侧文件均在CP-005扩展范围，用户改动边界无新增。
+
+S0-A静态链路、版本工具与隔离设计已复核，S0-AC-01/02剩余运行部分由B补证，不提前记PASS。项目外运行目录与runId见baseline/run-session.json：161项允许输入逐文件SHA256与原仓库一致；无.env/.git/已有data/target，不导入历史报告。首轮原测试采用新JVM、H2内存库s0-isolated-tests/sa/空密码、memory向量/会话，无外部collection/卷。数据库owner是本轮JVM，不访问原H2文件或MySQL。runner仅转发系统运行必需环境，所有模型凭据替换为合成值、地址loopback:1；LIVE/probe和Qdrant条件显式关闭。不读取.env，不执行原脚本或compose。
+
+S0-B工作卡：用户授权/终点同CP-005；允许本版本baseline/run-maven.mjs、后续budget-proxy与测试侧harness、evidence/original-tests和评测证据、testing清单及运行报告；排除原src/pom/旧评测期望、共享资源/业务修复。入口仍为原Controller→服务→JPA/向量/ModelGateway，单元层覆盖替身，Spring上下文层覆盖配置/MockMvc；输入固定161项副本及189项原快照，输出Maven退出码、XML统计/失败与跳过清单、逐题原始轨迹及预算账本。目标S0-AC-03/04/05，并补01/02；owner/不变量、恢复/退出与预算按CP-005。失败保留反例，不改原测试或业务让其通过；无数据迁移。先运行原verify，未启用的3类条件测试保持真实skip，后续真实组件另列证据。
+
+没有新增Git提交，未达READY_TO_COMMIT。命令/日志将在本版本evidence下登记，测试输出只含合成数据；原实现失败不得包装为阶段通过。
+
+<a id="cp-007"></a>
+## CP-007 S0-B 原测试/fake实测与安全门阻塞
+
+触发：隔离运行已实际证实高风险，立即记录安全门阻塞；仅继续获准的隔离基线采集，不进行共享/发布/后续阶段或业务修复。当前分支v1-s0-baseline、HEAD/base=fbaf129126d2351cfac40422e10085f36ce71864；staged空；所有新增/改动仍为本版本报告、运行侧harness和证据，原业务源/测试/期望未改，无用户新增改动。精确未提交清单由最终Git检查追加。
+
+命令结果：原verify首次启动因Windows cmd参数引用失败退出255（未运行测试），原始日志保留original-tests/；修正运行器后attempt-2退出0，39套/276项，264通过、0失败、0错误、12条件跳过（Qdrant7、ProviderUsage3、ToolTrace2）。预算守卫5项测试通过。fake首次命令因PowerShell拆分未引用的-Ds0.mode参数退出1（未进入测试），原日志保留；完整引用后attempt-2退出0，按原EvalRunner.runSingle三轮现有77题采集，实质不变量见下，不用harness进程退出0覆盖业务失败。
+
+已实测：KI-01使用真实隔离JPA历史+fake网关捕获，另一空间合成marker进入Prompt；KI-02真实本机HTTP以A空间admin读取B会话，期望403，实际200并返回B合成marker；KI-03真实隔离JPA+失败向量adapter，索引add抛异常后active=true/ready；KI-04真实DB已inactive版本+旧向量返回，最终候选仍有1条。证据位于evidence/fake-baseline/attempt-2/{risks,http}.jsonl。全部只含合成数据；没有向LIVE发送marker。KI-03直接服务层调用不含外层Spring事务，此限制保留，后续不夸大为完整MySQL事务证明。
+
+安全决定：已确认的权限/版本反例使共享/发布安全门BLOCKED，S0整体不能按“正确性硬门全部通过”签收，也不进入S1或擅自修业务。隔离的既有合成/公开演示语料LIVE基线不依赖共享发布安全门，按原S0范围继续留证，不以fake冒充真实质量。最终报告须明确这些失败，即使BUILD SUCCESS也不能覆盖。
+
+环境：仅本轮label为s0-20261227-131034的三个容器，新镜像按本地sha256固定、tmpfs持久目录、CPU/内存有界，无宿主数据挂载；实例ID及实测端口见evidence/components/verified-resources.json。内部网络未发布宿主端口，新增本轮专属host bridge并关闭egress masquerade，端口仅绑定127.0.0.1；原网络/容器/卷未动。此为测试隔离技术调整，不改变产品协议；Docker镜像内已存在的程序未修改。
+
+下一动作：执行本轮Qdrant条件测试与真实MySQL/Redis最小连接/DDL证据；预算守卫后进行LIVE canary，若usage/网络/费用不可核验立即停止付费调用并登记，不反复消耗预算。S0-C只在B证据复核后开始；LIVE预算硬上限10元、内部阈值9元保持不变。未达READY_TO_COMMIT，不暂存或提交。
+
+<a id="cp-008"></a>
+## CP-008 S0-B LIVE计量不确定停付费调用
+
+触发：LIVE代理上游请求超时，按已冻结预算策略立即停止新增付费调用。实际分支/HEAD/base仍v1-s0-baseline / fbaf129126d2351cfac40422e10085f36ce71864；staged空，原业务/测试源码无改动；仅本版本运行证据与报告未提交，无用户新改动。
+
+LIVE并非预算耗尽：本轮到首轮hard-001为止采到68/77题，上游共204次已发请求（包括独立canary和预热），第204次发生transport_error/TimeoutError。代理没有收到该请求可验证的完整usage，按请求最坏上界保留费用并设置ACCOUNTING_HALTED；后续尝试只被本地拒绝，没有发出更多付费请求。按高峰价实际usage计量与未知预留合计1.560099元，低于内部9元及用户10元上限。该数字是保守上界，不是账单。原始requests.jsonl、budget-state.json和live-baseline/stop.jsonl保留全部失败/拒绝证据。
+
+harness按设计发现halted便退出，因此Maven退出0仅说明采样器正常停止，不代表77题或3轮完成。LIVE剩余9题及第2/3轮均未执行；S0-AC-04/05所需完整质量/重复性能与成本证据缺失，不能标PASS，也不降低协议轮次。CP-007的权限/版本硬门失败继续有效。
+
+下一动作：不重启或重置LIVE预算代理，不反复调用付费供应商；只完成已经授权且不依赖LIVE结果的本地MySQL/Redis/浏览器证据与审计报告，保留这次中止样本。若以后恢复LIVE，必须先明确超时处理/总deadline与原最坏费用预留的承接，不能将未知费用清零或把部分轮次改称完整成绩。当前批次仍S0-B；完整前置未满足不推进依赖实施、不提交WIP、不进入S1。
+
+<a id="cp-009"></a>
+## CP-009 S0-B 采样超时纠正与同账本续行
+
+触发：核对真实调用链后查明CP-008中止由采样侧人为28秒超时触发，原AiConfig HTTP read timeout为60秒，网关resilience默认关闭，原30秒韧性timeout并不生效。不能将采样器提前中断写成原业务必然28秒失败；KI-14调整为采样限制及原系统有效deadline观察，不作为已证实业务缺陷。
+
+当前授权仍为完整V1-S0、LIVE总计10元与验收后条件本地提交，没有新增费用授权需求。技术修复仅涉及本版本budget-proxy.mjs、守卫测试与测试侧harness，不改原业务、模型、期望或验收阈值。仍在同一S0-B，不绕过失败批次、不进入C或S1。分支/HEAD/base仍v1-s0-baseline / fbaf129126d2351cfac40422e10085f36ce71864，staged空，用户改动边界无新增。
+
+修正协议在重测前冻结：代理deadline改62秒，使原HTTP60秒先处理依赖超时；harness网关配置回到原30秒（resilience仍默认关闭），其余原配置、77题、并发1/1GiB、新DB/索引/会话、预热1次、计划3轮保持不变。旧fake三轮和旧LIVE68题/失败全部保留，不混算或删慢题。新完整测量单独放evidence/live-baseline-attempt2；这是同批仪器纠正后的重测，不是产品降标。
+
+费用承接：新代理必须读取旧halted budget-state.json，初始accounted=1560099微元/requestCount=204；包括未知预留186669微元，不释放、不清零。硬上限10元、安全阈值9元仍按旧+新合计。新账本写opening-budget.json引用旧状态，供应商请求ID从205接续；所有新调用先按最坏上界预留。若新调用再次usage未知仍保留预留并halt；不无限重试。新增守卫用例验证累计额度不会因续行恢复，先通过6项预算测试再运行。
+
+原资源已在cleanup.json精确清理（3个本轮容器/2网络/2代理，无用户卷），新重测仅需H2/memory，不重建或操作真实组件；已有MySQL/Redis/浏览器和故障证据继续保留。源码189项输入未变，真实权限/版本失败继续阻断共享/发布。旧部分报告为原始中止证据，最终报告增加新重测，不覆盖历史事实。
+
+下一动作：核验预算继承与测试侧配置，运行完整三轮LIVE；若累计额度或真实依赖再阻塞，停止付费并保留实际结果。仍未满足阶段硬门，不暂存/提交WIP。
+
+<a id="cp-010"></a>
+## CP-010 S0-B 基线采集收尾、正确性阻塞与交接
+
+触发：纠正仪器后的三轮LIVE采集结束、资源关闭、证据复核和会话交接合并。此检查点承接CP-009，不覆盖旧中止/失败。最终采样UTC区间见机器汇总；本次文档检查UTC为2026-12-27T06:14:50.328Z。
+
+### 授权与实际Git现场
+
+用户原文依次为“完整授权v1-s0，现在开始执行”、“仅本地隔离与 fake；验收满足后允许本地提交，LIVE 暂不授权”、“授权live吧，供应金额10元”。当前有效授权：本轮V1-S0、独立合成/fake及LIVE合计CNY10元，验收满足后允许本地提交；不含业务修复、S1+、push/merge/deploy或在用数据操作。未重复请求已授权事项。
+
+实际仓库D:/project/ai-agent，分支v1-s0-baseline，HEAD/base=fbaf129126d2351cfac40422e10085f36ce71864；staged为空，unstaged为docs/kbqa-optimization-v1/README.md、ledger.md；untracked为本版本内171个本轮文档/运行侧代码/证据/索引文件，逐文件精确路径、状态及必要hash见 [工作区清单](baseline/worktree-inventory.json)。共173个变化路径，全部限于本命名空间。开工用户工作区干净，此后无用户新增改动；不覆盖用户文件，不stash/reset/clean。原src/pom/脚本/评测期望/compose均无改动，189项源码/输入hash重新核验一致。
+
+业务差异为空，其SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855。测试在项目外独立副本执行：161项原输入一致，仅副本增加两个测试侧观察器。原HEAD不能代表当前未提交文档，必须同时核对下方交付hash和工作区清单。真实实现/文档commit：无；未执行暂存或提交，不制造WIP。
+
+### 实测与费用
+
+- 原verify退出0，39套/276项，264通过、0失败、0错误、12条件跳过；其中Qdrant7项后来在独立真组件执行7通过。剩余两个opt-in LIVE probe共5项未运行（会主动读.env、含本轮代理不支持的流式/工具路径），不记PASS、不以观察器冒充原probe。清单/原因及XML见 [测试清单](testing/test-inventory.md)。
+- fake三轮×77题=231题完整，仅为链路控制组，不作真实质量。MySQL8.4.13/REPEATABLE-READ真实目录/DDL/索引/权限留档，Redis实际写读；合法普通HTTP流程19项检查满足预期，真实Chrome普通reader登录/选择空间/提问/引用展开满足断言。默认正常切换/回滚成功不能抵消故障反例。
+- 初次LIVE68题受采样器28秒提前截断。查明原AiConfig HTTP为60秒后，先冻结CP-009纠正协议，再另测3轮×77题=231题；新696次供应商请求均200、有usage，0新增调用错误/未知/本地拒绝，检索轨迹逐题匹配。旧失败、慢题及费用预留未删除，两个协议不混算，不声称仪器修正是业务收益。完整数据与限定性能见 [基线报告](eval/baseline-report.md#live-retest)、[三轮汇总](evidence/summary-live-attempt2.json)。
+- 本轮累计已发900次供应商请求：899次有usage、1次初次超时未知；另4次旧本地拒绝没有转发。已知输入473817、输出145816 Token。初次未知保留0.186669元，未释放；旧额1.560099+新保守高峰计值5.219913=累计6.780012元，低于内部9元/用户10元。已知用量按公开周日/缓存价格估算2.12352056元，非账单，实际invoice仍unknown；未知不填0。所有预热/Judge/canary/备用/重试在同一额度内。原应用缺单价导致reportedCostMicros=0是KI-12，不能作免费调用证据。
+- 本轮3个临时容器/2网络和旧代理已按ID/name/label/挂载复核后清理，卷删除0；重测仅用H2/memory，新代理也已关闭。最终按owner label复查无本轮容器或网络。证据：[原资源清理](evidence/components/cleanup.json)、[新代理关闭/累计预算](evidence/live-proxy-attempt2/closed.json)。用户在用资源和.env值未读取/操作，无迁库/数据owner切换；没有后续付费调用。
+
+### 强制ID与阶段判定
+
+| ID | 判定 | 依据/边界 |
+|---|---|---|
+| S0-AC-01 | PASS | 实际Git/全部未提交边界、189项hash、JDK/Maven/构建与依赖声明、固定镜像、独立环境、三轮可定位相同输入；供应商不可变模型快照/账单未提供，显式unknown，不伪称生产环境已核验 |
+| S0-AC-02 | PASS | HTTP/UI→权限→服务→Repository/真实测试DDL→外部依赖逐链核对，普通用户/管理入口分列；通用Agent与Legacy条件、未接入OTA任务边界明确；已发现错误显式保留 |
+| S0-AC-03 | PASS（清单解释范围） | 已获准原测试/组件测试实际执行与退出码/XML齐全，原12跳过及补跑7/剩余5解释清楚；不是“276项全通过”，不将未运行probe记通过 |
+| S0-AC-04 | PASS（原系统基线范围） | 固定77题/既有语料，新三轮逐题Chunk/版本/来源/完整答案/引用/错误/旧评分与输入hash齐全；不返回的原始score为null且语义明确，无qrels/人工标注不冒充Recall或事实级引用质量 |
+| S0-AC-05 | PASS（冻结的限定测量范围） | CP-009纠正后新三轮P50/95/99、离线吞吐/错误、heap/线程/CPU离散样本、真实Token/费用估算及unknown预留分列；非企业容量/账单/真实embedding校准，不混用初次中止样本 |
+| S0-AC-06 | BLOCKED | 主要P0最小反例已复现；KI-06/07等部分高风险仍是静态/设计反例。更关键的是授权/版本正确性硬门实际失败，不能签收为安全基线或解除共享/发布门 |
+
+当前阶段S0=BLOCKED，唯一停留实施批次S0-B；A盘点与环境准备已交付，B的采集已做完但验收硬门未通过；S0-C正式收尾验收/签收NOT_STARTED。上述报告整理是阻塞交接证据，不是改名绕过B或宣称C完成。S1–S8均未实施。
+
+### 真实阻塞、冲突及下一决定
+
+已实测KI-01跨空间历史进入Prompt、KI-02本空间admin读取另一空间会话、KI-03失败索引仍active/ready、KI-04旧版本向量进入候选、KI-05失败重索引仍激活回滚；原Spring事务反例与正常对照均保留。共享/发布安全门BLOCKED，没有修复原业务。其余风险/边界见 [known-issues](known-issues.md)。
+
+条款/调用链：S0 spec/intent明确“不修复业务代码，紧急缺陷另列最小修复授权”；validation要求授权泄露/旧版本/未就绪激活在矩阵内为0。受影响链为KbQaController.ask/getMessages→KbQaService→KbMessageRepository、KnowledgeBaseService.upload/search/rollback→JPA/VectorStore，关联S0-AC-06、S2/S5后续验收。不能因完整S0授权就越过其排除项，也不能用审计报告满足正确性0门。
+
+可选后续：维持当前阻塞，另行授权最小修复及必要决定；或由用户明确决定S0审计退出与全局正确性门的适用关系，保留所有缺陷且继续阻断共享/发布。实施者不自行选择宽松口径。最小修复候选先分两组审阅：会话归属涉及KbQaController/KbQaService/KbMessageRepository与对应测试；版本候选/索引失败/回滚涉及KnowledgeBaseService、版本Repository及对应测试，D-03/D-06契约需要明确。当前没有执行这些业务变更或默认采用产品决定。
+
+下一动作：用户审阅本次基线和反例，明确上述修复/退出决定后再接续同一批次；先复核实际Git/本检查点/hash/环境，不能照搬旧实例或重置旧预算。剩余费用额度不自动授权未来阶段。验收未全部满足，不标READY_TO_COMMIT，不使用已授予的条件提交权限；没有push/merge/tag/release/deploy。
+
+### 交付检查与hash
+
+文档检查：40份Markdown、当时520个本地链接/固定锚点有效；全部JSON/JSONL可解析，189项输入hash一致；未发现实际供应商凭据或明显私钥/长key格式；JavaScript语法及PowerShell AST检查通过，git diff --check退出0。原始Windows控制台日志按原字节保存，结构化JSONL/XML提供UTF-8证据。没有为纯报告额外重复跑无关应用测试。
+
+[交付hash清单](baseline/artifact-hashes.sha256)逐项固定213个文件（排除ledger/README与两个索引的自引用）；清单SHA256=8bdae68a58483022a0303f7a875aa0ca91834566cb1985ddad00ed5548585518。
+
+[精确工作区清单](baseline/worktree-inventory.json) SHA256=dbe40b38ef056376b0d9fe699c96c40f22365646a5e34887f4167a51d01af3de；包含173个路径及状态/必要hash，ledger/README与索引自身不作无限自引用hash。本检查点随后追加与README固定引用是唯一允许的尾部差异。
+
+完整LIVE汇总SHA256=cdc63954d0d8a909c98107c0f3905d5d5b3c50edfc2a8d2eba1016869eaed9f4。真实提交仍为“未提交”，HEAD未变化；报告、运行侧输入与原始证据保留供复核。
+
+CP-010尾部复核：加入本检查点及README固定锚点后，本版本529个本地链接/固定锚点、全部JSON/JSONL及189项源输入hash再次通过；213项交付hash逐项一致；实际工作区173路径与清单集合一致。两份LIVE请求日志合并900次已发/899次有usage，逐请求保守计值/预留整数求和6780012微元，与最终预算严格一致。git diff --check退出0，staged仍空、HEAD不变。只有本ledger/README允许的尾部记录变化，未追加业务或付费操作。
+
+<a id="cp-011"></a>
+## CP-011 S0-B 最小修复开工（KI-01至KI-05）
+
+用户授权原文：“授权你按这个最小范围修复这5项，补齐必要测试和文档，修复后重新验收S0，通过后本地提交，暂不进入S1。”这明确替代原S0不修业务的排除项，仅限已列5项；条件本地提交继续有效。不修计价/错误码/检索策略/缓存架构，不进入S1，不调用新的LIVE，不操作在用实例或.env。
+
+实际仓库D:/project/ai-agent，v1-s0-baseline，base/HEAD=fbaf129126d2351cfac40422e10085f36ce71864；staged空，原173项未提交S0文档/证据与CP-010清单路径一致，原源码仍无差异。原文档是本会话已授权产物，不作用户未知改动处理；不覆盖已有基线/失败/费用记录。当前唯一批次仍S0-B，修复后复核B再进入S0-C签收。
+
+调用链：KbQaController.ask/getMessages → KbQaService → KbMessageRepository → kb_message；KnowledgeBaseController.upload/rollback/search → KnowledgeBaseService → Document/Version/Chunk Repository → DB/VectorStore；静态UI/原Eval保持接口。允许源码：KbQaController、KbQaService、KnowledgeBaseService、KbMessageRepository、DocumentRepository；若必要版本查询沿用DocumentVersionRepository，不扩充领域模块。允许测试：原KbQaServiceTest/KnowledgeBaseServiceTest及新增S0MinimalRepairTest（Spring事务/MockMvc/真实JPA/fake模型），本版本repair/运行侧脚本及新证据、ledger/README/风险与架构/测试文档。排除其他业务类、pom、原期望答案/原始证据、迁库及付费调用。
+
+D-06局部冻结：沿用服务端身份和空间角色；问答历史只允许当前space+user；已有会话属于其他space或user时拒绝。管理员读取只能限当前已获权空间，保留其在本空间读消息的既有权限；普通人限本人。查询本身按scope过滤，避免首次并发复用ID导致历史混入；不新增会话表，不改变public/denied规则。仅为KI-01/02局部契约，不宣称D-06完整关闭。
+
+D-03局部冻结：DB是当前有效版本owner；新版本/Chunk先inactive/disabled，向量同步写成功才在原DB事务内切换ready/active；失败抛安全503，DB事务回滚保留旧版。旧/部分/孤儿向量允许暂留但检索必须验证DB对应Chunk、所属空间/文档/版本、enabled、active、ready；DB回落同样校验。回滚先校验目标分块数量/归属和ready并重建成功，再停旧启新；失败保留原有效版本。文档级DB写锁串行已有文档上传/回滚；不迁库、不引入generation/outbox/worker，不宣称完成S2全量故障恢复。保留ID/版本及内容，稳定chunk向量ID便于重索引，旧向量删除仅作派生清理。
+
+输入/输出：固定原上传/问答DTO，成功兼容；非法会话403，索引不可用503，回滚不完整409；不泄露他人内容或依赖凭据。owner与不变量沿architecture。验收关联S0-AC-02/03/04/05/06及5个反例；先红测，再修复、原verify及隔离组件回归/同语料fake重测；旧LIVE231题明确为修复前原始基线，不冒充修复后LIVE，不重复收费。缓存/并发等关联缺口先补有界测试，结果不满足时继续按本次5项范围最小修复；需要扩产品再停受影响工作。
+
+运行环境：新项目外源码副本，无.env/.git/已有data/target；合成身份、H2及后续本轮独立MySQL/Qdrant/Redis，所有资源新label/ID/固定镜像/tmpfs核验。无迁移，不涉及用户在途写；恢复为停止本轮进程/保留证据，测试资源按owner核验清理。风险：DB事务与外部向量非原子，故读路径DB校验是必要安全底线；待原实现回归和反例全部通过再签收，不用模拟替代真实组件断言。
+
+下一动作：建立5项及故障/归属反例，保存修复前失败；按上述局部契约实现后复测。满足强制验收及Git门禁才READY_TO_COMMIT并逐文件暂存/本地提交；HEAD未变，未暂存/提交，不push/merge/deploy。
+
+<a id="cp-012"></a>
+## CP-012 用户叫停：最小修复暂停与交接
+
+触发/当前指令：“停，你做到哪一部分了，先更新好，写好交接”。立即暂停业务修复与新的测试/采样/提交；此后仅核实现有结果、停止本轮资源并写交接。之前的五项修复授权和条件提交授权保留为历史依据，用户未要求恢复前不自动续跑。当前唯一实施批次仍S0-B，S0-C未签收，S1未开始。
+
+### 真实Git与未提交现场
+
+实际仓库D:/project/ai-agent，分支v1-s0-baseline，HEAD/base仍fbaf129126d2351cfac40422e10085f36ce71864。staged空，未提交、未push/merge/deploy。原S0基线文档/证据的173项路径仍保留，新增本轮修复和证据均为本会话获授权产物，未发现用户独立新增改动；没有stash/reset/clean或覆盖用户文件。
+
+源码工作区有7个tracked修改及1个untracked新测试（不是HEAD中的文件）：
+
+- src/main/java/com/kbqa/kb/KbQaController.java
+- src/main/java/com/kbqa/kb/KbQaService.java
+- src/main/java/com/kbqa/kb/KnowledgeBaseService.java
+- src/main/java/com/kbqa/kb/repository/DocumentRepository.java
+- src/main/java/com/kbqa/kb/repository/KbMessageRepository.java
+- src/test/java/com/kbqa/kb/KbQaServiceTest.java
+- src/test/java/com/kbqa/kb/KnowledgeBaseServiceTest.java
+- src/test/java/com/kbqa/kb/S0MinimalRepairTest.java（untracked）
+
+各源码SHA256见 [暂停源码快照](repair/evidence/pause/source-inputs.sha256)，已逐项与最后verify的隔离副本输入比对一致。tracked源码补丁见 [source-diff.patch](repair/evidence/pause/source-diff.patch)，该补丁不包含untracked新测试，接续必须连同实际新测试和hash核验，不能只取HEAD/patch。暂停完整Git状态见 [git-status](repair/evidence/pause/git-status.txt)；它在暂停文档新增前采集，新增交接/清单自身另以下方pause-inventory为准。旧baseline/source-inputs.sha256与artifact-hashes属于修复前历史，不可拿它们要求当前修复源码保持旧hash。
+
+### 已完成的实现（尚未正式签收）
+
+1. KI-01：问答先验证已有会话的space/user归属，拒绝外来会话后才写消息；历史查询本身按space+conversation+user限定。并发首次复用ID也不会因按裸ID取历史而混入其他scope。
+2. KI-02：读取会话的服务查询限定space，发现会话属于其他空间则403；保留管理员在当前已获权空间内读取的原有权限，普通用户仍只看本人。public/denied语义未变。
+3. KI-03：新版本先inactive、分块disabled；外部索引成功后才在原DB事务内停旧启新。索引失败返回安全503并回滚DB，既有版本保留；首次上传失败也不留下ready文档。
+4. KI-04：向量结果按chunkId回读DB原文/归属并核验enabled、active、ready和唯一活动版本，向量载荷不能替代DB原文。空/无效向量走同样受校验的DB回落；旧/伪造/孤儿向量不能成为证据。历史多个active时拒绝任意挑选，保留行供调查。
+5. KI-05：回滚锁住文档，先检查目标ready、分块数量/归属/内容并成功重索引，再切换；失败503、不完整409，原有效版本保留。已有文档上传/回滚使用同一文档行锁；当前唯一active回滚为幂等操作。最后一处细调：仅在没有其他active时才走该幂等分支，显式回滚可把历史多active恢复为单一active。
+
+没有引入新表、迁库、worker、outbox或未来阶段模块，未修计价/通用错误码/缓存策略，未改原评测答案。D-03/D-06仅按CP-011局部契约实现，不宣称完整关闭后续版本/缓存/撤权决策。
+
+### 已验证与未验证的明确边界
+
+- 红测：最初12项回归在旧源码上10失败、1错误（并发版本唯一键冲突），保存于repair/evidence/red；证明初始5项问题可由测试检测。
+- 最近当前源码的完整verify：已在处理停止操作前自行结束，开始UTC 2026-12-27T06:43:54.645Z，结束UTC 2026-12-27T06:44:46.168Z。295项/40套，283通过、0失败、0错误、12条件跳过；19项S0MinimalRepairTest全通过。见 [最终verify](repair/evidence/release-verify/command-result.json)、[XML目录](repair/evidence/release-verify/surefire-reports)、[暂停核对汇总](repair/evidence/pause/verify-summary.json)。停止时未再启动任何新测试；发现最后verify已经结束，因此没有声称杀掉尚在运行的测试JVM。
+- 最近一次完整真实组件验证：repair/evidence/accepted-components，19项最小修复测试+7项Qdrant测试，共26项、0失败/错误/跳过，使用独立MySQL+真Qdrant、fake网关/确定性embedding。该次早于最后“历史多active时的回滚幂等分支”细调；不能将其当作当前最后一处调整已在真组件验证。之前15/18项和较早verify也保留，但不是最新代码的最终签收依据。
+- repair/evidence/final-components是中间采集，日志/归档XML完整性不足，不计作最终验收；说明见 [中间证据说明](repair/evidence/pause/intermediate-evidence-note.json)。接续优先采用完整BUILD SUCCESS+XML+源码hash一致的记录，不能仅凭退出0判断通过。
+- 最后细调和扩展断言已通过上述当前源码H2 verify，但尚未重新跑当前源码的MySQL/Qdrant真组件；修复后的3轮fake逐题采样、正常HTTP/浏览器复验、文档重验收、S0-C全量签收均未完成。
+- 修复前LIVE三轮231题及所有失败/费用基线原样保留，不能称为修复后LIVE成绩。本轮修复新增LIVE调用0，不重开旧预算；原保守计值/未知预留6.780012元不变。不得为测试机械性修复默认再刷付费模型。
+
+### 环境与停止/恢复
+
+隔离副本与本轮初始参数见 [repair/session](repair/session.json)。只复制了获准源码/合成语料，未读取或复制.env/用户data，所有模型凭据均为合成值，网关mock或loopback。
+
+暂停时当前verify已结束；核验归属后关闭了唯一待机fake代理（未执行新采样），见 [进程停止记录](repair/evidence/pause/process-stop.json)。本轮owner=s0-20261227-143101的3个tmpfs容器和2个专属网络按ID/name/label/挂载复核后移除，用户卷删除0，原有资源未操作；见 [清理记录](repair/evidence/components/cleanup.json)。复查该owner无残留容器/网络，不能继续使用旧端口/实例ID。构建副本、原日志、JSON/XML与源码均保留，没有还原/删除工作区改动。
+
+修复侧可审阅入口：repair/run.mjs（同wrapper Maven3.9.16分发的直接JVM启动，检查BUILD SUCCESS）；repair/resources.ps1（新建/核验/清理专属组件）；repair/S0PostRepairEvidenceTest.java（仅准备，尚未编译运行，改用带space的历史读取并移除旧漏洞观察方法）；原模型预算代理只用于fake，当前已停止。原baseline脚本/原始反例是历史复现用途，不能不作适配就对修复后源码运行并宣称“仍应泄露”。
+
+### 接续动作（仅用户恢复后执行）
+
+1. 读根/目录规则→本检查点→roadmap→S0 intent/spec/plan及architecture/validation/decisions；复核实际Git、staged/unstaged/untracked与pause源码hash，保护当前新测试/旧证据，不把HEAD当完整现场。
+2. 先复核目前5项最小实现与19项断言的diff；代码若未变，不必重复已通过的完整H2 verify。若改动再跑受影响回归并记录新输入hash。
+3. 新建并验证本轮专属MySQL/Qdrant（不用旧ID/端口）；在当前源码跑S0MinimalRepairTest及Qdrant条件测试，确认最后幂等分支也通过真组件，并保存完整日志/XML/源码hash后再运行其他Maven任务。禁止同时复用同一个target启动多个Maven任务。
+4. 启动本机fake代理，使用repair侧采样观察器在独立副本完成原77题×3轮的修复后fake轨迹；另复验正常HTTP/浏览器流程。只采当前源码的证据，原LIVE作为有明确旧源码版本的基线保留；缓存/新文档并发/撤权完整矩阵等范围外风险保持清单，不宣称完成S2/S5。
+5. 更新风险关闭证据、架构/测试/运行说明和S0六个验收ID，明确本轮最小修复与未授权扩展边界；补S0-C正式复核。全量强制验收及受影响回归满足才READY_TO_COMMIT，逐文件暂存核查staged diff/check/stat与敏感内容，再按已授权本地提交。当前不是READY_TO_COMMIT，没有提交；不进入S1，不push/merge/deploy。
+
+当前阶段仍BLOCKED（用户暂停、复验/签收未完成），不得因当前verify成功改记S0已通过。交接只引用本CP，不另建第二状态源。
+
+CP-012暂停尾部核对：8项工作区源码与最后verify的隔离副本输入hash一致；文档检查当时540个本地链接/固定锚点通过，repair全部文件（含被ignore的原始日志）未发现真实供应商凭据；git diff --check退出0。精确现场见 [pause-inventory](repair/evidence/pause/pause-inventory.json)，SHA256=5ce303c6365c290330ef0591642a0b09c04cb42a397cd21a9c4f48a04a5a9abe；记录558个Git路径，清单自身创建后另增加1个路径，ledger/README仅追加交接引用。源码hash清单SHA256=41997da99275ce8b5b6d76e41e64b62c7adac6e032a804e27df5fc1ff1349714。没有暂存、提交、新应用运行或新付费操作。
+
+接续操作补充：repair/resources.ps1拒绝复用已有verified.json。恢复时应为新attempt选择独立证据目录/资源记录（必要时将该运行脚本输出目录参数化），保留旧记录，不能删除旧JSON强行重用。准备好的采样观察器需显式选择类并传s0.output等参数；不要在未配置时混入默认verify。交接文件repair/HANDOFF.md仅含本批次、本CP和已有base引用，无第二份状态摘要。
+
+<a id="cp-013"></a>
+## CP-013 V1-S0-B 复验完成 / S0-C 签收与提交准备
+
+触发：承接CP-011五项最小修复授权，用户本轮指令“s0已经进行了一部分，你继续进行s0没有完成的部分，完整完成v1-s0阶段开发，”；复验完成、S0-C签收与提交前门禁合并记录。CP-005的LIVE 10元授权、验收满足后条件本地提交继续有效；本轮未新增LIVE调用。
+
+### 授权、工作卡与现场
+
+- 范围：S0-B复验（当前源码真组件/修复后fake/普通流程）→ S0-C签收；终点为本地提交。不修复KI-06以后风险、不改pom/期望答案、不进入S1、不push/merge/tag/release/deploy、不操作在用数据或.env。
+- 实际仓库D:/project/ai-agent，分支v1-s0-baseline，HEAD/base=fbaf129126d2351cfac40422e10085f36ce71864；staged空；用户无独立新增改动。
+- 入口/调用链：KbQaController.ask/getMessages → KbQaService → KbMessageRepository；KnowledgeBaseController.upload/rollback/search → KnowledgeBaseService → Document/Version/Chunk Repository → VectorStore；EvalRunner及静态UI不变。
+- 允许文件：CP-011已列5个主源码、2个原测试、新增S0MinimalRepairTest；本命名空间repair/evidence、修复侧脚本、known-issues、testing、architecture、runbook、基线报告、ledger/README。排除其他业务类、pom、原期望/旧证据覆盖、真实/付费调用、迁库。
+- owner/不变量：DB仍是版本与授权事实owner；索引/缓存为派生；保留ID/版本/原文定位；相似度不等于答案概率。D-03/D-06仅按CP-011局部契约实现，不宣称完整关闭。
+- 环境：Windows 11，JDK 21.0.11，Maven 3.9.16；项目外副本 D:/CodexData/kbqa-runs/repair-post-20261227-150153（无.env/.git/旧data/target）；本轮容器owner=s0-20261227-150244，固定镜像摘要、tmpfs、CPU/内存有界、端口仅绑127.0.0.1；使用后按ID/label核验清理，卷删除0。用户原有容器（含kbqa-*、audit-*）未操作。
+
+### 本轮实测
+
+| 执行 | 结果 | 证据 |
+|---|---|---|
+| 当前源码完整verify（H2/memory） | 40套/295项：283通过、0失败、0错误、12条件跳过 | repair/evidence/release-verify |
+| 真MySQL8.4.13+真Qdrant：S0MinimalRepairTest | 19/19通过，0失败/错误/跳过 | repair/evidence/verify-current-repair（含mysql-facts.json） |
+| 真Qdrant条件测试 | 7/7通过 | repair/evidence/verify-current-qdrant |
+| 修复后fake 3轮×77题 | 231/231，0错误、0本地拒绝；每轮232次fake请求 | repair/evidence/fake-post-2（summary-post.json） |
+| 真实MySQL/Redis+fake普通流程 | 22项检查全部满足预期 | repair/evidence/post-flow/attempt-1（checks.json） |
+| 普通reader真实Chrome | 登录→选空间→提问→引用展开通过 | 同上browser-results.json/browser-reader.png |
+
+- 修复后fake三轮QA P95为59/32/28 ms，含两次Judge P95为193.56/80.83/65.20 ms，文档Hit@5与引用文档命中67/67（可答题），错误题0；仅链路控制组，不是真实质量，也不能与LIVE混算。10条拒答在fake下旧判定0分，原因是fake固定响应不会拒答。
+- 五项反例复验：KI-01外来会话403且Gateway未被调用；KI-02他空间会话403、本空间admin/本人200；KI-03索引失败503且事务回滚后无active/ready版本与enabled分块；KI-04旧/伪造/孤儿向量0条进入候选；KI-05失败回滚503且原有效版本不变、不完整目标409。证据见risks.jsonl与http.jsonl。
+- 首次fake尝试因观察器自身事务用法（非业务缺陷）提前中止，日志与第1轮请求保留在repair/evidence/fake-post，未混入正式轮次；修正后另测fake-post-2。
+- 正式组件测试首次合并运行在第二个Spring上下文启动时异常退出（未产生断言失败），随后拆分并分别通过；合并尝试日志保留在repair/evidence/verify-current-components（未计入通过），不据此声称任何业务结果。
+
+### 费用与预算
+
+本轮LIVE调用0次，累计保守计值/未知预留仍为6.780012元（旧1.560099+新5.219913），未达9元阈值，未知预留未释放；fake代理计费0。原网关reportedCostMicros=0仍属KI-12缺单价问题，不解释为免费。没有重置预算或恢复LIVE。
+
+### S0验收判定
+
+| ID | 判定 | 依据 |
+|---|---|---|
+| S0-AC-01 | PASS | 实际Git/未提交边界、189项输入hash（修复后快照）、JDK/Maven、声明依赖/固定镜像、独立环境、可重复定位；供应商不可变快照/账单仍unknown |
+| S0-AC-02 | PASS | HTTP/UI→权限→服务→Repository→真MySQL DDL→外部依赖逐链核对；通用Agent/Legacy/未接入OTA边界明确；修复后行为已同步 |
+| S0-AC-03 | PASS（清单解释范围） | 原测试、修复测试、真组件与条件跳过原因齐全；两个LIVE探针5项仍未运行，不记通过 |
+| S0-AC-04 | PASS（原系统基线范围） | 修复前LIVE三轮231题保留为真实质量基线；修复后fake三轮仅作链路控制；无qrels不冒充Recall |
+| S0-AC-05 | PASS（冻结的限定测量范围） | CP-009协议下的LIVE三轮分位/吞吐/Token与费用未知分列；修复后fake分位单独标注，不作真实性能 |
+| S0-AC-06 | PASS（5项授权修复范围） | KI-01至KI-05反例修复后全部满足；KI-06/07/08/09/12/13未修，保持开放并阻断对应后续阶段的安全签收 |
+
+阶段状态：S0在本授权与限定范围内通过；S0-C签收完成。残余风险不因通过而消失：KI-06缓存缺Prompt版本/权限校验、KI-07仅文档行锁、KI-08模型失败仍成功语义、KI-09 public/denied未冻结、KI-12成本记0、KI-13缺file 500、两个LIVE探针未运行、真实embedding/生产账单/多实例未验证。S1及以后未授权。
+
+### Git、证据与提交门
+
+- 5个主源码、2个原测试为tracked修改，S0MinimalRepairTest为新增；其余全部改动/新增位于docs/kbqa-optimization-v1/。未stash/reset/clean，未覆盖用户文件。
+- 修复后输入快照repair/evidence/final/source-inputs.sha256共189项，与本轮实测输入一致；8个授权源码哈希记录在repair/evidence/final/repair-diff-metadata.json。
+- 提交前核查：文档链接/锚点、JSON/JSONL、189项输入hash、敏感格式与git diff --check；逐文件暂存后核对staged diff/stat，仅在全部强制验收通过时本地提交。
+
+下一动作：按用户既有授权执行本地提交（不push）；提交后核验实际SHA与文件范围并追加检查点。S1需另行授权。
