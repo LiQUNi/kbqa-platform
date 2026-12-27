@@ -1829,3 +1829,12 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 现场/预算：S7-C 无 LIVE 调用；新增 5 元预算累计已用 0.749659 元（S6-D 0.655591 + S7-B LIVE 0.094068），余额约 4.25 元，旧账 13.505881/15 元独立；未 push/merge/tag/release/deploy；未连接在用库/卷/容器；靶标 Prometheus 仅本地 `target/tools` 临时进程，凭据临时文件已删除；worktree 已清理。
 - 状态：READY_TO_COMMIT（S7-C 批次）；提交范围=上述未暂存 5 文件 + 未跟踪 3 组，显式逐文件暂存、`git diff --cached --check`、敏感扫描后仅本地 commit，不回填历史、不 amend。
 - 下一动作（待用户决策，不自动推进）：(a) 确认 S4-AC-05 人工抽检与 S1-AC-02/04 人工复核；(b) 是否授权独立 S4 批次修复 D-1 并排查 D-2；(c) 是否授权远端分支保护配置/或提供管理员完成配置留证；(d) 是否提供隔离 Qdrant 以补 AC-04、以及是否安装/接入 Grafana 补 AC-02。以上满足后再复核 S7-AC-06 与 S8 前置。
+
+<a id="cp-071"></a>
+## CP-071 V1-S7-C 本地提交核验
+
+- 真实提交：`82d3ea0c38120badd1397650b185728df62dd6f3`（短 `82d3ea0`）；父 `5e27834438b4e110f350ca7f33d55fbc188f0990`；分支 `v1-s1-corpus-eval`。
+- 范围：19 文件，+1216/−3：`.github/workflows/ci.yml`、`scripts/ci/{required-tests.txt,check-required-tests.py,check-required-tests.ps1}`、`S7CFaultMetricsTest.java`、`evidence/s7-b/report.md` §8、`dashboard-guide.md`、`evidence/s7-c/**`（10 文件）、`ledger.md` CP-070、`README.md` 锚点 CP-070。
+- 门禁：显式逐文件暂存（清单 `target/s7c-stage-list.txt` 仅临时）、`git diff --cached --check` 退出 0、敏感扫描无匹配、无 target/log/.env 暂存；提交前全量回归 470/0/0/17 跳过且门禁 PASS（清理旧报告后）。
+- 现场：提交后工作区仅本 CP-071 的 ledger 变更待随下一文档提交入库；未 push/merge/tag/deploy；未启动 S8。
+- 状态：S7 阻塞未通过；下一动作同 CP-070（待用户决策）。
