@@ -1022,7 +1022,7 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 
 ### 证据与判定
 
-- 真实 MySQL 8.4.13 + 真实 Qdrant：`S2RealComponentsIT` **12/12 通过**（[real-components.json](evidence/s2-bc/real-components.json)、[运行日志](evidence/s2-bc/real-components-run.log)）。
+- 真实 MySQL 8.4.13 + 真实 Qdrant：`S2RealComponentsIT` **12/12 通过**（[real-components.json](evidence/s2-bc/real-components.json)、[运行日志](evidence/s2-bc/real-components-run.txt)）。
 - 关键结果：部分写入 → 503 且不激活（V2 `FAILED`、chunkCount=2/indexPoints=1、活动仍 V1）；陈旧 CAS → 409 `SUPERSEDED: 期望 generation=1，当前=2`；3 并发上传 → 版本 `[4,3,2,1]`、单 active、generation=4、同文档多 active=0；崩溃恢复 → `EMBEDDING`(0 点) → `INDEXED`(1 点)、generation+1、二次恢复 0 次；回滚补齐 0→1 点、generation=3、切后新写保留；对账 dryRun 只读、应用后修复、二次运行无新增、误清理有效 chunk=0；失败版本残留投影被清理；真实 MySQL 历史 `ready` → `UNVERIFIED` → 影子核对 → `INDEXED` 可检索。
 - 全部 H2 回归：`mvnw -B test` 319 项 0 失败 0 错误 12 条件跳过（[full-suite-summary.txt](evidence/s2-bc/full-suite-summary.txt)）。
 - 语义变化（有意）：失败尝试保留 `FAILED` 版本记录与失败文档行（可恢复/可审计），因此 `S0MinimalRepairTest` 的两处断言按新不变量更新（无 ready/active 版本、旧活动版本不变、旧向量不进入检索）。
@@ -1158,3 +1158,13 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 分支 `v1-s1-corpus-eval`，base/HEAD=`abf74714f8b7ef8def737ca77367437d5359dfa8`（S3-A 提交，父 `21376e6`）。
 - 本批改动：修改 4 个 main 类 + 2 个测试类 + `ProtocolBaselineRunTest`（`@Import`）+ 本台账；新增 4 个 main 类 + 3 个测试类 + 本报告。`ProtocolBaselineRunTest` 产物已恢复为 HEAD。
 - 状态：READY_TO_COMMIT。下一动作：显式 pathspec 暂存 → 核查 staged 清单/`diff --cached --check`/stat 与敏感内容 → 本地提交并核验 SHA（CP-041）→ 进入 S3-C；不 push/merge/deploy。
+
+<a id="cp-041"></a>
+## CP-041 V1-S3-B 本地提交核验
+
+- 真实提交：`55fa0eeadeb09945b0f727b9a3758c40446a2725`，父 `abf74714f8b7ef8def737ca77367437d5359dfa8`，分支 `v1-s1-corpus-eval`。
+- 文件范围：17 个（10 个修改 + 7 个新增），`+1214 / -34`；新增 4 个 main 类（`RrfFusion/Reranker/LocalLexicalReranker/QueryRewriter`）+ 3 个测试类 + S3-B 报告；`git diff --cached --check` 退出 0；敏感内容扫描（私钥/Bearer/sk-/`password=`）无命中；未用 `git add .`。
+- 已测源一致性：专项 52 项、`ProtocolBaselineRunTest`+`S3StructuralMappingTest` 3 项与全量 365 项（0 失败 0 错误 12 条件跳过）均在本提交内容上执行；`ProtocolBaselineRunTest` 产物已恢复为 HEAD 后再提交（S1 证据未被覆盖，质量指标与 HEAD 一致）。
+- 附带修正（纯文档链接，不改内容与判定）：`evidence/s3-a/report.md`、`evidence/s2-a/report.md`、`evidence/s2-bc/report.md` 指向设计冻结件的相对链接少一级目录（`../stages` → `../../stages`）；S2 证据日志链接后缀写错（`real-components-run.log` → `.txt`，见 CP-033 引用与 `evidence/s2-bc/report.md`）。修后对改动文档复查：相对链接与固定锚点全部解析。
+- 判定：S3-AC-02/03/04 仍为部分覆盖（真实 MySQL/Qdrant、语义型重排、消融归因待 S3-C）；S3-AC-05/06 未开始；默认值仍为 `legacy/dense/off/off`。
+- 下一动作：S3-C（评测扩展与真实组件：`S3RealComponentsIT`、真实多页 PDF 分页、Dev 消融 5 组 + F 组、冻结 manifest、Holdout 终评与 G1–G4 采用决定）；不 push/merge/deploy。

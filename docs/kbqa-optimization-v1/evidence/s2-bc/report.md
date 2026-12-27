@@ -11,9 +11,9 @@
 | 向量库 | 隔离 Qdrant（127.0.0.1:52392，tmpfs 存储，无卷），collection `s2_kb_chunks` / 缓存 `s2_kb_cache` |
 | 隔离方式 | 标签 `kbqa.s2.run`，容器名 `s2-<时间戳>-*`，`scripts/components.ps1` Create/Remove 均校验归属与挂载类型；不触碰既有容器/卷 |
 | 模型调用 | 无 LIVE：网关为固定答案替身，embedding 为确定性 64 维替身（只证明一致性与链路，不证明语义质量） |
-| 命令 | `mvnw -B test -Dtest=S2RealComponentsIT -Ds2.qdrant.port=… -Ds2.db.url=… -Ds2.evidence=…`（完整输出 [real-components-run.log](real-components-run.log)）；全量回归 `mvnw -B test`（[full-suite-summary.txt](full-suite-summary.txt)） |
+| 命令 | `mvnw -B test -Dtest=S2RealComponentsIT -Ds2.qdrant.port=… -Ds2.db.url=… -Ds2.evidence=…`（完整输出 [real-components-run.txt](real-components-run.txt)）；全量回归 `mvnw -B test`（[full-suite-summary.txt](full-suite-summary.txt)） |
 
-## 2. 实现要点（对照 [冻结设计](../stages/s2-version-consistency/design/document-version-state-machine.md)）
+## 2. 实现要点（对照 [冻结设计](../../stages/s2-version-consistency/design/document-version-state-machine.md)）
 
 - 状态机：`UPLOADING/PARSING/EMBEDDING/INDEXED/FAILED/UNVERIFIED` 取代 `ready/parsing`；`ACTIVE` 改为 `kb_document.active_version_id` 指针 + `active_generation`。
 - 三段式入库：意图事务（锁文档行、分配版本号、落 chunk、提交）→ 索引写入 + **计数/ID 集合核对** → CAS 激活（generation+1、镜像与 chunk 启用状态同步、旧向量清理、缓存失效）。

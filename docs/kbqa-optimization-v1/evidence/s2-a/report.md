@@ -1,6 +1,6 @@
 # S2-A 报告：协议冻结与失败反例（真实 MySQL + Qdrant）
 
-对应 [CP-031](../../ledger.md#cp-031)。本报告只交付 S2-A 的设计子断言与失败反例；S2-AC-01~06 均未在本批记 PASS。设计冻结见 [document-version-state-machine](../stages/s2-version-consistency/design/document-version-state-machine.md)。
+对应 [CP-031](../../ledger.md#cp-031)。本报告只交付 S2-A 的设计子断言与失败反例；S2-AC-01~06 均未在本批记 PASS。设计冻结见 [document-version-state-machine](../../stages/s2-version-consistency/design/document-version-state-machine.md)。
 
 ## 1. 环境与归属
 

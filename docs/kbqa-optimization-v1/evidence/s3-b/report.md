@@ -1,6 +1,6 @@
 # S3-B 报告：RRF 融合、有界重排与条件保持改写
 
-对应 [CP-040](../../ledger.md#cp-040)。实时成绩只写 [ledger](../../ledger.md)，本报告是行为证据入口。设计冻结见 [retrieval-pipeline-v2.md](../../stages/s3-retrieval/design/retrieval-pipeline-v2.md)（D-04，S3-A 冻结，本批不按结果改门）。
+对应 [CP-040](../../ledger.md#cp-040) / [CP-041](../../ledger.md#cp-041)。实时成绩只写 [ledger](../../ledger.md)，本报告是行为证据入口。设计冻结见 [retrieval-pipeline-v2.md](../../stages/s3-retrieval/design/retrieval-pipeline-v2.md)（D-04，S3-A 冻结，本批不按结果改门）。
 
 ## 1. 范围与交付
 
