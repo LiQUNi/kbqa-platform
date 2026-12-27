@@ -1,0 +1,15 @@
+{
+  "kind" : "s5-counterexamples-before",
+  "observations" : [ {
+    "case" : "denied-discover",
+    "canDiscover" : true
+  }, {
+    "case" : "public+denied",
+    "canRead" : true,
+    "canDiscover" : true
+  }, {
+    "case" : "unknown-document",
+    "exception" : "IllegalArgumentException",
+    "message" : "文档不存在: doc-missing"
+  } ]
+}

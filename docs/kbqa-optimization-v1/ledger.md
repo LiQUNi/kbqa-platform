@@ -1403,3 +1403,34 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 范围：评分器、2 个测试、质量报告/原始记录、claim 事实集两处标注修订、S4-C 证据、台账/README；S1 数据与 S3 证据零改动。
 - 门禁：显式 pathspec、`--check`、敏感扫描、提交后工作区干净。
 - 下一动作：S5-A（权限矩阵与直接 ID 反例）。
+
+<a id="cp-052"></a>
+## CP-052 V1-S5-A 完成：D-06 冻结与权限反例
+
+触发：S4-C 提交 `ddc6c0c` 后按 plan 进入 S5-A（授权同 CP-046，本地 commit）。
+开工现场：分支 `v1-s1-corpus-eval`；工作区干净。
+
+### 工作卡
+
+- 允许文件：`stages/s5-security/design/permission-matrix.md`、`src/test/java/com/kbqa/security/**`、`evidence/s5-a/**`、台账/README。
+- 排除：权限规则实现（S5-B）、审计/注入（S5-C）、在用库与容器、外部调用、push/merge/deploy。
+- 验收映射：S5-AC-01 设计 + 反例，不记 PASS。
+
+### 结果
+
+- 权限矩阵覆盖 `/api/kb/**`（18 条）、`/api/chat/**`、`/api/admin/**`、`/actuator/**`，并冻结 D-06-1～10。
+- 探针（3 项通过）实测：public+denied 可读、denied 可发现、未知 documentId 抛 `IllegalArgumentException`。
+- 命令：`.\mvnw.cmd -B -Dtest="S5PermissionCounterexampleProbeTest" "-Ds5.evidence=docs/kbqa-optimization-v1/evidence/s5-a" test` → **3 项通过**。
+- 证据：[S5-A 报告](evidence/s5-a/report.md)、[counterexamples-before.json](evidence/s5-a/counterexamples-before.json)。
+
+### 判定
+
+- S5-AC-01 设计/反例完成，不记 PASS；S5-AC-02/03 待 S5-B；04/05 待 S5-C。
+- 下一动作：本地提交 S5-A → S5-B。
+
+<a id="cp-053"></a>
+## CP-053 V1-S5-A 本地提交核验
+
+- 真实提交：`<提交后回填>`；父 `ddc6c0c`；分支 `v1-s1-corpus-eval`。
+- 门禁：显式 pathspec、`--check`、敏感扫描、提交后工作区干净。
+- 下一动作：S5-B。
