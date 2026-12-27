@@ -1,0 +1,582 @@
+# HELP application_ready_time_seconds Time taken for the application to be ready to service requests
+# TYPE application_ready_time_seconds gauge
+application_ready_time_seconds{main_application_class="com.kbqa.observability.S7ATraceObservabilityTest"} 45.826
+# HELP application_started_time_seconds Time taken to start the application
+# TYPE application_started_time_seconds gauge
+application_started_time_seconds{main_application_class="com.kbqa.observability.S7ATraceObservabilityTest"} 44.897
+# HELP disk_free_bytes Usable space for path
+# TYPE disk_free_bytes gauge
+disk_free_bytes{path="D:\\project\\ai-agent\\."} 4.40931569664E11
+# HELP disk_total_bytes Total space for path
+# TYPE disk_total_bytes gauge
+disk_total_bytes{path="D:\\project\\ai-agent\\."} 6.90082541568E11
+# HELP executor_active_threads The approximate number of threads that are actively executing tasks
+# TYPE executor_active_threads gauge
+executor_active_threads{name="applicationTaskExecutor"} 0.0
+executor_active_threads{name="taskScheduler"} 0.0
+# HELP executor_completed_tasks_total The approximate total number of tasks that have completed execution
+# TYPE executor_completed_tasks_total counter
+executor_completed_tasks_total{name="applicationTaskExecutor"} 0.0
+executor_completed_tasks_total{name="taskScheduler"} 1.0
+# HELP executor_pool_core_threads The core number of threads for the pool
+# TYPE executor_pool_core_threads gauge
+executor_pool_core_threads{name="applicationTaskExecutor"} 8.0
+executor_pool_core_threads{name="taskScheduler"} 1.0
+# HELP executor_pool_max_threads The maximum allowed number of threads in the pool
+# TYPE executor_pool_max_threads gauge
+executor_pool_max_threads{name="applicationTaskExecutor"} 2.147483647E9
+executor_pool_max_threads{name="taskScheduler"} 2.147483647E9
+# HELP executor_pool_size_threads The current number of threads in the pool
+# TYPE executor_pool_size_threads gauge
+executor_pool_size_threads{name="applicationTaskExecutor"} 0.0
+executor_pool_size_threads{name="taskScheduler"} 1.0
+# HELP executor_queue_remaining_tasks The number of additional elements that this queue can ideally accept without blocking
+# TYPE executor_queue_remaining_tasks gauge
+executor_queue_remaining_tasks{name="applicationTaskExecutor"} 2.147483647E9
+executor_queue_remaining_tasks{name="taskScheduler"} 2.147483647E9
+# HELP executor_queued_tasks The approximate number of tasks that are queued for execution
+# TYPE executor_queued_tasks gauge
+executor_queued_tasks{name="applicationTaskExecutor"} 0.0
+executor_queued_tasks{name="taskScheduler"} 1.0
+# HELP hikaricp_connections Total connections
+# TYPE hikaricp_connections gauge
+hikaricp_connections{pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_acquire_seconds Connection acquire time
+# TYPE hikaricp_connections_acquire_seconds summary
+hikaricp_connections_acquire_seconds_count{pool="HikariPool-1"} 30
+hikaricp_connections_acquire_seconds_sum{pool="HikariPool-1"} 2.565E-4
+# HELP hikaricp_connections_acquire_seconds_max Connection acquire time
+# TYPE hikaricp_connections_acquire_seconds_max gauge
+hikaricp_connections_acquire_seconds_max{pool="HikariPool-1"} 2.93E-5
+# HELP hikaricp_connections_active Active connections
+# TYPE hikaricp_connections_active gauge
+hikaricp_connections_active{pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_creation_seconds Connection creation time
+# TYPE hikaricp_connections_creation_seconds summary
+hikaricp_connections_creation_seconds_count{pool="HikariPool-1"} 0
+hikaricp_connections_creation_seconds_sum{pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_creation_seconds_max Connection creation time
+# TYPE hikaricp_connections_creation_seconds_max gauge
+hikaricp_connections_creation_seconds_max{pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_idle Idle connections
+# TYPE hikaricp_connections_idle gauge
+hikaricp_connections_idle{pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_max Max connections
+# TYPE hikaricp_connections_max gauge
+hikaricp_connections_max{pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_min Min connections
+# TYPE hikaricp_connections_min gauge
+hikaricp_connections_min{pool="HikariPool-1"} 10.0
+# HELP hikaricp_connections_pending Pending threads
+# TYPE hikaricp_connections_pending gauge
+hikaricp_connections_pending{pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_timeout_total Connection timeout total count
+# TYPE hikaricp_connections_timeout_total counter
+hikaricp_connections_timeout_total{pool="HikariPool-1"} 0.0
+# HELP hikaricp_connections_usage_seconds Connection usage time
+# TYPE hikaricp_connections_usage_seconds summary
+hikaricp_connections_usage_seconds_count{pool="HikariPool-1"} 30
+hikaricp_connections_usage_seconds_sum{pool="HikariPool-1"} 1.547
+# HELP hikaricp_connections_usage_seconds_max Connection usage time
+# TYPE hikaricp_connections_usage_seconds_max gauge
+hikaricp_connections_usage_seconds_max{pool="HikariPool-1"} 0.722
+# HELP http_server_requests_active_seconds
+# TYPE http_server_requests_active_seconds summary
+http_server_requests_active_seconds_count{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN"} 1
+http_server_requests_active_seconds_sum{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN"} 5.009177
+http_server_requests_active_seconds_count{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0
+http_server_requests_active_seconds_sum{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0.0
+# HELP http_server_requests_active_seconds_max
+# TYPE http_server_requests_active_seconds_max gauge
+http_server_requests_active_seconds_max{exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN"} 5.0091881
+http_server_requests_active_seconds_max{exception="none",method="POST",outcome="SUCCESS",status="200",uri="UNKNOWN"} 0.0
+# HELP http_server_requests_seconds
+# TYPE http_server_requests_seconds summary
+http_server_requests_seconds_count{error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/kb/spaces/{spaceId}/ask"} 1
+http_server_requests_seconds_sum{error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/kb/spaces/{spaceId}/ask"} 1.1850767
+# HELP http_server_requests_seconds_max
+# TYPE http_server_requests_seconds_max gauge
+http_server_requests_seconds_max{error="none",exception="none",method="POST",outcome="SUCCESS",status="200",uri="/api/kb/spaces/{spaceId}/ask"} 1.1850767
+# HELP jdbc_connections_active Current number of active connections that have been allocated from the data source.
+# TYPE jdbc_connections_active gauge
+jdbc_connections_active{name="dataSource"} 0.0
+# HELP jdbc_connections_idle Number of established but idle connections.
+# TYPE jdbc_connections_idle gauge
+jdbc_connections_idle{name="dataSource"} 10.0
+# HELP jdbc_connections_max Maximum number of active connections that can be allocated at the same time.
+# TYPE jdbc_connections_max gauge
+jdbc_connections_max{name="dataSource"} 10.0
+# HELP jdbc_connections_min Minimum number of idle connections in the pool.
+# TYPE jdbc_connections_min gauge
+jdbc_connections_min{name="dataSource"} 10.0
+# HELP jvm_info JVM version info
+# TYPE jvm_info gauge
+jvm_info{runtime="Java(TM) SE Runtime Environment",vendor="Oracle Corporation",version="21.0.11+9-LTS-211"} 1
+# HELP jvm_buffer_count_buffers An estimate of the number of buffers in the pool
+# TYPE jvm_buffer_count_buffers gauge
+jvm_buffer_count_buffers{id="direct"} 8.0
+jvm_buffer_count_buffers{id="mapped"} 0.0
+jvm_buffer_count_buffers{id="mapped - 'non-volatile memory'"} 0.0
+# HELP jvm_buffer_memory_used_bytes An estimate of the memory that the Java virtual machine is using for this buffer pool
+# TYPE jvm_buffer_memory_used_bytes gauge
+jvm_buffer_memory_used_bytes{id="direct"} 87811.0
+jvm_buffer_memory_used_bytes{id="mapped"} 0.0
+jvm_buffer_memory_used_bytes{id="mapped - 'non-volatile memory'"} 0.0
+# HELP jvm_buffer_total_capacity_bytes An estimate of the total capacity of the buffers in this pool
+# TYPE jvm_buffer_total_capacity_bytes gauge
+jvm_buffer_total_capacity_bytes{id="direct"} 87810.0
+jvm_buffer_total_capacity_bytes{id="mapped"} 0.0
+jvm_buffer_total_capacity_bytes{id="mapped - 'non-volatile memory'"} 0.0
+# HELP jvm_classes_loaded_classes The number of classes that are currently loaded in the Java virtual machine
+# TYPE jvm_classes_loaded_classes gauge
+jvm_classes_loaded_classes 24020.0
+# HELP jvm_classes_unloaded_classes_total The total number of classes unloaded since the Java virtual machine has started execution
+# TYPE jvm_classes_unloaded_classes_total counter
+jvm_classes_unloaded_classes_total 0.0
+# HELP jvm_compilation_time_ms_total The approximate accumulated elapsed time spent in compilation
+# TYPE jvm_compilation_time_ms_total counter
+jvm_compilation_time_ms_total{compiler="HotSpot 64-Bit Tiered Compilers"} 26824.0
+# HELP jvm_gc_concurrent_phase_time_seconds Time spent in concurrent phase
+# TYPE jvm_gc_concurrent_phase_time_seconds summary
+jvm_gc_concurrent_phase_time_seconds_count{action="end of concurrent GC pause",cause="No GC",gc="G1 Concurrent GC"} 2
+jvm_gc_concurrent_phase_time_seconds_sum{action="end of concurrent GC pause",cause="No GC",gc="G1 Concurrent GC"} 0.003
+# HELP jvm_gc_concurrent_phase_time_seconds_max Time spent in concurrent phase
+# TYPE jvm_gc_concurrent_phase_time_seconds_max gauge
+jvm_gc_concurrent_phase_time_seconds_max{action="end of concurrent GC pause",cause="No GC",gc="G1 Concurrent GC"} 0.003
+# HELP jvm_gc_live_data_size_bytes Size of long-lived heap memory pool after reclamation
+# TYPE jvm_gc_live_data_size_bytes gauge
+jvm_gc_live_data_size_bytes 0.0
+# HELP jvm_gc_max_data_size_bytes Max size of long-lived heap memory pool
+# TYPE jvm_gc_max_data_size_bytes gauge
+jvm_gc_max_data_size_bytes 4.102029312E9
+# HELP jvm_gc_memory_allocated_bytes_total Incremented for an increase in the size of the (young) heap memory pool after one GC to before the next
+# TYPE jvm_gc_memory_allocated_bytes_total counter
+jvm_gc_memory_allocated_bytes_total 1.2582912E8
+# HELP jvm_gc_memory_promoted_bytes_total Count of positive increases in the size of the old generation memory pool before GC to after GC
+# TYPE jvm_gc_memory_promoted_bytes_total counter
+jvm_gc_memory_promoted_bytes_total 2854136.0
+# HELP jvm_gc_overhead An approximation of the percent of CPU time used by GC activities over the last lookback period or since monitoring began, whichever is shorter, in the range [0..1]
+# TYPE jvm_gc_overhead gauge
+jvm_gc_overhead 0.002206297785836027
+# HELP jvm_gc_pause_seconds Time spent in GC pause
+# TYPE jvm_gc_pause_seconds summary
+jvm_gc_pause_seconds_count{action="end of minor GC",cause="G1 Evacuation Pause",gc="G1 Young Generation"} 3
+jvm_gc_pause_seconds_sum{action="end of minor GC",cause="G1 Evacuation Pause",gc="G1 Young Generation"} 0.01
+# HELP jvm_gc_pause_seconds_max Time spent in GC pause
+# TYPE jvm_gc_pause_seconds_max gauge
+jvm_gc_pause_seconds_max{action="end of minor GC",cause="G1 Evacuation Pause",gc="G1 Young Generation"} 0.004
+# HELP jvm_memory_committed_bytes The amount of memory in bytes that is committed for the Java virtual machine to use
+# TYPE jvm_memory_committed_bytes gauge
+jvm_memory_committed_bytes{area="heap",id="G1 Eden Space"} 4.6137344E7
+jvm_memory_committed_bytes{area="heap",id="G1 Old Gen"} 8.8080384E7
+jvm_memory_committed_bytes{area="heap",id="G1 Survivor Space"} 6291456.0
+jvm_memory_committed_bytes{area="nonheap",id="CodeHeap 'non-nmethods'"} 3997696.0
+jvm_memory_committed_bytes{area="nonheap",id="CodeHeap 'non-profiled nmethods'"} 8912896.0
+jvm_memory_committed_bytes{area="nonheap",id="CodeHeap 'profiled nmethods'"} 2.2085632E7
+jvm_memory_committed_bytes{area="nonheap",id="Compressed Class Space"} 1.6908288E7
+jvm_memory_committed_bytes{area="nonheap",id="Metaspace"} 1.21765888E8
+# HELP jvm_memory_max_bytes The maximum amount of memory in bytes that can be used for memory management
+# TYPE jvm_memory_max_bytes gauge
+jvm_memory_max_bytes{area="heap",id="G1 Eden Space"} -1.0
+jvm_memory_max_bytes{area="heap",id="G1 Old Gen"} 4.102029312E9
+jvm_memory_max_bytes{area="heap",id="G1 Survivor Space"} -1.0
+jvm_memory_max_bytes{area="nonheap",id="CodeHeap 'non-nmethods'"} 7667712.0
+jvm_memory_max_bytes{area="nonheap",id="CodeHeap 'non-profiled nmethods'"} 1.22028032E8
+jvm_memory_max_bytes{area="nonheap",id="CodeHeap 'profiled nmethods'"} 1.21962496E8
+jvm_memory_max_bytes{area="nonheap",id="Compressed Class Space"} 1.073741824E9
+jvm_memory_max_bytes{area="nonheap",id="Metaspace"} -1.0
+# HELP jvm_memory_usage_after_gc The percentage of long-lived heap pool used after the last GC event, in the range [0..1]
+# TYPE jvm_memory_usage_after_gc gauge
+jvm_memory_usage_after_gc{area="heap",pool="long-lived"} 0.01873942533153698
+# HELP jvm_memory_used_bytes The amount of used memory
+# TYPE jvm_memory_used_bytes gauge
+jvm_memory_used_bytes{area="heap",id="G1 Eden Space"} 2097152.0
+jvm_memory_used_bytes{area="heap",id="G1 Old Gen"} 7.6869672E7
+jvm_memory_used_bytes{area="heap",id="G1 Survivor Space"} 6161888.0
+jvm_memory_used_bytes{area="nonheap",id="CodeHeap 'non-nmethods'"} 3881984.0
+jvm_memory_used_bytes{area="nonheap",id="CodeHeap 'non-profiled nmethods'"} 8902016.0
+jvm_memory_used_bytes{area="nonheap",id="CodeHeap 'profiled nmethods'"} 2.2029184E7
+jvm_memory_used_bytes{area="nonheap",id="Compressed Class Space"} 1.6299392E7
+jvm_memory_used_bytes{area="nonheap",id="Metaspace"} 1.20411392E8
+# HELP jvm_threads_daemon_threads The current number of live daemon threads
+# TYPE jvm_threads_daemon_threads gauge
+jvm_threads_daemon_threads 28.0
+# HELP jvm_threads_live_threads The current number of live threads including both daemon and non-daemon threads
+# TYPE jvm_threads_live_threads gauge
+jvm_threads_live_threads 34.0
+# HELP jvm_threads_peak_threads The peak live thread count since the Java virtual machine started or peak was reset
+# TYPE jvm_threads_peak_threads gauge
+jvm_threads_peak_threads 34.0
+# HELP jvm_threads_started_threads_total The total number of application threads started in the JVM
+# TYPE jvm_threads_started_threads_total counter
+jvm_threads_started_threads_total 37.0
+# HELP jvm_threads_states_threads The current number of threads
+# TYPE jvm_threads_states_threads gauge
+jvm_threads_states_threads{state="blocked"} 0.0
+jvm_threads_states_threads{state="new"} 0.0
+jvm_threads_states_threads{state="runnable"} 10.0
+jvm_threads_states_threads{state="terminated"} 0.0
+jvm_threads_states_threads{state="timed-waiting"} 12.0
+jvm_threads_states_threads{state="waiting"} 12.0
+# HELP kb_index_job_total
+# TYPE kb_index_job_total counter
+kb_index_job_total{status="created"} 1.0
+kb_index_job_total{status="succeeded"} 1.0
+# HELP kbqa_citation_total
+# TYPE kbqa_citation_total counter
+kbqa_citation_total{validation="valid"} 1.0
+# HELP kbqa_request_total
+# TYPE kbqa_request_total counter
+kbqa_request_total{reason="NONE",status="ANSWERED"} 1.0
+# HELP kbqa_request_duration_seconds
+# TYPE kbqa_request_duration_seconds summary
+kbqa_request_duration_seconds_count{stage="citation"} 1
+kbqa_request_duration_seconds_sum{stage="citation"} 0.004
+kbqa_request_duration_seconds_count{stage="llm"} 1
+kbqa_request_duration_seconds_sum{stage="llm"} 0.587
+kbqa_request_duration_seconds_count{stage="prompt"} 1
+kbqa_request_duration_seconds_sum{stage="prompt"} 0.0
+kbqa_request_duration_seconds_count{stage="retrieval"} 1
+kbqa_request_duration_seconds_sum{stage="retrieval"} 0.037
+kbqa_request_duration_seconds_count{stage="rewrite"} 1
+kbqa_request_duration_seconds_sum{stage="rewrite"} 0.0
+kbqa_request_duration_seconds_count{stage="total"} 1
+kbqa_request_duration_seconds_sum{stage="total"} 0.67
+kbqa_request_duration_seconds_count{stage="trust"} 1
+kbqa_request_duration_seconds_sum{stage="trust"} 0.009
+# HELP kbqa_request_duration_seconds_max
+# TYPE kbqa_request_duration_seconds_max gauge
+kbqa_request_duration_seconds_max{stage="citation"} 0.004
+kbqa_request_duration_seconds_max{stage="llm"} 0.587
+kbqa_request_duration_seconds_max{stage="prompt"} 0.0
+kbqa_request_duration_seconds_max{stage="retrieval"} 0.037
+kbqa_request_duration_seconds_max{stage="rewrite"} 0.0
+kbqa_request_duration_seconds_max{stage="total"} 0.67
+kbqa_request_duration_seconds_max{stage="trust"} 0.009
+# HELP llm_call_total
+# TYPE llm_call_total counter
+llm_call_total{model="deepseek-v4-flash",outcome="SUCCESS",scene="KB_QA"} 1.0
+# HELP llm_call_duration_seconds
+# TYPE llm_call_duration_seconds summary
+llm_call_duration_seconds_count{model="deepseek-v4-flash",scene="KB_QA"} 1
+llm_call_duration_seconds_sum{model="deepseek-v4-flash",scene="KB_QA"} 0.569
+# HELP llm_call_duration_seconds_max
+# TYPE llm_call_duration_seconds_max gauge
+llm_call_duration_seconds_max{model="deepseek-v4-flash",scene="KB_QA"} 0.569
+# HELP llm_cost_micros_total
+# TYPE llm_cost_micros_total counter
+llm_cost_micros_total{model="deepseek-v4-flash",scene="KB_QA"} 440.0
+# HELP llm_token_total
+# TYPE llm_token_total counter
+llm_token_total{model="deepseek-v4-flash",type="completion"} 30.0
+llm_token_total{model="deepseek-v4-flash",type="prompt"} 100.0
+# HELP logback_events_total Number of log events that were enabled by the effective log level
+# TYPE logback_events_total counter
+logback_events_total{level="debug"} 0.0
+logback_events_total{level="error"} 0.0
+logback_events_total{level="info"} 19.0
+logback_events_total{level="trace"} 0.0
+logback_events_total{level="warn"} 0.0
+# HELP process_cpu_time_ns_total The "cpu time" used by the Java Virtual Machine process
+# TYPE process_cpu_time_ns_total counter
+process_cpu_time_ns_total 8.715625E10
+# HELP process_cpu_usage The "recent cpu usage" for the Java Virtual Machine process
+# TYPE process_cpu_usage gauge
+process_cpu_usage 0.07641553357034239
+# HELP process_start_time_seconds Start time of the process since unix epoch.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.798396143245E9
+# HELP process_uptime_seconds The uptime of the Java virtual machine
+# TYPE process_uptime_seconds gauge
+process_uptime_seconds 53.436
+# HELP semantic_cache_total
+# TYPE semantic_cache_total counter
+semantic_cache_total{result="skipped_sensitive"} 1.0
+# HELP spring_data_repository_invocations_seconds Duration of repository invocations
+# TYPE spring_data_repository_invocations_seconds summary
+spring_data_repository_invocations_seconds_count{exception="None",method="countByDocumentIdAndActiveTrue",repository="DocumentVersionRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="countByDocumentIdAndActiveTrue",repository="DocumentVersionRepository",state="SUCCESS"} 0.0256081
+spring_data_repository_invocations_seconds_count{exception="None",method="existsByConversationIdAndSpaceIdNot",repository="KbMessageRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="existsByConversationIdAndSpaceIdNot",repository="KbMessageRepository",state="SUCCESS"} 0.015166
+spring_data_repository_invocations_seconds_count{exception="None",method="existsByConversationIdAndUserIdNot",repository="KbMessageRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="existsByConversationIdAndUserIdNot",repository="KbMessageRepository",state="SUCCESS"} 0.0012213
+spring_data_repository_invocations_seconds_count{exception="None",method="existsByTraceIdAndAttemptNo",repository="LlmUsageRecordRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="existsByTraceIdAndAttemptNo",repository="LlmUsageRecordRepository",state="SUCCESS"} 0.0022028
+spring_data_repository_invocations_seconds_count{exception="None",method="findAll",repository="DocumentRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findAll",repository="DocumentRepository",state="SUCCESS"} 0.0010955
+spring_data_repository_invocations_seconds_count{exception="None",method="findAll",repository="DocumentVersionRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findAll",repository="DocumentVersionRepository",state="SUCCESS"} 0.4207626
+spring_data_repository_invocations_seconds_count{exception="None",method="findAll",repository="LlmUsageRecordRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findAll",repository="LlmUsageRecordRepository",state="SUCCESS"} 0.0015349
+spring_data_repository_invocations_seconds_count{exception="None",method="findAll",repository="ModelRouteConfigRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="findAll",repository="ModelRouteConfigRepository",state="SUCCESS"} 0.0086032
+spring_data_repository_invocations_seconds_count{exception="None",method="findByCreatedAtGreaterThanEqual",repository="LlmQuotaReservationRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="findByCreatedAtGreaterThanEqual",repository="LlmQuotaReservationRepository",state="SUCCESS"} 0.0023608
+spring_data_repository_invocations_seconds_count{exception="None",method="findByDocumentIdOrderByVersionNoDesc",repository="DocumentVersionRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="findByDocumentIdOrderByVersionNoDesc",repository="DocumentVersionRepository",state="SUCCESS"} 0.0041413
+spring_data_repository_invocations_seconds_count{exception="None",method="findById",repository="ChunkRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="findById",repository="ChunkRepository",state="SUCCESS"} 2.525E-4
+spring_data_repository_invocations_seconds_count{exception="None",method="findById",repository="DocumentRepository",state="SUCCESS"} 5
+spring_data_repository_invocations_seconds_sum{exception="None",method="findById",repository="DocumentRepository",state="SUCCESS"} 0.0030678
+spring_data_repository_invocations_seconds_count{exception="None",method="findById",repository="DocumentVersionRepository",state="SUCCESS"} 6
+spring_data_repository_invocations_seconds_sum{exception="None",method="findById",repository="DocumentVersionRepository",state="SUCCESS"} 0.003707
+spring_data_repository_invocations_seconds_count{exception="None",method="findById",repository="IndexJobRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="findById",repository="IndexJobRepository",state="SUCCESS"} 0.0284073
+spring_data_repository_invocations_seconds_count{exception="None",method="findById",repository="KnowledgeSpaceRepository",state="SUCCESS"} 3
+spring_data_repository_invocations_seconds_sum{exception="None",method="findById",repository="KnowledgeSpaceRepository",state="SUCCESS"} 0.0047009
+spring_data_repository_invocations_seconds_count{exception="None",method="findByIdForUpdate",repository="DocumentRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findByIdForUpdate",repository="DocumentRepository",state="SUCCESS"} 0.0066514
+spring_data_repository_invocations_seconds_count{exception="None",method="findByRouteKey",repository="ModelRouteConfigRepository",state="SUCCESS"} 4
+spring_data_repository_invocations_seconds_sum{exception="None",method="findByRouteKey",repository="ModelRouteConfigRepository",state="SUCCESS"} 0.0053707
+spring_data_repository_invocations_seconds_count{exception="None",method="findBySpaceId",repository="DocumentRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findBySpaceId",repository="DocumentRepository",state="SUCCESS"} 0.0016708
+spring_data_repository_invocations_seconds_count{exception="None",method="findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc",repository="KbMessageRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc",repository="KbMessageRepository",state="SUCCESS"} 0.0038234
+spring_data_repository_invocations_seconds_count{exception="None",method="findBySpaceIdAndEnabledTrue",repository="ChunkRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findBySpaceIdAndEnabledTrue",repository="ChunkRepository",state="SUCCESS"} 0.0041281
+spring_data_repository_invocations_seconds_count{exception="None",method="findBySpaceIdAndFilename",repository="DocumentRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findBySpaceIdAndFilename",repository="DocumentRepository",state="SUCCESS"} 0.0251439
+spring_data_repository_invocations_seconds_count{exception="None",method="findBySpaceIdAndUserId",repository="SpaceMemberRepository",state="SUCCESS"} 4
+spring_data_repository_invocations_seconds_sum{exception="None",method="findBySpaceIdAndUserId",repository="SpaceMemberRepository",state="SUCCESS"} 0.0118858
+spring_data_repository_invocations_seconds_count{exception="None",method="findByStatusAndExpiresAtBefore",repository="LlmQuotaReservationRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findByStatusAndExpiresAtBefore",repository="LlmQuotaReservationRepository",state="SUCCESS"} 0.0041415
+spring_data_repository_invocations_seconds_count{exception="None",method="findByStatusIn",repository="IndexJobRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findByStatusIn",repository="IndexJobRepository",state="SUCCESS"} 0.0879145
+spring_data_repository_invocations_seconds_count{exception="None",method="findByTemplateKeyOrderByVersionDesc",repository="PromptTemplateRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="findByTemplateKeyOrderByVersionDesc",repository="PromptTemplateRepository",state="SUCCESS"} 0.0130996
+spring_data_repository_invocations_seconds_count{exception="None",method="findByTraceId",repository="LlmQuotaReservationRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findByTraceId",repository="LlmQuotaReservationRepository",state="SUCCESS"} 0.0040186
+spring_data_repository_invocations_seconds_count{exception="None",method="findByVersionId",repository="ChunkRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="findByVersionId",repository="ChunkRepository",state="SUCCESS"} 0.002162
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="CitationRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="CitationRepository",state="SUCCESS"} 9.809E-4
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="DocumentRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="DocumentRepository",state="SUCCESS"} 0.0011084
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="DocumentVersionRepository",state="SUCCESS"} 4
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="DocumentVersionRepository",state="SUCCESS"} 0.0099658
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="IndexJobRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="IndexJobRepository",state="SUCCESS"} 2.479E-4
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="KbMessageRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="KbMessageRepository",state="SUCCESS"} 6.637E-4
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="KnowledgeSpaceRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="KnowledgeSpaceRepository",state="SUCCESS"} 4.815E-4
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="LlmQuotaReservationRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="LlmQuotaReservationRepository",state="SUCCESS"} 6.839E-4
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="LlmUsageRecordRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="LlmUsageRecordRepository",state="SUCCESS"} 5.033E-4
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="ModelRouteConfigRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="ModelRouteConfigRepository",state="SUCCESS"} 4.478E-4
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="PromptTemplateRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="PromptTemplateRepository",state="SUCCESS"} 0.096798
+spring_data_repository_invocations_seconds_count{exception="None",method="save",repository="SpaceMemberRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="save",repository="SpaceMemberRepository",state="SUCCESS"} 4.817E-4
+spring_data_repository_invocations_seconds_count{exception="None",method="saveAll",repository="ChunkRepository",state="SUCCESS"} 2
+spring_data_repository_invocations_seconds_sum{exception="None",method="saveAll",repository="ChunkRepository",state="SUCCESS"} 6.505E-4
+spring_data_repository_invocations_seconds_count{exception="None",method="saveAndFlush",repository="IndexJobRepository",state="SUCCESS"} 1
+spring_data_repository_invocations_seconds_sum{exception="None",method="saveAndFlush",repository="IndexJobRepository",state="SUCCESS"} 0.0016128
+# HELP spring_data_repository_invocations_seconds_max Duration of repository invocations
+# TYPE spring_data_repository_invocations_seconds_max gauge
+spring_data_repository_invocations_seconds_max{exception="None",method="countByDocumentIdAndActiveTrue",repository="DocumentVersionRepository",state="SUCCESS"} 0.0238421
+spring_data_repository_invocations_seconds_max{exception="None",method="existsByConversationIdAndSpaceIdNot",repository="KbMessageRepository",state="SUCCESS"} 0.015166
+spring_data_repository_invocations_seconds_max{exception="None",method="existsByConversationIdAndUserIdNot",repository="KbMessageRepository",state="SUCCESS"} 0.0012213
+spring_data_repository_invocations_seconds_max{exception="None",method="existsByTraceIdAndAttemptNo",repository="LlmUsageRecordRepository",state="SUCCESS"} 0.0022028
+spring_data_repository_invocations_seconds_max{exception="None",method="findAll",repository="DocumentRepository",state="SUCCESS"} 0.0010955
+spring_data_repository_invocations_seconds_max{exception="None",method="findAll",repository="DocumentVersionRepository",state="SUCCESS"} 0.4207626
+spring_data_repository_invocations_seconds_max{exception="None",method="findAll",repository="LlmUsageRecordRepository",state="SUCCESS"} 0.0015349
+spring_data_repository_invocations_seconds_max{exception="None",method="findAll",repository="ModelRouteConfigRepository",state="SUCCESS"} 0.0075222
+spring_data_repository_invocations_seconds_max{exception="None",method="findByCreatedAtGreaterThanEqual",repository="LlmQuotaReservationRepository",state="SUCCESS"} 0.0014924
+spring_data_repository_invocations_seconds_max{exception="None",method="findByDocumentIdOrderByVersionNoDesc",repository="DocumentVersionRepository",state="SUCCESS"} 0.0021524
+spring_data_repository_invocations_seconds_max{exception="None",method="findById",repository="ChunkRepository",state="SUCCESS"} 1.436E-4
+spring_data_repository_invocations_seconds_max{exception="None",method="findById",repository="DocumentRepository",state="SUCCESS"} 0.0016534
+spring_data_repository_invocations_seconds_max{exception="None",method="findById",repository="DocumentVersionRepository",state="SUCCESS"} 0.0014721
+spring_data_repository_invocations_seconds_max{exception="None",method="findById",repository="IndexJobRepository",state="SUCCESS"} 0.0273709
+spring_data_repository_invocations_seconds_max{exception="None",method="findById",repository="KnowledgeSpaceRepository",state="SUCCESS"} 0.0029447
+spring_data_repository_invocations_seconds_max{exception="None",method="findByIdForUpdate",repository="DocumentRepository",state="SUCCESS"} 0.0066514
+spring_data_repository_invocations_seconds_max{exception="None",method="findByRouteKey",repository="ModelRouteConfigRepository",state="SUCCESS"} 0.0016411
+spring_data_repository_invocations_seconds_max{exception="None",method="findBySpaceId",repository="DocumentRepository",state="SUCCESS"} 0.0016708
+spring_data_repository_invocations_seconds_max{exception="None",method="findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc",repository="KbMessageRepository",state="SUCCESS"} 0.0038234
+spring_data_repository_invocations_seconds_max{exception="None",method="findBySpaceIdAndEnabledTrue",repository="ChunkRepository",state="SUCCESS"} 0.0041281
+spring_data_repository_invocations_seconds_max{exception="None",method="findBySpaceIdAndFilename",repository="DocumentRepository",state="SUCCESS"} 0.0251439
+spring_data_repository_invocations_seconds_max{exception="None",method="findBySpaceIdAndUserId",repository="SpaceMemberRepository",state="SUCCESS"} 0.0071691
+spring_data_repository_invocations_seconds_max{exception="None",method="findByStatusAndExpiresAtBefore",repository="LlmQuotaReservationRepository",state="SUCCESS"} 0.0041415
+spring_data_repository_invocations_seconds_max{exception="None",method="findByStatusIn",repository="IndexJobRepository",state="SUCCESS"} 0.0879145
+spring_data_repository_invocations_seconds_max{exception="None",method="findByTemplateKeyOrderByVersionDesc",repository="PromptTemplateRepository",state="SUCCESS"} 0.0117608
+spring_data_repository_invocations_seconds_max{exception="None",method="findByTraceId",repository="LlmQuotaReservationRepository",state="SUCCESS"} 0.0040186
+spring_data_repository_invocations_seconds_max{exception="None",method="findByVersionId",repository="ChunkRepository",state="SUCCESS"} 0.002162
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="CitationRepository",state="SUCCESS"} 9.809E-4
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="DocumentRepository",state="SUCCESS"} 0.001019
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="DocumentVersionRepository",state="SUCCESS"} 0.0092364
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="IndexJobRepository",state="SUCCESS"} 1.561E-4
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="KbMessageRepository",state="SUCCESS"} 5.21E-4
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="KnowledgeSpaceRepository",state="SUCCESS"} 4.815E-4
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="LlmQuotaReservationRepository",state="SUCCESS"} 3.915E-4
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="LlmUsageRecordRepository",state="SUCCESS"} 5.033E-4
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="ModelRouteConfigRepository",state="SUCCESS"} 2.987E-4
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="PromptTemplateRepository",state="SUCCESS"} 0.0966125
+spring_data_repository_invocations_seconds_max{exception="None",method="save",repository="SpaceMemberRepository",state="SUCCESS"} 4.817E-4
+spring_data_repository_invocations_seconds_max{exception="None",method="saveAll",repository="ChunkRepository",state="SUCCESS"} 5.629E-4
+spring_data_repository_invocations_seconds_max{exception="None",method="saveAndFlush",repository="IndexJobRepository",state="SUCCESS"} 0.0016128
+# HELP spring_security_authorizations_active_seconds
+# TYPE spring_security_authorizations_active_seconds summary
+spring_security_authorizations_active_seconds_count{spring_security_authentication_type="n/a",spring_security_authorization_decision="unknown",spring_security_object="request"} 0
+spring_security_authorizations_active_seconds_sum{spring_security_authentication_type="n/a",spring_security_authorization_decision="unknown",spring_security_object="request"} 0.0
+# HELP spring_security_authorizations_active_seconds_max
+# TYPE spring_security_authorizations_active_seconds_max gauge
+spring_security_authorizations_active_seconds_max{spring_security_authentication_type="n/a",spring_security_authorization_decision="unknown",spring_security_object="request"} 0.0
+# HELP spring_security_authorizations_seconds
+# TYPE spring_security_authorizations_seconds summary
+spring_security_authorizations_seconds_count{error="none",spring_security_authentication_type="UsernamePasswordAuthenticationToken",spring_security_authorization_decision="true",spring_security_object="request"} 2
+spring_security_authorizations_seconds_sum{error="none",spring_security_authentication_type="UsernamePasswordAuthenticationToken",spring_security_authorization_decision="true",spring_security_object="request"} 0.0025044
+# HELP spring_security_authorizations_seconds_max
+# TYPE spring_security_authorizations_seconds_max gauge
+spring_security_authorizations_seconds_max{error="none",spring_security_authentication_type="UsernamePasswordAuthenticationToken",spring_security_authorization_decision="true",spring_security_object="request"} 0.0013691
+# HELP spring_security_filterchains_JwtAuthFilter_after_total
+# TYPE spring_security_filterchains_JwtAuthFilter_after_total counter
+spring_security_filterchains_JwtAuthFilter_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_JwtAuthFilter_before_total
+# TYPE spring_security_filterchains_JwtAuthFilter_before_total counter
+spring_security_filterchains_JwtAuthFilter_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_access_exceptions_after_total
+# TYPE spring_security_filterchains_access_exceptions_after_total counter
+spring_security_filterchains_access_exceptions_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_access_exceptions_before_total
+# TYPE spring_security_filterchains_access_exceptions_before_total counter
+spring_security_filterchains_access_exceptions_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_active_seconds
+# TYPE spring_security_filterchains_active_seconds summary
+spring_security_filterchains_active_seconds_count{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0
+spring_security_filterchains_active_seconds_sum{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0.0
+spring_security_filterchains_active_seconds_count{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0
+spring_security_filterchains_active_seconds_sum{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0.0
+# HELP spring_security_filterchains_active_seconds_max
+# TYPE spring_security_filterchains_active_seconds_max gauge
+spring_security_filterchains_active_seconds_max{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0.0
+spring_security_filterchains_active_seconds_max{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 0.0
+# HELP spring_security_filterchains_authentication_anonymous_after_total
+# TYPE spring_security_filterchains_authentication_anonymous_after_total counter
+spring_security_filterchains_authentication_anonymous_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_authentication_anonymous_before_total
+# TYPE spring_security_filterchains_authentication_anonymous_before_total counter
+spring_security_filterchains_authentication_anonymous_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_authorization_after_total
+# TYPE spring_security_filterchains_authorization_after_total counter
+spring_security_filterchains_authorization_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_authorization_before_total
+# TYPE spring_security_filterchains_authorization_before_total counter
+spring_security_filterchains_authorization_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_context_async_after_total
+# TYPE spring_security_filterchains_context_async_after_total counter
+spring_security_filterchains_context_async_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_context_async_before_total
+# TYPE spring_security_filterchains_context_async_before_total counter
+spring_security_filterchains_context_async_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_context_holder_after_total
+# TYPE spring_security_filterchains_context_holder_after_total counter
+spring_security_filterchains_context_holder_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_context_holder_before_total
+# TYPE spring_security_filterchains_context_holder_before_total counter
+spring_security_filterchains_context_holder_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_context_servlet_after_total
+# TYPE spring_security_filterchains_context_servlet_after_total counter
+spring_security_filterchains_context_servlet_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_context_servlet_before_total
+# TYPE spring_security_filterchains_context_servlet_before_total counter
+spring_security_filterchains_context_servlet_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_cors_after_total
+# TYPE spring_security_filterchains_cors_after_total counter
+spring_security_filterchains_cors_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_cors_before_total
+# TYPE spring_security_filterchains_cors_before_total counter
+spring_security_filterchains_cors_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_header_after_total
+# TYPE spring_security_filterchains_header_after_total counter
+spring_security_filterchains_header_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_header_before_total
+# TYPE spring_security_filterchains_header_before_total counter
+spring_security_filterchains_header_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_logout_after_total
+# TYPE spring_security_filterchains_logout_after_total counter
+spring_security_filterchains_logout_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_logout_before_total
+# TYPE spring_security_filterchains_logout_before_total counter
+spring_security_filterchains_logout_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_requestcache_after_total
+# TYPE spring_security_filterchains_requestcache_after_total counter
+spring_security_filterchains_requestcache_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_requestcache_before_total
+# TYPE spring_security_filterchains_requestcache_before_total counter
+spring_security_filterchains_requestcache_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_seconds
+# TYPE spring_security_filterchains_seconds summary
+spring_security_filterchains_seconds_count{error="none",security_security_reached_filter_section="after",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="DisableEncodeUrlFilter"} 1
+spring_security_filterchains_seconds_sum{error="none",security_security_reached_filter_section="after",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="DisableEncodeUrlFilter"} 5.476E-4
+spring_security_filterchains_seconds_count{error="none",security_security_reached_filter_section="before",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="AuthorizationFilter"} 2
+spring_security_filterchains_seconds_sum{error="none",security_security_reached_filter_section="before",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="AuthorizationFilter"} 0.2331723
+# HELP spring_security_filterchains_seconds_max
+# TYPE spring_security_filterchains_seconds_max gauge
+spring_security_filterchains_seconds_max{error="none",security_security_reached_filter_section="after",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="DisableEncodeUrlFilter"} 5.476E-4
+spring_security_filterchains_seconds_max{error="none",security_security_reached_filter_section="before",spring_security_filterchain_position="13",spring_security_filterchain_size="13",spring_security_reached_filter_name="AuthorizationFilter"} 0.2303401
+# HELP spring_security_filterchains_session_management_after_total
+# TYPE spring_security_filterchains_session_management_after_total counter
+spring_security_filterchains_session_management_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_session_management_before_total
+# TYPE spring_security_filterchains_session_management_before_total counter
+spring_security_filterchains_session_management_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_filterchains_session_urlencoding_after_total
+# TYPE spring_security_filterchains_session_urlencoding_after_total counter
+spring_security_filterchains_session_urlencoding_after_total{security_security_reached_filter_section="after",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 1.0
+# HELP spring_security_filterchains_session_urlencoding_before_total
+# TYPE spring_security_filterchains_session_urlencoding_before_total counter
+spring_security_filterchains_session_urlencoding_before_total{security_security_reached_filter_section="before",spring_security_filterchain_position="0",spring_security_filterchain_size="0",spring_security_reached_filter_name="none"} 2.0
+# HELP spring_security_http_secured_requests_active_seconds
+# TYPE spring_security_http_secured_requests_active_seconds summary
+spring_security_http_secured_requests_active_seconds_count 1
+spring_security_http_secured_requests_active_seconds_sum 5.0002053
+# HELP spring_security_http_secured_requests_active_seconds_max
+# TYPE spring_security_http_secured_requests_active_seconds_max gauge
+spring_security_http_secured_requests_active_seconds_max 5.0002067
+# HELP spring_security_http_secured_requests_seconds
+# TYPE spring_security_http_secured_requests_seconds summary
+spring_security_http_secured_requests_seconds_count{error="none"} 1
+spring_security_http_secured_requests_seconds_sum{error="none"} 0.8805483
+# HELP spring_security_http_secured_requests_seconds_max
+# TYPE spring_security_http_secured_requests_seconds_max gauge
+spring_security_http_secured_requests_seconds_max{error="none"} 0.8805483
+# HELP system_cpu_count The number of processors available to the Java virtual machine
+# TYPE system_cpu_count gauge
+system_cpu_count 16.0
+# HELP system_cpu_usage The "recent cpu usage" of the system the application is running in
+# TYPE system_cpu_usage gauge
+system_cpu_usage 0.0
+# HELP tasks_scheduled_execution_active_seconds
+# TYPE tasks_scheduled_execution_active_seconds summary
+tasks_scheduled_execution_active_seconds_count{code_function="cleanupRateLimitBuckets",code_namespace="com.kbqa.config.SecurityConfig",exception="none",outcome="UNKNOWN"} 0
+tasks_scheduled_execution_active_seconds_sum{code_function="cleanupRateLimitBuckets",code_namespace="com.kbqa.config.SecurityConfig",exception="none",outcome="UNKNOWN"} 0.0
+# HELP tasks_scheduled_execution_active_seconds_max
+# TYPE tasks_scheduled_execution_active_seconds_max gauge
+tasks_scheduled_execution_active_seconds_max{code_function="cleanupRateLimitBuckets",code_namespace="com.kbqa.config.SecurityConfig",exception="none",outcome="UNKNOWN"} 0.0
+# HELP tasks_scheduled_execution_seconds
+# TYPE tasks_scheduled_execution_seconds summary
+tasks_scheduled_execution_seconds_count{code_function="cleanupRateLimitBuckets",code_namespace="com.kbqa.config.SecurityConfig",error="none",exception="none",outcome="SUCCESS"} 1
+tasks_scheduled_execution_seconds_sum{code_function="cleanupRateLimitBuckets",code_namespace="com.kbqa.config.SecurityConfig",error="none",exception="none",outcome="SUCCESS"} 0.0078283
+# HELP tasks_scheduled_execution_seconds_max
+# TYPE tasks_scheduled_execution_seconds_max gauge
+tasks_scheduled_execution_seconds_max{code_function="cleanupRateLimitBuckets",code_namespace="com.kbqa.config.SecurityConfig",error="none",exception="none",outcome="SUCCESS"} 0.0078283
+# HELP tomcat_sessions_active_current_sessions
+# TYPE tomcat_sessions_active_current_sessions gauge
+tomcat_sessions_active_current_sessions 0.0
+# HELP tomcat_sessions_active_max_sessions
+# TYPE tomcat_sessions_active_max_sessions gauge
+tomcat_sessions_active_max_sessions 0.0
+# HELP tomcat_sessions_alive_max_seconds
+# TYPE tomcat_sessions_alive_max_seconds gauge
+tomcat_sessions_alive_max_seconds 0.0
+# HELP tomcat_sessions_created_sessions_total
+# TYPE tomcat_sessions_created_sessions_total counter
+tomcat_sessions_created_sessions_total 0.0
+# HELP tomcat_sessions_expired_sessions_total
+# TYPE tomcat_sessions_expired_sessions_total counter
+tomcat_sessions_expired_sessions_total 0.0
+# HELP tomcat_sessions_rejected_sessions_total
+# TYPE tomcat_sessions_rejected_sessions_total counter
+tomcat_sessions_rejected_sessions_total 0.0

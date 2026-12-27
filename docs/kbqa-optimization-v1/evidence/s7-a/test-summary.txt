@@ -1,0 +1,5 @@
+# S7-A 观测测试运行汇总（.\mvnw.cmd -B -Dtest=S7ATraceObservabilityTest -Ds7.a.out=... test）
+
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 56.84 s -- in com.kbqa.observability.S7ATraceObservabilityTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

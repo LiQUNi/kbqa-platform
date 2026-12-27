@@ -1720,3 +1720,55 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 全量回归（无 LIVE）：**465 项 0 失败 0 错误 14 跳过**（新增 LIVE 项默认跳过，不记通过；`eval/**` 已恢复），见 [S6-D 报告](evidence/s6-ac06/report.md) 与 [full-suite.txt](evidence/s6-ac06/full-suite.txt)。
 - 现场：分支 `v1-s1-corpus-eval`，base `8e5015f`；本轮 LIVE 真实花费 0.655591 元（新预算余约 4.34 元）；未 push/merge/tag/deploy。
 - 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 核查 staged 清单/`--check`/stat 与敏感内容 → 本地提交并核验 SHA → 进入 S7（先重读 S7 文档并冻结 D-08）；S7 完整通过后自动进入 S8，若 S7 有必选未通过则停在该阶段并登记阻塞。
+
+<a id="cp-067"></a>
+## CP-067 V1-S6-D 本地提交核验与进入 S7 起点
+
+- 真实提交：`60eb0e6`；父 `8e5015f`；分支 `v1-s1-corpus-eval`。
+- 范围（13 文件，+1034/−3）：S6 证据目录 8 个文件（报告/样本/双侧逐题/汇总/原始运行日志/冒烟汇总/全量回归）、`S6DegradeQualityLiveTest`、`application.yml` 单价、D-07 §12、台账与 README 锚点。
+- 门禁：显式 pathspec；staged 清单与预期一致；`git diff --cached --check` 无输出；敏感扫描仅命中 `${DEEPSEEK_API_KEY:}` 占位与测试用假 key 名，无真实凭据；`eval/**` 零改动。
+- 现场：HEAD `60eb0e6`；未 push/merge/tag/deploy；S6 阶段必选断言全部通过；本轮 LIVE 真实花费 0.655591 元（新增 5 元预算余约 4.34 元）；S4-AC-05 人工抽检仍待用户确认。
+- 下一动作：进入 S7（授权：“S7完整完成后自动进入S8”）：先重读 S7 intent/spec/plan，冻结 D-08；本检查点与 README 锚点随 S7-A 文档/批次提交入库（不 amend）。若 S7 出现必选失败/外部依赖未满足（如分支保护或 S4-AC-05 导致 S7-AC-06 不满足），停在该阶段登记阻塞，不自行进入 S8。
+
+<a id="cp-068"></a>
+## CP-068 V1-S7-A 完成：Trace/指标接线、观测文档与 D-08 冻结（含 CP-067 文档入库）
+
+触发：CP-067 后按用户授权进入 S7；重读 `stages/s7-performance-ci/{intent,spec,plan}.md`，S7-A 范围为接线 requestId/trace/指标、观测文档、冻结 D-08 与隔离计划；不跑负载/LIVE（S7-B/C）。
+
+### 工作卡
+
+- 允许文件：新增 `observability/{TraceIds,RequestTraceFilter,QaTraceRecorder}`、`S7ATraceObservabilityTest`、`stages/s7-performance-ci/{observability/trace-schema.md,observability/dashboard-guide.md,performance/load-test-plan.md}`、`evidence/s7-a/**`、台账与 README 锚点（含 CP-067）。
+- 白名单外必要修复：`kb/KbQaService`+`kb/KbQaController`（阶段 trace/queryId/requestId 响应字段；保留旧 9 参构造不改 7 处既有单测）、`gateway/ModelGatewayImpl`（traceId 前缀关联 requestId、日志脱敏、`semantic_cache_total`）、`kb/IndexJobService`（`kb_index_job_total`）、`application.yml`（显式开启 Prometheus export）。
+- 排除：改 S4/S5/S6 业务规则、负载/LIVE、Grafana/告警运行、push/merge/tag/deploy、在用库/卷。
+
+### D-08 冻结摘要（测量前，详见 load-test-plan.md）
+
+- 机器：AMD Ryzen 7 8845HS（8C/16T），15.28 GB 内存，Win11 中文，JDK 21.0.11，Spring Boot 3.4.4，单实例；每轮独立进程/独立 `18xxx` 端口/H2 内存库/内存向量库，不触碰现有 compose/MySQL/Qdrant/Redis。
+- 数据：冻结 S1 模拟语料 corpus-manifest 的 16 篇（无真实/客户数据）；固定 10 题（dev.jsonl 可答，LIVE 取前 5 题）；chunk 数/manifest hash 每轮写入 manifest，不一致作废。
+- 条件：stub（主证据，本地 loopback OpenAI 兼容 stub，零费用）与 LIVE（仅已批准 DeepSeek 主备链，单独报告）；`chunking=legacy`、`retrieval=hybrid`、`rerank=off`、`topK=5`、cache 关闭、Prompt 内置版本、temperature=0。
+- 负载：k6 v0.54.0（GitHub release，不提交二进制）；场景 R（检索 only）与 S（ask stub）；并发 1/5/10；预热 2s + 稳态 20s；3 轮/档位；冷=第 1 轮、热=第 2/3 轮（缓存关闭，无 cache-hit 热度）。
+- 分位：nearest-rank `ceil(p*n)`；失败/超时入分母，不静默丢弃；样本 <20 处注明。
+- 阈值：stub 错误率 ≤1%，R 档 P95/P99 为 300/600、600/1200、1200/2400 ms；S 档为 1000/2000、2000/4000、4000/8000 ms；OOM/进程退出判失败。
+- LIVE：5 题×1 轮 + 1 预热丢弃，1 VU 串行；预算 ≤1.00 元（来自新增 5 元余额 ~4.34 元，安全线 0.80 元、单请求 ≤0.20 元，不混旧账）；错误率 ≤20%；延迟无硬 SLO 只报告 P50/P95（n 小）、Token/费用/状态。
+
+### 实现与实测
+
+- HTTP 过滤：校验/生成 `X-Request-Id`（`^[A-Za-z0-9._:-]{1,64}$`），MDC `traceId` 串联日志/审计/网关；响应头回写；结束时输出脱敏访问日志（method/路由模板/status/耗时/异常类名），不含原始路径 ID/问题/答案/凭据；异常不阻断业务。
+- Trace/指标：`qa_trace` 单行包含 requestId/queryId/messageId、脱敏 user/space/conversation、status/reason、rewrite/检索模式/rerank/chunking、候选 chunkId/versionId/documentId/validation/failureCode、Prompt key/version、模型/路由/缓存/token/成本、7 段耗时、引用与 claim 汇总；指标 `kbqa_request_total{status,reason}`、`kbqa_request_duration{stage}`、`kbqa_citation_total{validation}`、`kbqa_claim_total{support}`、`semantic_cache_total{result}`、`kb_index_job_total{status}`；网关 `traceId` 前缀 `<requestId>:llm-<8hex>`。
+- 测试：`S7ATraceObservabilityTest`（真实 HTTP+安全过滤+全链路+本地 OpenAI stub）**2/2 通过**：requestId/queryId/用量/审计/trace 串联；日志与指标无原始 ID/问题/答案/Key/JWT；非法头被替换；Prometheus 200 且自定义指标齐全；`costUnknown=false`。
+- 实测发现并修复：Boot 3.4.4 未显式开启时仅 `SimpleMeterRegistry`，`/actuator/prometheus` 404；已加 `management.prometheus.metrics.export.enabled=true` 并在测试断言 `PrometheusMeterRegistry`。
+- 实测发现（未改业务，登记待评估）：网关 `usableCache` 对 KB_QA 检查的是拼接后 `userPrompt`（含资料边界“不得…”），`CacheSensitivity.NEGATION` 恒命中，缓存指标为 `skipped_sensitive` 而非 hit/miss；缓存默认关闭故现网无影响，但若未来启用 Qdrant 缓存 KB_QA 实际不会命中。
+- 文档：`trace-schema.md`（字段/隐私/限制）、`dashboard-guide.md`（抓取前提、PromQL 面板、故障演示步骤）、`load-test-plan.md`（D-08 全文）。
+- 全量回归：**467 项，0 失败，0 错误，14 跳过**（LIVE-only 跳过不记通过；`eval/**` 已恢复零改动）。
+
+### 判定与现场
+
+| 断言 | 本批判定 |
+|---|---|
+| S7-AC-01 Trace 可关联 | PASS |
+| S7-AC-02 指标看板可解释 | 部分（Prometheus 抓取/指标实测；Grafana 查询与故障演示待 S7-B/C） |
+| S7-AC-03 协议与隔离可重跑 | 部分（D-08 已冻结；k6 脚本与两轮 manifest 复用待 S7-B） |
+| S7-AC-04/05/06 | 未开始（S7-B/C；AC-05 外部分支保护无远端授权；AC-06 依赖 S0–S7 全通过且 S4-AC-05 人工项待用户确认） |
+
+- 现场：分支 `v1-s1-corpus-eval`，base `60eb0e6`；LIVE 调用 0 次/费用 0 元；未 push/merge/tag/deploy。
+- 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → 核查 → 本地提交并核验 SHA → 进入 S7-B（编写 k6/seed/stub 脚本，按 D-08 跑 stub 全档位与 LIVE 小样本，生成 manifest、原始样本与性能报告）；若任一必选失败或外部依赖不满足，停在该阶段登记阻塞，不进入 S8。

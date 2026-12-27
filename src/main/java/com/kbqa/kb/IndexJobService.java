@@ -2,8 +2,11 @@ package com.kbqa.kb;
 
 import com.kbqa.kb.entity.IndexJob;
 import com.kbqa.kb.repository.IndexJobRepository;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -26,9 +29,31 @@ public class IndexJobService {
     private static final Logger log = LoggerFactory.getLogger(IndexJobService.class);
 
     private final IndexJobRepository repository;
+    private final ObjectProvider<MeterRegistry> meterProvider;
+
+    @Autowired
+    public IndexJobService(IndexJobRepository repository, ObjectProvider<MeterRegistry> meterProvider) {
+        this.repository = repository;
+        this.meterProvider = meterProvider;
+    }
 
     public IndexJobService(IndexJobRepository repository) {
-        this.repository = repository;
+        this(repository, null);
+    }
+
+    /** S7-A：索引任务状态计数（仅有限枚举标签 status=created/succeeded/failed/retry）。 */
+    private void countIndexJob(String status) {
+        if (meterProvider == null) {
+            return;
+        }
+        try {
+            MeterRegistry registry = meterProvider.getIfAvailable();
+            if (registry != null) {
+                registry.counter("kb_index_job_total", "status", status).increment();
+            }
+        } catch (RuntimeException ignored) {
+            // 指标失败不影响索引任务
+        }
     }
 
     public Optional<IndexJob> findByIdempotencyKey(String key) {
@@ -43,7 +68,9 @@ public class IndexJobService {
         job.setStatus(IndexJob.RUNNING);
         job.setAttempts(1);
         try {
-            return repository.saveAndFlush(job);
+            IndexJob saved = repository.saveAndFlush(job);
+            countIndexJob("created");
+            return saved;
         } catch (org.springframework.dao.DataIntegrityViolationException duplicateKey) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "同一幂等键的索引任务已存在");
         }
@@ -67,6 +94,7 @@ public class IndexJobService {
             job.setUpdatedAt(Instant.now());
             job.setFinishedAt(Instant.now());
             repository.save(job);
+            countIndexJob("succeeded");
         });
     }
 
@@ -78,6 +106,7 @@ public class IndexJobService {
             job.setUpdatedAt(Instant.now());
             job.setFinishedAt(Instant.now());
             repository.save(job);
+            countIndexJob("failed");
             log.warn("索引任务 {} 失败：{}", jobId, job.getLastError());
         });
     }
@@ -88,6 +117,7 @@ public class IndexJobService {
             job.setAttempts(job.getAttempts() + 1);
             job.setUpdatedAt(Instant.now());
             repository.save(job);
+            countIndexJob("retry");
         });
     }
 

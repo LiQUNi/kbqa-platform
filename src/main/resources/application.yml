@@ -97,6 +97,12 @@ spring:
 
 # B8: Actuator — restrict details, minimize exposure
 management:
+  # S7-A 实测：Boot 3.4.4 下未显式开启时只装配 SimpleMeterRegistry，/actuator/prometheus 不存在；
+  # 显式开启后才装配 PrometheusMeterRegistry 并暴露抓取端点。
+  prometheus:
+    metrics:
+      export:
+        enabled: ${PROMETHEUS_METRICS_EXPORT_ENABLED:true}
   endpoints:
     web:
       exposure:

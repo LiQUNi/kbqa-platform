@@ -3,9 +3,11 @@ package com.kbqa.gateway;
 import com.kbqa.config.ChatModelFactory;
 import com.kbqa.config.ModelRegistry;
 import com.kbqa.gateway.entity.LlmUsageRecord;
+import com.kbqa.observability.TraceIds;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.metadata.Usage;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -111,7 +113,7 @@ public class ModelGatewayImpl implements ModelGateway {
     @Override
     public GatewayResponse call(GatewayRequest request) {
         long start = System.currentTimeMillis();
-        String traceId = UUID.randomUUID().toString();
+        String traceId = newTraceId();
 
         if (!properties.isEnabled()) {
             return bypassCall(request, start);
@@ -130,7 +132,8 @@ public class ModelGatewayImpl implements ModelGateway {
                 if (hit.isPresent()) {
                     SemanticCache.CachedAnswer cached = hit.get();
                     long latency = System.currentTimeMillis() - start;
-                    log.info("语义缓存命中：space={}, model={}", request.spaceId(), cached.modelId());
+                    recordCacheMetric("hit");
+                    log.info("语义缓存命中：space={}, model={}", TraceIds.maskId(request.spaceId()), cached.modelId());
                     recordUsage(request, traceId, cached.modelId(), GatewayResponse.ROUTE_CACHE, true,
                             TokenUsage.empty(), 0, latency, OUTCOME_SUCCESS, null);
                     recordMetrics(cached.modelId(), request.scene(), OUTCOME_SUCCESS, 0, 0, 0L, latency, false);
@@ -138,8 +141,10 @@ public class ModelGatewayImpl implements ModelGateway {
                             true, TokenUsage.SOURCE_ESTIMATED, 0, 0, 0L, latency,
                             cached.promptKey(), cached.promptVersion());
                 }
+                recordCacheMetric("miss");
             } catch (Exception e) {
                 // 缓存只是加速手段，坏了不能影响正常问答
+                recordCacheMetric("error");
                 log.warn("语义缓存查询失败（忽略，继续正常调用）：{}", e.toString());
             }
         }
@@ -238,7 +243,7 @@ public class ModelGatewayImpl implements ModelGateway {
     @Override
     public <T> T callEntity(GatewayRequest request, Class<T> responseType) {
         long start = System.currentTimeMillis();
-        String traceId = UUID.randomUUID().toString();
+        String traceId = newTraceId();
         List<String> candidates = resolveCandidates(request);
 
         if (!properties.isEnabled()) {
@@ -317,7 +322,7 @@ public class ModelGatewayImpl implements ModelGateway {
     @Override
     public Flux<String> stream(GatewayRequest request) {
         long start = System.currentTimeMillis();
-        String traceId = UUID.randomUUID().toString();
+        String traceId = newTraceId();
         List<String> candidates = resolveCandidates(request);
         ChatClient client = resolveClient(request);
 
@@ -595,10 +600,36 @@ public class ModelGatewayImpl implements ModelGateway {
         // 金额/日期/否定/时效词：这类问题换一种问法答案就可能变，宁可少缓存
         String sensitive = CacheSensitivity.sensitiveReason(request.userPrompt());
         if (sensitive != null) {
-            log.debug("问题含敏感条件（{}），跳过语义缓存：space={}", sensitive, request.spaceId());
+            recordCacheMetric("skipped_sensitive");
+            log.debug("问题含敏感条件（{}），跳过语义缓存：space={}", sensitive, TraceIds.maskId(request.spaceId()));
             return null;
         }
         return cacheProvider.getIfAvailable();
+    }
+
+    /** S7-A：缓存命中/未命中/异常/敏感跳过计数；tag 只用有限枚举。 */
+    private void recordCacheMetric(String result) {
+        if (!properties.isMetricsEnabled()) {
+            return;
+        }
+        MeterRegistry registry = meterRegistryProvider.getIfAvailable();
+        if (registry == null) {
+            return;
+        }
+        try {
+            registry.counter("semantic_cache_total", "result", result).increment();
+        } catch (Exception e) {
+            log.debug("缓存指标上报失败（忽略）：{}", e.toString());
+        }
+    }
+
+    /** 与 HTTP/服务 requestId 关联：有 MDC 时前缀复用，保证同请求用量可追到 trace；无则保持 UUID。 */
+    private static String newTraceId() {
+        String requestId = TraceIds.sanitizeRequestId(MDC.get(TraceIds.MDC_TRACE_ID));
+        if (requestId == null) {
+            return UUID.randomUUID().toString();
+        }
+        return requestId + ":llm-" + UUID.randomUUID().toString().substring(0, 8);
     }
 
     private void tryStoreCache(SemanticCache cache, GatewayRequest request, String modelId, String answer) {

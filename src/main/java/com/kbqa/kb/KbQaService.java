@@ -2,6 +2,7 @@ package com.kbqa.kb;
 
 import com.kbqa.gateway.CallScene;
 import com.kbqa.gateway.GatewayRequest;
+import com.kbqa.gateway.GatewayResponse;
 import com.kbqa.gateway.ModelGateway;
 import com.kbqa.gateway.PromptTemplateService;
 import com.kbqa.kb.entity.*;
@@ -11,8 +12,13 @@ import com.kbqa.kb.trust.AnswerStatus;
 import com.kbqa.kb.trust.AnswerTrustEvaluator;
 import com.kbqa.kb.trust.ClaimEdge;
 import com.kbqa.kb.trust.CitationValidation;
+import com.kbqa.observability.QaTraceRecorder;
+import com.kbqa.observability.TraceIds;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
@@ -46,7 +52,36 @@ public class KbQaService {
     private final QueryRewriter queryRewriter;
     private final AnswerTrustEvaluator trustEvaluator;
     private final CitationClaimRepository claimRepo;
+    private final QaTraceRecorder traceRecorder;
 
+    @Value("${agent.kb.chunking:legacy}")
+    private String chunkingMode = "legacy";
+
+    @Autowired
+    public KbQaService(
+            KnowledgeBaseService kbService,
+            CitationRepository citationRepo,
+            FeedbackRepository feedbackRepo,
+            KbMessageRepository messageRepo,
+            ModelGateway modelGateway,
+            PromptTemplateService promptTemplateService,
+            QueryRewriter queryRewriter,
+            AnswerTrustEvaluator trustEvaluator,
+            CitationClaimRepository claimRepo,
+            QaTraceRecorder traceRecorder) {
+        this.kbService = kbService;
+        this.citationRepo = citationRepo;
+        this.feedbackRepo = feedbackRepo;
+        this.messageRepo = messageRepo;
+        this.modelGateway = modelGateway;
+        this.promptTemplateService = promptTemplateService;
+        this.queryRewriter = queryRewriter;
+        this.trustEvaluator = trustEvaluator;
+        this.claimRepo = claimRepo;
+        this.traceRecorder = traceRecorder;
+    }
+
+    /** 旧单测/非容器调用保留原构造签名（不接指标，仍写脱敏 trace）。 */
     public KbQaService(
             KnowledgeBaseService kbService,
             CitationRepository citationRepo,
@@ -57,15 +92,8 @@ public class KbQaService {
             QueryRewriter queryRewriter,
             AnswerTrustEvaluator trustEvaluator,
             CitationClaimRepository claimRepo) {
-        this.kbService = kbService;
-        this.citationRepo = citationRepo;
-        this.feedbackRepo = feedbackRepo;
-        this.messageRepo = messageRepo;
-        this.modelGateway = modelGateway;
-        this.promptTemplateService = promptTemplateService;
-        this.queryRewriter = queryRewriter;
-        this.trustEvaluator = trustEvaluator;
-        this.claimRepo = claimRepo;
+        this(kbService, citationRepo, feedbackRepo, messageRepo, modelGateway, promptTemplateService,
+                queryRewriter, trustEvaluator, claimRepo, QaTraceRecorder.noop());
     }
 
     @Transactional
@@ -81,6 +109,28 @@ public class KbQaService {
     @Transactional
     public QaResult ask(String spaceId, String question, String conversationId,
                         String userId, String modelApiKey) {
+        // S7-A：HTTP 过滤链已绑定 requestId；直接服务调用时临时绑定并在结束后恢复，保证 trace/用量可串联
+        String previousTraceId = MDC.get(TraceIds.MDC_TRACE_ID);
+        String requestId = TraceIds.sanitizeRequestId(previousTraceId);
+        boolean boundHere = false;
+        if (requestId == null) {
+            requestId = TraceIds.newRequestId();
+            MDC.put(TraceIds.MDC_TRACE_ID, requestId);
+            boundHere = true;
+        }
+        try {
+            return askInternal(spaceId, question, conversationId, userId, modelApiKey, requestId);
+        } finally {
+            if (boundHere) {
+                MDC.remove(TraceIds.MDC_TRACE_ID);
+            }
+        }
+    }
+
+    private QaResult askInternal(String spaceId, String question, String conversationId,
+                                 String userId, String modelApiKey, String requestId) {
+        long totalStartNanos = System.nanoTime();
+        String queryId = "q-" + UUID.randomUUID();
         if (question == null || question.isBlank()) {
             throw new IllegalArgumentException("question 不能为空");
         }
@@ -131,8 +181,10 @@ public class KbQaService {
                 previousMessageId = message.getMessageId();
             }
         }
+        long rewriteStart = System.nanoTime();
         QueryRewriter.Result rewrite = queryRewriter.rewrite(question, previousUserMessage,
                 conversationId, previousMessageId);
+        long rewriteMs = elapsedMs(rewriteStart);
         String retrievalQuery = rewrite.applied() ? rewrite.rewrittenQuery() : question;
         if (rewrite.applied()) {
             log.info("检索 query 改写生效：version={} previousMessageId={}", rewrite.version(), previousMessageId);
@@ -140,7 +192,9 @@ public class KbQaService {
             log.debug("未改写检索 query：reason={}", rewrite.fallbackReason());
         }
 
+        long retrievalStart = System.nanoTime();
         List<RetrievedChunk> retrieved = kbService.retrieve(spaceId, retrievalQuery, SEARCH_TOP_K);
+        long retrievalMs = elapsedMs(retrievalStart);
         List<Chunk> chunks = retrieved.stream().map(RetrievedChunk::chunk).toList();
         String rewrittenQuery = rewrite.applied() ? rewrite.rewrittenQuery() : null;
         String rewriteVersion = rewrite.applied() ? rewrite.version() : null;
@@ -149,37 +203,47 @@ public class KbQaService {
             String noContentAnswer = buildNoContentAnswer(question, recentHistory);
             String msgId = UUID.randomUUID().toString();
             // 无候选证据：按 D-05 走 ABSTAIN(NO_EVIDENCE)，不伪装成正常答案
+            long trustStart = System.nanoTime();
             AnswerTrustEvaluator.Verdict verdict = trustEvaluator.evaluate(
                     new AnswerTrustEvaluator.Request(spaceId, userId, question, noContentAnswer, false, List.of()),
                     msgId);
+            long trustMs = elapsedMs(trustStart);
             String safeAnswer = safeAnswerFor(verdict.status(), verdict.reason(), noContentAnswer);
             KbMessage assistantMsg = new KbMessage(spaceId, conversationId, msgId, userId,
                     "assistant", safeAnswer, "low", 0.0);
             assistantMsg.setAnswerStatus(verdict.status());
             assistantMsg.setStatusReason(verdict.reason());
             messageRepo.save(assistantMsg);
+            emitTrace(requestId, queryId, msgId, spaceId, userId, conversationId,
+                    verdict.status(), verdict.reason(), rewrite, List.of(), null, null,
+                    rewriteMs, retrievalMs, 0, 0, trustMs, 0, elapsedMs(totalStartNanos),
+                    0, 0, 0, verdict.claims());
             return new QaResult(msgId, safeAnswer, Collections.emptyList(), "low", null, conversationId,
                     null, CONFIDENCE_BASIS, rewrittenQuery, rewriteVersion,
-                    verdict.status(), verdict.reason(), List.of());
+                    verdict.status(), verdict.reason(), List.of(), requestId, queryId);
         }
 
         String context = buildContext(chunks);
         String historyContext = buildHistoryContext(recentHistory);
         // Prompt 从模板服务取（数据库版本优先，库里没有就回退到内置模板）。
         // 用完的 key + version 会写进用量记录，这样"效果变化是不是这次改 Prompt 引起的"才答得出来。
+        long promptStart = System.nanoTime();
         PromptTemplateService.RenderedPrompt prompt = promptTemplateService.render(
                 historyContext.isEmpty()
                         ? PromptTemplateService.KEY_KB_QA_PLAIN
                         : PromptTemplateService.KEY_KB_QA_WITH_HISTORY,
                 Map.of("context", context, "history", historyContext, "question", question));
+        long promptMs = elapsedMs(promptStart);
         String augmentedPrompt = prompt.text();
 
         boolean generationFailed = false;
         String answer;
+        GatewayResponse gatewayResponse = null;
         String cacheScope = kbService.cacheScope(spaceId, userId);
+        long llmStart = System.nanoTime();
         try {
             // 模型调用收口到网关：这里不再关心用哪个模型、有没有 Key、要不要计量
-            answer = modelGateway.call(GatewayRequest.builder(CallScene.KB_QA)
+            gatewayResponse = modelGateway.call(GatewayRequest.builder(CallScene.KB_QA)
                     .userPrompt(augmentedPrompt)
                     .spaceId(spaceId)
                     .userId(userId)
@@ -187,12 +251,14 @@ public class KbQaService {
                     .clientApiKey(modelApiKey)
                     .promptTemplate(prompt.templateKey(), prompt.version())
                     .cacheScope(cacheScope)
-                    .build()).content();
+                    .build());
+            answer = gatewayResponse.content();
         } catch (Exception e) {
-            log.error("LLM call failed for space '{}'", spaceId);
+            log.error("LLM call failed for space '{}'", TraceIds.maskId(spaceId));
             answer = "回答生成失败，请稍后重试。";
             generationFailed = true;
         }
+        long llmMs = elapsedMs(llmStart);
 
         if (answer == null || answer.isBlank()) {
             answer = "AI 返回了空回复，请重试。";
@@ -206,17 +272,38 @@ public class KbQaService {
 
         String messageId = UUID.randomUUID().toString();
         // 引用校验（L0–L2）与 claim 支持性判定：状态由确定性规则给出，不用模型自评
+        long trustStart = System.nanoTime();
         AnswerTrustEvaluator.Verdict verdict = trustEvaluator.evaluate(
                 new AnswerTrustEvaluator.Request(spaceId, userId, question, answer, generationFailed, retrieved),
                 messageId);
+        long trustMs = elapsedMs(trustStart);
 
+        long citationStart = System.nanoTime();
         List<Citation> citations = new ArrayList<>();
+        List<QaTraceRecorder.Evidence> evidence = new ArrayList<>();
+        int validCitationCount = 0;
+        int invalidCitationCount = 0;
+        int unverifiedCitationCount = 0;
         for (RetrievedChunk item : retrieved) {
             Chunk c = item.chunk();
             Double score = item.primaryScore();
             Citation cit = new Citation(messageId, spaceId, c.getDocumentId(), c.getVersionId(), c.getId(),
                     score == null ? 0.0 : score, item.scoreSource());
             CitationValidation validation = validationOf(verdict, c.getId());
+            String validationLabel;
+            String failureCode = validation == null ? null : validation.failureCode();
+            if (validation == null) {
+                validationLabel = "UNVERIFIED";
+                unverifiedCitationCount++;
+            } else if (validation.valid()) {
+                validationLabel = "VALID";
+                validCitationCount++;
+            } else {
+                validationLabel = "INVALID";
+                invalidCitationCount++;
+            }
+            evidence.add(new QaTraceRecorder.Evidence(c.getId(), c.getVersionId(), c.getDocumentId(),
+                    validationLabel, failureCode));
             if (validation != null) {
                 cit.markValidation(validation.validation(), validation.failureCode());
             }
@@ -227,6 +314,7 @@ public class KbQaService {
             }
         }
         persistClaims(verdict.claims());
+        long citationMs = elapsedMs(citationStart);
 
         if (AnswerStatus.ERROR.equals(verdict.status())) {
             answer = AnswerStatus.REASON_INVALID_CITATION.equals(verdict.reason())
@@ -241,10 +329,68 @@ public class KbQaService {
         assistantMsg.setAnswerStatus(verdict.status());
         assistantMsg.setStatusReason(verdict.reason());
         messageRepo.save(assistantMsg);
+        emitTrace(requestId, queryId, messageId, spaceId, userId, conversationId,
+                verdict.status(), verdict.reason(), rewrite, evidence, prompt, gatewayResponse,
+                rewriteMs, retrievalMs, promptMs, llmMs, trustMs, citationMs, elapsedMs(totalStartNanos),
+                validCitationCount, invalidCitationCount, unverifiedCitationCount, verdict.claims());
 
         return new QaResult(messageId, answer, citations, confidence, retrievalScore, conversationId,
                 scoreSource, CONFIDENCE_BASIS, rewrittenQuery, rewriteVersion,
-                verdict.status(), verdict.reason(), verdict.claims());
+                verdict.status(), verdict.reason(), verdict.claims(), requestId, queryId);
+    }
+
+    private static long elapsedMs(long startNanos) {
+        return Math.max(0L, (System.nanoTime() - startNanos) / 1_000_000L);
+    }
+
+    /** S7-A：单条脱敏 trace + 分阶段指标；绝不写原始问题/答案/用户输入/凭据。 */
+    private void emitTrace(String requestId, String queryId, String messageId, String spaceId, String userId,
+                           String conversationId, String status, String reason,
+                           QueryRewriter.Result rewrite, List<QaTraceRecorder.Evidence> evidence,
+                           PromptTemplateService.RenderedPrompt prompt, GatewayResponse gatewayResponse,
+                           long rewriteMs, long retrievalMs, long promptMs, long llmMs, long trustMs,
+                           long citationMs, long totalMs, int validCitations, int invalidCitations,
+                           int unverifiedCitations, List<ClaimEdge> claims) {
+        if (traceRecorder == null) {
+            return;
+        }
+        String retrievalMode = null;
+        String rerankMode = null;
+        try {
+            retrievalMode = kbService == null ? null : kbService.retrievalMode();
+            rerankMode = kbService == null ? null : kbService.rerankMode();
+        } catch (RuntimeException ignored) {
+            // 仅用于观测字段，取不到不影响业务
+        }
+        int totalClaims = claims == null ? 0 : claims.size();
+        int supportedClaims = claims == null ? 0 : (int) claims.stream()
+                .filter(claim -> claim != null && ClaimEdge.SUPPORTED.equals(claim.support()))
+                .count();
+        int promptTokens = gatewayResponse == null ? 0 : gatewayResponse.promptTokens();
+        int completionTokens = gatewayResponse == null ? 0 : gatewayResponse.completionTokens();
+        long costMicros = gatewayResponse == null ? 0L : gatewayResponse.costMicros();
+        QaTraceRecorder.QaTrace trace = new QaTraceRecorder.QaTrace(
+                requestId, queryId, messageId,
+                TraceIds.maskId(userId), TraceIds.maskId(spaceId), TraceIds.maskId(conversationId),
+                status, reason,
+                rewrite != null && rewrite.applied(),
+                rewrite == null || rewrite.version() == null ? "none" : rewrite.version(),
+                retrievalMode == null ? "unknown" : retrievalMode,
+                rerankMode == null ? "unknown" : rerankMode,
+                chunkingMode == null ? "unknown" : chunkingMode,
+                evidence == null ? List.of() : evidence,
+                prompt == null ? "none" : prompt.templateKey(),
+                prompt == null ? null : prompt.version(),
+                gatewayResponse == null ? "none" : gatewayResponse.modelUsed(),
+                gatewayResponse == null ? "none" : gatewayResponse.routeType(),
+                gatewayResponse != null && gatewayResponse.cacheHit(),
+                gatewayResponse == null ? "none" : gatewayResponse.usageSource(),
+                promptTokens, completionTokens, costMicros,
+                new QaTraceRecorder.StageTimings(rewriteMs, retrievalMs, promptMs, llmMs, trustMs, citationMs, totalMs),
+                validCitations + invalidCitations + unverifiedCitations,
+                validCitations, invalidCitations, unverifiedCitations,
+                totalClaims, supportedClaims);
+        traceRecorder.record(trace);
     }
 
     /** 对“前提错误/超范围”这两类按 D-05 必须分类型给出的退出，用明确话术替换模型原文。 */
@@ -383,6 +529,8 @@ public class KbQaService {
             String rewriteVersion,
             String status,
             String statusReason,
-            List<ClaimEdge> claims
+            List<ClaimEdge> claims,
+            String requestId,
+            String queryId
     ) {}
 }

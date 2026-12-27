@@ -51,6 +51,9 @@ public class KbQaController {
 
         Map<String, Object> resp = new LinkedHashMap<>();
         resp.put("messageId", result.messageId());
+        // S7-A：requestId 贯通 HTTP/日志/用量；queryId 标识本次问答轨迹
+        resp.put("requestId", result.requestId());
+        resp.put("queryId", result.queryId());
         resp.put("answer", result.answer());
         resp.put("confidence", result.confidence());
         // topScore 保留旧字段名（值=检索分），同时给新字段，避免把相似度当答案概率

@@ -1,0 +1,1 @@
+{"event":"http_request","requestId":"s7-trace-req-001","method":"POST","route":"/api/kb/spaces/{spaceId}/ask","status":200,"durationMs":1193,"errorClass":"none"}
