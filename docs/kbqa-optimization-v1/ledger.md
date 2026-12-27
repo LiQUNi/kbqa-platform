@@ -1046,3 +1046,13 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 已知遗留：`ProtocolBaselineRunTest` 每次运行会重写 `docs/.../eval/baseline-s1-metrics-*`；本轮已恢复这些 S1 证据再提交，该副作用未在 S2 修复（另案）。
 - 现场：分支 `v1-s1-corpus-eval`，base `d756b81`（S2-A 提交）；本批源码/测试/文档/证据未暂存未提交。
 - 状态：READY_TO_COMMIT。下一动作：显式清单暂存 → `git diff --cached --name-only/--check/--stat` 与敏感内容检查 → 本地提交（S2-B 与 S2-C 的源码改动共享同一批文件，故为一个提交，边界由本两份检查点与测试类名界定）→ 追加 CP-036 记录真实 SHA → 仅到 S2 终点，不 push/不进入 S3。
+
+<a id="cp-036"></a>
+## CP-036 V1-S2 提交后核验与阶段交接
+
+- 真实提交：`5d57d3012a8bcb8fddf8a51f97435b853d2dfab0`（44 个文件：S2-B/C 源码与测试 + 证据 + ledger/README），父提交 `d756b81`（S2-A 文档与反例）。
+- 提交前门禁：显式 pathspec 暂存；`git diff --cached --name-only` 与预期清单一致；`git diff --cached --check` 退出 0（含证据日志去尾随空格）；staged stat 44 files / +3244 / -410；敏感内容扫描（私钥、Bearer、sk-、password=）无命中。
+- 已测源一致性：全量回归与真实组件运行均在本次提交内容上执行（[tested-source.sha256](evidence/s2-bc/tested-source.sha256) 为被测文件哈希；`S2RealComponentsIT` 12/12、全量 319 项 0 失败）。提交后工作区干净。
+- 记录的已知限制：无 LIVE 模型；确定性 embedding 替身不证明语义质量；Redis 仅用于 `/api/chat` 会话记忆（KB 缓存落在 Qdrant）；单 JVM 并发；生产库 ALTER 脚本未交付。
+- 遗留（未在 S2 修复，另案）：`ProtocolBaselineRunTest` 运行时会重写 `docs/.../eval/baseline-s1-metrics-*`；`S1-AC-02/04` 人工逐题复核仍为部分覆盖、不记通过。
+- 阶段成绩：S2-AC-01~06 全部 PASS（证据见 CP-033/CP-034 与 [S2-B/C 报告](evidence/s2-bc/report.md)）。S2 到此停止；S3 及其余阶段需新的明确授权，未执行 push/merge/tag/release/deploy。
