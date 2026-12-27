@@ -94,8 +94,8 @@ public class QueryRewriter {
         return false;
     }
 
-    /** 条件保持校验：原问题条件必须全部保留，且不得新增否定词。 */
-    static boolean conditionDamage(String original, String rewritten) {
+    /** 条件保持校验：原问题条件必须全部保留，且不得新增否定词（S3-AC-04 的评测也直接复用这条规则）。 */
+    public static boolean conditionDamage(String original, String rewritten) {
         for (String condition : conditions(original)) {
             if (!rewritten.contains(condition)) return true;
         }

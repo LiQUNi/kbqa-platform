@@ -174,8 +174,9 @@ agent:
     #   chunking: legacy（默认，S1 基线口径）| structural（按标题/表格/列表切分）
     chunking: ${KB_CHUNKING:legacy}
     retrieval:
-      # dense | bm25 | hybrid（hybrid 需显式开启；dense 始终是回退路径）
-      mode: ${KB_RETRIEVAL_MODE:dense}
+      # dense | bm25 | hybrid。S3-C 终评（Holdout 预登记判据全部通过）后默认切到 hybrid；
+      # dense 仍是回退路径，可用 KB_RETRIEVAL_MODE=dense 配置回去。
+      mode: ${KB_RETRIEVAL_MODE:hybrid}
       # off | local（本地确定性重排器；LIVE Cross-Encoder 需单独预算）
       rerank: ${KB_RERANK:off}
     rewrite:

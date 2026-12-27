@@ -110,6 +110,12 @@ Holdout 使用规则：只对**预登记最终候选**跑一次；不据 Holdout
 | `agent.kb.retrieval.rerank` | `off` | 可选 `local`；按 G3 决定 |
 | `agent.kb.rewrite.enabled` | `false` | 按 G4 决定是否默认开 |
 
+> S3-C 执行结论（2026-12-27，[CP-044](../../../ledger.md#cp-044)）：G2 通过、G1/G3 未达门、G4 无增益；
+> 预登记候选（legacy + hybrid）在 Holdout 上通过全部预登记判据，`agent.kb.retrieval.mode` 默认已切为 `hybrid`；
+> 其余默认不变（`chunking=legacy`、`rerank=off`、`rewrite.enabled=false`）。证据见
+> [retrieval-ablation-report.md](../../../eval/retrieval-ablation-report.md) 与
+> [retrieval-final-holdout-report.md](../../../eval/retrieval-final-holdout-report.md)。
+
 回退：任何模式都可配置回 `dense`；检索策略切换不改 DB 事实与活动指针；评测入口可显式指定模式，不受默认值影响。
 
 ## 6. HTTP 兼容（新增，不破坏旧调用）

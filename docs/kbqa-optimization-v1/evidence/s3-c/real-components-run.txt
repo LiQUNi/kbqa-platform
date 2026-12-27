@@ -1,0 +1,139 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -----------------------< com.kbqa:kbqa-platform >-----------------------
+[INFO] Building ��֪ʶ�ռ��ʴ����ĵ��汾����ϵͳ 1.0.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ kbqa-platform ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ kbqa-platform ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ kbqa-platform ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ kbqa-platform ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 56 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] ��������·���з�����һ�����������������������
+  ��ע������δ�����а�� javac ���ܻ������ע������
+  �������ٰ�����ָ����һ���������� (-processor)��
+  ��ָ��������·�� (--processor-path, --processor-module-path)��
+  ����ʽ��������ע���� (-proc:only, -proc:full)��
+  ��ʹ�� -Xlint:-options ���ش���Ϣ��
+  ��ʹ�� -proc:none ������ע������
+[INFO] /D:/project/ai-agent/src/test/java/com/kbqa/gateway/support/GatewayTestSupport.java: ĳЩ�����ļ�ʹ����δ�����򲻰�ȫ�Ĳ�����
+[INFO] /D:/project/ai-agent/src/test/java/com/kbqa/gateway/support/GatewayTestSupport.java: �й���ϸ��Ϣ, ��ʹ�� -Xlint:unchecked ���±��롣
+[INFO] 
+[INFO] --- surefire:3.5.2:test (default-test) @ kbqa-platform ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.kbqa.kb.S3RealComponentsIT
+22:34:37.183 [main] WARN io.qdrant.client.QdrantGrpcClient -- Qdrant client version 1.13.0 is incompatible with server version 1.20.3. Major versions should match and minor version difference must not exceed 1. Set checkCompatibility=false to skip version check.
+22:34:38.564 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.kbqa.KbqaPlatformApplication for test class com.kbqa.kb.S3RealComponentsIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.4.4)
+
+2026-12-27T22:34:41.120+08:00  INFO 34440 --- [           main] com.kbqa.kb.S3RealComponentsIT           : Starting S3RealComponentsIT using Java 21.0.11 with PID 34440 (started by l in D:\project\ai-agent)
+2026-12-27T22:34:41.124+08:00  INFO 34440 --- [           main] com.kbqa.kb.S3RealComponentsIT           : No active profile set, falling back to 1 default profile: "default"
+2026-12-27T22:34:48.437+08:00  INFO 34440 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-27T22:34:48.450+08:00  INFO 34440 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-27T22:34:49.801+08:00  INFO 34440 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 1307 ms. Found 14 JPA repository interfaces.
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\l\.m2\repository\net\bytebuddy\byte-buddy-agent\1.15.11\byte-buddy-agent-1.15.11.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-27T22:34:58.813+08:00  INFO 34440 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-27T22:34:59.384+08:00  INFO 34440 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.11.Final
+2026-12-27T22:34:59.642+08:00  INFO 34440 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-27T22:35:00.644+08:00  INFO 34440 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-27T22:35:00.867+08:00  INFO 34440 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-27T22:35:01.827+08:00  INFO 34440 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@4dfe56dc
+2026-12-27T22:35:01.839+08:00  INFO 34440 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-27T22:35:02.238+08:00  INFO 34440 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.4.13
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-27T22:35:07.130+08:00  INFO 34440 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-27T22:35:08.002+08:00  INFO 34440 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-27T22:35:11.833+08:00  INFO 34440 --- [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-27T22:35:14.489+08:00  WARN 34440 --- [           main] io.qdrant.client.QdrantGrpcClient        : Qdrant client version 1.13.0 is incompatible with server version 1.20.3. Major versions should match and minor version difference must not exceed 1. Set checkCompatibility=false to skip version check.
+2026-12-27T22:35:19.558+08:00  WARN 34440 --- [           main] c.kbqa.config.SecretsStartupValidator    : ��Կ�Լ�δͨ����AGENT_API_KEY ����С�� 16��JWT_SECRET ��ΪĬ��ֵ�����ؿ����ɼ���������������ǰ�����޸ġ�
+2026-12-27T22:35:19.580+08:00  INFO 34440 --- [           main] com.kbqa.config.SecurityConfig           : SecurityConfig initialized: protected=/api/**, public(GET only)=/api/chat/models,/api/chat/tools,/api/chat/storage-status,/api/auth/**, rateLimit=100000/min
+2026-12-27T22:35:19.992+08:00  INFO 34440 --- [           main] com.kbqa.config.VectorStoreConfig        : ���建��ʹ�ö��� collection��semantic_cache��֪ʶ�� collection��s3_kb_chunks��
+2026-12-27T22:35:20.120+08:00  INFO 34440 --- [           main] com.kbqa.gateway.SemanticCacheService    : ���建�������ã�collection=semantic_cache�����ƶ���ֵ=0.92��TTL=24Сʱ
+2026-12-27T22:35:22.287+08:00  WARN 34440 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-27T22:35:23.972+08:00  INFO 34440 --- [           main] o.s.b.a.w.s.WelcomePageHandlerMapping    : Adding welcome page: class path resource [static/index.html]
+2026-12-27T22:35:26.510+08:00  INFO 34440 --- [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-12-27T22:35:27.143+08:00  INFO 34440 --- [           main] com.kbqa.config.SecurityConfig           : CORS allowed origins: [http://localhost:8080, http://localhost:3000, http://127.0.0.1:8080]
+2026-12-27T22:35:27.603+08:00  INFO 34440 --- [           main] com.kbqa.gateway.ResilienceConfig        : ��·��ָ���Ѱ󶨵� Micrometer��TaggedCircuitBreakerMetrics
+2026-12-27T22:35:35.912+08:00  INFO 34440 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-27T22:35:35.913+08:00  INFO 34440 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-27T22:35:35.915+08:00  INFO 34440 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-27T22:35:36.458+08:00  INFO 34440 --- [           main] com.kbqa.kb.S3RealComponentsIT           : Started S3RealComponentsIT in 56.995 seconds (process running for 65.713)
+2026-12-27T22:35:37.119+08:00  INFO 34440 --- [           main] com.kbqa.user.AdminAccountInitializer    : δ������������Ա��BOOTSTRAP_ADMIN_USERNAME / BOOTSTRAP_ADMIN_PASSWORD����/api/admin/** ��Ҫ ADMIN ��ɫ������ ADMIN_USERNAMES ��������������Ա����øý�ɫ
+2026-12-27T22:35:37.119+08:00  INFO 34440 --- [           main] com.kbqa.kb.retrieval.ChunkingConfig     : ֪ʶ���зֲ��ԣ�legacy
+2026-12-27T22:35:37.120+08:00  INFO 34440 --- [           main] c.kbqa.gateway.GatewayStartupReporter    : AI ���ؿ���״̬��master=on | L1 ����=on | L2 �ȶ���=off����ʱ 30s / ÿģ������ 5/s / ���� 2 �Σ� | L3 ����=off | L3 Prompt���=on | L4 ָ��=on
+2026-12-27T22:35:37.120+08:00  INFO 34440 --- [           main] c.kbqa.gateway.GatewayStartupReporter    : ���建�棺��ͨ�����ùرգ�agent.gateway.cache.enabled=false��
+2026-12-27T22:35:37.142+08:00  INFO 34440 --- [           main] com.kbqa.gateway.ModelRouteService       : ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+2026-12-27T22:35:37.360+08:00  INFO 34440 --- [           main] com.kbqa.gateway.ModelRouteService       : ·�ɻ�����ˢ�£��� 2 ����[kb_qa, default_chat]
+2026-12-27T22:35:37.367+08:00  INFO 34440 --- [           main] com.kbqa.gateway.ModelRouteInitializer   : ģ��·�ɳ�ʼ����ɣ��½� 2 ��Ĭ��·�ɣ���ǰ·��=[kb_qa, default_chat]
+2026-12-27T22:35:37.387+08:00  INFO 34440 --- [           main] c.k.gateway.PromptTemplateInitializer    : Prompt ģ���ѳ�ʼ����kb_qa_with_history v1
+2026-12-27T22:35:37.396+08:00  INFO 34440 --- [           main] c.k.gateway.PromptTemplateInitializer    : Prompt ģ���ѳ�ʼ����kb_qa_plain v1
+2026-12-27T22:35:37.792+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=1cf69951-4f95-4ce3-84a9-e7345aeb8d98 version=1 chunks=4 chunking=legacy
+2026-12-27T22:35:38.726+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=1cf69951-4f95-4ce3-84a9-e7345aeb8d98 version=00db6a31-6300-4c86-9fbe-e155567b8344 generation=1
+2026-12-27T22:35:38.798+08:00  INFO 34440 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� 7bec29c7-2deb-466e-a071-2094496ecb7b �����建��
+2026-12-27T22:35:38.812+08:00  INFO 34440 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=1cf69951-4f95-4ce3-84a9-e7345aeb8d98 version=1 chunks=4 status=INDEXED
+2026-12-27T22:35:39.521+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=442192fd-2906-45da-823e-c563aa9cc474 version=1 chunks=4 chunking=legacy
+2026-12-27T22:35:39.603+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=442192fd-2906-45da-823e-c563aa9cc474 version=65784812-4797-45cd-addd-4c4c09b0246c generation=1
+2026-12-27T22:35:39.632+08:00  INFO 34440 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� 44bee78d-68dc-4dfd-a918-5d3ebc5f0f3d �����建��
+2026-12-27T22:35:39.646+08:00  INFO 34440 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=442192fd-2906-45da-823e-c563aa9cc474 version=1 chunks=4 status=INDEXED
+2026-12-27T22:35:39.678+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=442192fd-2906-45da-823e-c563aa9cc474 version=2 chunks=4 chunking=legacy
+2026-12-27T22:35:39.757+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=442192fd-2906-45da-823e-c563aa9cc474 version=425941e6-2022-4aa1-b361-ba477b0a4a4b generation=2
+2026-12-27T22:35:39.790+08:00  INFO 34440 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� 44bee78d-68dc-4dfd-a918-5d3ebc5f0f3d �����建��
+2026-12-27T22:35:39.802+08:00  INFO 34440 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=442192fd-2906-45da-823e-c563aa9cc474 version=2 chunks=4 status=INDEXED
+2026-12-27T22:35:39.850+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=9134f40b-e167-4f30-b4a8-e7bae7a359c4 version=1 chunks=4 chunking=legacy
+2026-12-27T22:35:39.909+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=9134f40b-e167-4f30-b4a8-e7bae7a359c4 version=48849bcd-c5d0-4c84-a12e-6160ef0049ad generation=1
+2026-12-27T22:35:39.932+08:00  INFO 34440 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� 4f3c9948-71f8-4dc8-aadd-ce56e4476aaf �����建��
+2026-12-27T22:35:39.945+08:00  INFO 34440 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=9134f40b-e167-4f30-b4a8-e7bae7a359c4 version=1 chunks=4 status=INDEXED
+2026-12-27T22:35:40.305+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=fa06dc16-188f-4bcf-a27f-558382835509 version=1 chunks=6 chunking=legacy
+2026-12-27T22:35:40.368+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=fa06dc16-188f-4bcf-a27f-558382835509 version=ad291f57-c776-426d-b20a-a8282e577c85 generation=1
+2026-12-27T22:35:40.393+08:00  INFO 34440 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� d72ee37a-3dd4-4e72-b063-557b2b7fadf9 �����建��
+2026-12-27T22:35:40.405+08:00  INFO 34440 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=fa06dc16-188f-4bcf-a27f-558382835509 version=1 chunks=6 status=INDEXED
+2026-12-27T22:35:41.430+08:00  WARN 34440 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �������쳣��IllegalStateException��������ԭ˳��
+2026-12-27T22:35:43.255+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionIntentCreator         : ������ͼ���ύ��document=52cad208-c2d3-492f-9974-b30996e9976b version=1 chunks=2 chunking=legacy
+2026-12-27T22:35:43.312+08:00  INFO 34440 --- [           main] com.kbqa.kb.VersionActivationService     : ��汾�л���document=52cad208-c2d3-492f-9974-b30996e9976b version=3683ba45-9a62-4e9c-9c87-3ddbb2d5653c generation=1
+2026-12-27T22:35:43.332+08:00  INFO 34440 --- [           main] com.kbqa.gateway.SemanticCacheService    : �����֪ʶ�ռ� 59f45662-04fe-40bc-af0b-51748345f9a1 �����建��
+2026-12-27T22:35:43.344+08:00  INFO 34440 --- [           main] com.kbqa.kb.KnowledgeBaseService         : �����ɣ�document=52cad208-c2d3-492f-9974-b30996e9976b version=1 chunks=2 status=INDEXED
+2026-12-27T22:35:43.491+08:00  WARN 34440 --- [           main] com.kbqa.config.GlobalExceptionHandler   : Response status 403 FORBIDDEN: ��Ȩ������֪ʶ�ռ�
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 70.40 s -- in com.kbqa.kb.S3RealComponentsIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:51 min
+[INFO] Finished at: 2026-12-27T22:35:44+08:00
+[INFO] ------------------------------------------------------------------------

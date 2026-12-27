@@ -60,6 +60,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "agent.gateway.cache.enabled=true", "agent.gateway.cache.collection=s2_kb_cache",
         "agent.gateway.cache.similarity-threshold=0.5",
         "agent.kb.index-probe=qdrant",
+        // S2 证据按 dense 口径采集；S3-C 起产品默认是 hybrid，这里显式固定回 dense 以保持 S2 判据不变
+        "agent.kb.retrieval.mode=dense",
         "spring.autoconfigure.exclude=org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration"
 })
 @AutoConfigureMockMvc

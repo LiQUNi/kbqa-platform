@@ -1,0 +1,95 @@
+{
+  "generatedAt" : "2026-12-27T14:40:14.267857200Z",
+  "protocolVersion" : "s1-metrics-v1",
+  "datasetVersion" : "s1.0",
+  "split" : "holdout",
+  "candidate" : {
+    "chunking" : "legacy",
+    "retrievalMode" : "hybrid",
+    "rerank" : "off",
+    "rewrite" : false,
+    "k" : 5,
+    "embedding" : "memory-lexical（评测壳，非生产 embedding）",
+    "prompt" : "none",
+    "selection" : "Dev 消融：仅 G2 达门，因此只切 retrieval.mode"
+  },
+  "preRegisteredBaseline" : {
+    "source" : "eval/baseline-s1-metrics-report.md（s1-metrics-v1，holdout）",
+    "recallAtK" : 1.0,
+    "precisionAtK" : 0.2585,
+    "mrrAtK" : 0.8841,
+    "ndcgAtK" : 0.8828,
+    "p95LatencyMs" : 4
+  },
+  "gates" : [ {
+    "id" : "G0 正确性",
+    "rule" : "旧版本/越权空间/未就绪候选 = 0",
+    "measured" : "逐题断言 0 反例",
+    "pass" : true
+  }, {
+    "id" : "H1 nDCG 不降",
+    "rule" : "候选 nDCG@5 ≥ dense 基线 0.8828",
+    "measured" : "0.8965（Δ+0.0137）",
+    "pass" : true
+  }, {
+    "id" : "H2 Recall 不显著下降",
+    "rule" : "候选 Recall@5 ≥ dense 基线 − 0.01",
+    "measured" : "1.0000（Δ+0.0000）",
+    "pass" : true
+  }, {
+    "id" : "H3 延迟",
+    "rule" : "P95 增量 ≤ 100ms（基线 4ms）",
+    "measured" : "P95 7ms（Δ+3ms）",
+    "pass" : true
+  }, {
+    "id" : "H4 成本",
+    "rule" : "外部模型调用 = 0，成本 = 0 元",
+    "measured" : "0 / 0",
+    "pass" : true
+  } ],
+  "adopted" : true,
+  "metrics" : {
+    "caseCount" : 46,
+    "answerableCases" : 41,
+    "refusalCases" : 5,
+    "zeroDenominator" : 5,
+    "recallAtK" : 1.0,
+    "precisionAtK" : 0.25853658536585367,
+    "mrrAtK" : 0.8983739837398375,
+    "ndcgAtK" : 0.8964865817877214,
+    "multiTurnCases" : 2,
+    "multiTurnNdcgAtK" : 0.8154648767857287,
+    "p95LatencyMs" : 7,
+    "latencySamples" : 46
+  },
+  "dataFiles" : {
+    "eval/split-manifest.json" : "1a3135a1cde1c2e85cc59eb1f477d2dcaa42b9b99c9ff61d25988dd85b249f3a",
+    "eval/holdout.jsonl" : "acc307b7a526125388f7f0ccf408921d6ac03db3337a13761c71acaa62e6fd55",
+    "eval/qrels.jsonl" : "922d9637d9f83b7a9bc60bb8c9c6909e603ca6c73abe8537727f5e98550c6892",
+    "eval/protocol.json" : "275755f0dac5bcc249f87e330f2eab3b0c17bc4b334e3c56e381b70c159e9023",
+    "eval/evidence.jsonl" : "4f8ae95a1b0cc087950d2283bded66299883d7c6904b14f636e7c6cbbcf772f8",
+    "corpus-manifest.json" : "aa9c6782172ae1d4634576ad8f69781a44f16b2be3f7acdb2f6f8efbb5d6fb5b",
+    "eval/dev.jsonl" : "30b657b56465ed984b2657ed15aa86b448dd4fe2c82e402ae7579e33c6640c43"
+  },
+  "codeFiles" : {
+    "src/main/java/com/kbqa/eval/RetrievalMetrics.java" : "39b4b0e78d20d9017f0104b16d1876e3853eea65645303f9975b198186b822af",
+    "src/main/java/com/kbqa/eval/ProtocolCase.java" : "c0280ffe30d3579a1861a1a4e75954a7a8622d1431a929ec982b6f16a1302989",
+    "src/main/java/com/kbqa/eval/ProtocolEvidence.java" : "86b4abf3c189789f7c71f87662128f29c82d147cce3c553c852606b7a43866f5",
+    "src/main/java/com/kbqa/eval/ProtocolDataset.java" : "f9d3330b3c275614e55d8d809085eb8cc715117bed3efac178263ec11f6386f3",
+    "src/main/java/com/kbqa/eval/ChunkEvidenceMatcher.java" : "4db9fe0781571fcbfc22d3773dc89f577165a4b6ef666c7806e93cdd574f8213",
+    "src/main/java/com/kbqa/eval/ProtocolEvalRunner.java" : "9e9f01ccac0fd287cce88662b83ea9b42635892f676bf26370fcbabef8a4d4a9",
+    "src/main/java/com/kbqa/eval/RetrievalAblationRunner.java" : "b6fafb90668ecedee9edadea99afe7d97f86731e03df27f584fc105f8ff2dbf8",
+    "src/main/java/com/kbqa/kb/KnowledgeBaseService.java" : "6d8b6c2c719db4e59e3d87f83829434fbad81586962086c78fd65363982973ce",
+    "src/main/java/com/kbqa/kb/ChunkEligibility.java" : "8d5d6fa270bc34ae9e4a1b352a774a33f36db561cf31c0083747cba12e85e5bf",
+    "src/main/java/com/kbqa/kb/VersionIntentCreator.java" : "c9b7d033ba7254cf716349cdd337f1185a4f08f25618f208014d13ec29f9f909",
+    "src/main/java/com/kbqa/kb/retrieval/LegacyWindowChunker.java" : "ede6356a8bf17c214cc2bf1e014753a4c5e6666410d7cf9a010c44974c325f90",
+    "src/main/java/com/kbqa/kb/retrieval/StructuralChunker.java" : "b36b013fbf88ba0b5255ee6efd9ee27f88b38733c115a52736c20b87e53797ef",
+    "src/main/java/com/kbqa/kb/retrieval/Bm25Scorer.java" : "a19b3f1a0d627d18ead3ebabbefdb13a6d48a6f5abcc52d69b9a23c3013660e0",
+    "src/main/java/com/kbqa/kb/retrieval/Bm25Retriever.java" : "8b658922e11c42c1f4f225ff7077599a5198a99c8077b0766b414e0cee53b85c",
+    "src/main/java/com/kbqa/kb/retrieval/RrfFusion.java" : "e26c267d0c1577268be3360d7f4879e64b4c84bbc40bbf959f70e454435d2718",
+    "src/main/java/com/kbqa/kb/retrieval/LocalLexicalReranker.java" : "36b4768fedcdc90ce7e0ead6d77d42ef389e157b8229982ab658bc4aa848dbfa",
+    "src/main/java/com/kbqa/kb/retrieval/QueryRewriter.java" : "1503a19a804f156aa0fcd5b1f56ab79715b2d36a97478f9f36d00f7b1862f0b0"
+  },
+  "externalCalls" : 0,
+  "costMicros" : 0
+}

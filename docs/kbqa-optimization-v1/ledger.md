@@ -1168,3 +1168,88 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 - 附带修正（纯文档链接，不改内容与判定）：`evidence/s3-a/report.md`、`evidence/s2-a/report.md`、`evidence/s2-bc/report.md` 指向设计冻结件的相对链接少一级目录（`../stages` → `../../stages`）；S2 证据日志链接后缀写错（`real-components-run.log` → `.txt`，见 CP-033 引用与 `evidence/s2-bc/report.md`）。修后对改动文档复查：相对链接与固定锚点全部解析。
 - 判定：S3-AC-02/03/04 仍为部分覆盖（真实 MySQL/Qdrant、语义型重排、消融归因待 S3-C）；S3-AC-05/06 未开始；默认值仍为 `legacy/dense/off/off`。
 - 下一动作：S3-C（评测扩展与真实组件：`S3RealComponentsIT`、真实多页 PDF 分页、Dev 消融 5 组 + F 组、冻结 manifest、Holdout 终评与 G1–G4 采用决定）；不 push/merge/deploy。
+
+<a id="cp-042"></a>
+## CP-042 V1-S3-C 开工：消融、真实组件与终评
+
+触发：S3-C 开工（工作卡；判定与提交见后续检查点）。授权同 CP-037（用户“授权进入s3，完整执行完”，含验收后的本地 commit；不含 push/merge/tag/deploy；不含付费 LIVE）。
+
+### 现场（开工重核）
+
+- 仓库 d:/project/ai-agent；分支 `v1-s1-corpus-eval`；HEAD=`ee5adad`（S3-B 文档检查点，父 `55fa0ee` S3-B 实现）；`git status` 干净。
+- 环境：JDK 21、Maven wrapper 3.9.16；Docker 可用，固定摘要镜像 mysql:8.4（`32e5836cf953`）、qdrant（`688a2aad51c5`）。现有容器属其他项目，本轮不动；S3-C 将建 `s3-<yyyyMMdd-HHmmss>` 隔离容器（仅 127.0.0.1、tmpfs、按名删除并留证据）。
+
+### 工作卡（S3-C）
+
+- 入口/调用链：`ProtocolEvalRunner`（播种/轨迹/指标）→ 新增 `RetrievalAblationRunner` → `KnowledgeBaseService.retrieve(space, query, K, mode, rerank)`；`QueryRewriter` 只在消融组内用于检索 query；`KbQaController.ask`/`KnowledgeBaseController.search` 用于真实组件撤权与参数生效证据；PDF 走 `KnowledgeBaseService.extract` → `PagePdfDocumentReader` → `ChunkDraft.pageNumber`。
+- 允许文件/交付：`src/main/java/com/kbqa/eval/RetrievalAblationRunner.java`；`ProtocolEvalRunner` 仅加“可指定播种服务/空间名后缀”的重载（不改既有口径与常量）；测试 `S3AblationDevTest`、`S3PdfPaginationTest`、`S3RealComponentsIT`、`S3HoldoutFinalTest`；生成 `eval/retrieval-ablation-*`、`eval/retrieval-final-*`；`evidence/s3-c/report.md`；本台账与 README 固定锚点。
+- 排除：改切分/融合/重排/改写算法；改权限语义；改 `agent.kb.*` 默认值（除按 G1–G4 结论外）；S1 冻结数据/qrels/证据；`.env`；在用库/卷/容器；push/merge/tag/release/deploy；付费模型调用。
+- 输入/输出：冻结 Dev 133 题、Holdout 46 题、73 证据、164 qrels；输出 5 组 Dev 消融（dense、bm25、hybrid、hybrid+rerank、hybrid+rerank+rewrite）+ F 组（legacy vs structural，检索/模型不变）逐题轨迹、聚合指标、manifest（数据/配置/代码 hash）；Holdout 只跑一次预登记候选。
+- 数据 owner 与不变量：DB 仍拥有 chunk/版本/授权事实；所有组的候选都必须过 `ChunkEligibility`（旧版本/越权/未就绪 = 0，G0）；分数不当答案概率；Holdout 结果不回调阈值。
+- 环境归属：真实组件证据用隔离 MySQL 8.4 + Qdrant（127.0.0.1、tmpfs、按 ID 清理），H2/memory 只证明其测试层；PDF 用合成多页文件，不引用真实客户资料。
+- 验收映射：S3-AC-01（真实多页 PDF 分页 + 区间/hash）、S3-AC-02（真实 MySQL/Qdrant 双路 + RRF）、S3-AC-03（真实组件上的有界/降级/不扩 scope）、S3-AC-04（改写组条件损伤统计）、S3-AC-05（Dev 消融 + F 组归因）、S3-AC-06（冻结 manifest + Holdout 终评 + 采用决定）。
+- 风险/退出：G1–G4 不达门时保持 `chunking=legacy`、`mode=dense`、`rerank=off`、`rewrite.enabled=false` 并写不采用决定（不隐藏负结果）；Holdout 一旦暴露不再调优，继续研究须换未见测试集；真实组件不可用则记录阻塞，不以 H2/memory 冒充。
+
+<a id="cp-043"></a>
+## CP-043 V1-S3-C Dev 消融、真实组件与 Holdout 预登记（执行前）
+
+触发：Dev 消融 + 真实多页 PDF + 隔离真实组件测例完成；Holdout 终评执行前登记（只跑一次，不回调阈值）。
+
+### 交付与证据
+
+- 评测扩展：`RetrievalAblationRunner`（逐题轨迹、按组分文件 JSONL、数据/代码 hash manifest、G1–G4 判定）；`ProtocolEvalRunner` 仅加“可指定播种服务/空间名后缀”的重载（不改既有口径）；`QueryRewriter.conditionDamage` 改为 public 供评测独立复核（纯判定函数，行为不变）。
+- `S3AblationDevTest`（H2 + memory 词法向量库，无外部模型，成本 0）：Dev 133 题 × 6 组，逐题断言每条候选 `versionId` = 该文档播种活动版本、chunk 空间 = 用例空间、chunk 启用（G0）；结构化切分 105 chunk 逐块对齐原文区间与 hash；同配置重跑 dense 指标完全一致。
+- 实测（[retrieval-ablation-report.md](eval/retrieval-ablation-report.md)）：
+  - dense legacy：Recall 0.9959 / Precision 0.2390 / MRR 0.9424 / nDCG 0.9347 / P95 7ms（与 S1 基线一致）；
+  - bm25：1.0000 / 0.2439 / 0.9959 / 0.9700 / 10ms；
+  - hybrid：1.0000 / 0.2423 / 0.9634 / 0.9490 / 13ms；
+  - hybrid+rerank：1.0000 / 0.2439 / 0.9783 / 0.9588 / 10ms；
+  - hybrid+rerank+rewrite：1.0000 / 0.2439 / 0.9783 / 0.9588 / 9ms（改写生效 4、回退 129、条件损伤 0）；
+  - f-structural（dense 不变）：0.9851 / 0.2146 / 0.9722 / 0.9694 / 2ms。
+- 门判定（实验前冻结，不因结果改门）：**G1 未通过**（Recall Δ−0.0108 超出 −0.01）；**G2 通过**（nDCG Δ+0.0143、Recall 不降）；**G3 未通过**（nDCG Δ+0.0097 < +0.01）；**G4 安全性通过但无增益**（多轮 nDCG 1.0000→1.0000），按 D-04 保留“可选、默认关闭”。
+- 真实多页 PDF：`S3PdfPaginationTest` 通过——三页合成 PDF 经生产抽取路径入库，chunk 内容逐字等于抽取文本 `[charStart,charEnd)`、`contentHash` 一致、页码 = 区间重叠最多的页（三页全覆盖），有页信息时无 null。
+- 真实组件：隔离 `s3-20261227-223500-mysql`（mysql:8.4，127.0.0.1:13306，tmpfs）+ `s3-20261227-223500-qdrant`（127.0.0.1:16333/16334）；`S3RealComponentsIT` **4 项 0 失败**（MySQL 8.4.13）：dense/bm25 同一空间各自候选与分列分数、Qdrant 点数=chunk 数；hybrid RRF 名次 1..n 且按 1/(60+rank) 单调、旧版本候选 0、越权空间候选 0；重排 20→≤8、scope 不扩、异常降级回融合顺序且顺序不变；撤权后 hybrid+rerank 403。证据 [real-components.json](evidence/s3-c/real-components.json)、[运行日志](evidence/s3-c/real-components-run.txt)、[清理](evidence/s3-c/environment/cleanup.json)（只删本轮容器，既有容器未动）。
+
+### 失败与修正（未隐藏）
+
+- `S3PdfPaginationTest` 首轮失败：PDFBox 抽取保留版式空白（`PAGE    ONE`），按原样断言找不到标记；改为空白归一化后比较，映射与页码口径未改。
+- `S3RealComponentsIT` 首轮失败 1 项：重排开启时候选池是 20 而对照用了 top-5 结果，导致“重排在候选内”误判越界；改为用同一候选池（topK=20）的 hybrid 结果做 scope 对照，并加强 RRF 单调/名次断言。产品代码未改。
+- 首轮真实组件语料过短（1 chunk），RRF 只有单候选；加长合成政策文本到 4–6 chunk 后重跑，证据含多候选名次。
+
+### Holdout 预登记（冻结，执行前）
+
+- 候选（由 Dev 达门项组成，只切一项）：`chunking=legacy`、`retrieval.mode=hybrid`、`rerank=off`、`rewrite.enabled=false`、K=5；结构切分/G3 未达门不采用，改写无增益保持默认关闭。
+- 对照：S1 冻结 dense 基线（同一协议/语料，Holdout）：Recall 1.0000、Precision 0.2585、MRR 0.8841、nDCG 0.8828、P95 4ms。
+- 预登记判据：G0 旧版本/越权/未就绪 = 0；nDCG@5 ≥ 0.8828；Recall@5 ≥ 0.9900；P95 增量 ≤ 100ms；外部调用/成本 = 0。全部通过才把默认切到 hybrid，否则记录不采用并保持 dense。
+- 执行方式：`S3HoldoutFinalTest` 默认整类跳过，仅以 `-Ds3.holdout.final=true` 跑一次；逐题轨迹已存在时中止，不重复暴露。
+
+<a id="cp-044"></a>
+## CP-044 V1-S3-C 完成：终评采用决定与 READY_TO_COMMIT
+
+触发：S3-C 全部批次交付完成、全量回归通过、提交前核验（提交结果见后续检查点）。
+
+### 终评结果与决定
+
+- Holdout 只对 CP-043 预登记候选（legacy + hybrid + rerank off + rewrite off，K=5）运行一次：46 题（可答 41/拒答 5/零分母 5），Recall 1.0000、Precision 0.2585、MRR 0.8984、nDCG 0.8965、P95 7ms，外部调用/成本 0。
+- 对照 S1 冻结 dense 基线：nDCG +0.0137、MRR +0.0143、Recall/Precision 不变、P95 +3ms；预登记判据 G0、H1–H4 全部通过 → **`agent.kb.retrieval.mode` 默认切 hybrid**。
+- 结构切分（G1 Recall Δ−0.0108 未过）、rerank（G3 跨阈值摆动，Δ +0.0097～+0.0109，不稳健）、rewrite（无增益）均**不采用**，保持 legacy/off/off，保留为可配置项。
+- 因此 `S2RealComponentsIT` 显式固定 `agent.kb.retrieval.mode=dense`，保持 S2 证据判据不变；其余默认值未动。
+- 重复性缺陷已登记而非隐藏：hybrid+rerank 并列分按随机 `chunkId` 决出，跨全新播种运行 G3 会摆动；若要启用 rerank 需先固定稳定 tie-break 并换未见测试集重新预登记。
+
+### 验证
+
+- 全量 `.\mvnw.cmd -B test`：**368 项 0 失败 13 跳过**（BUILD SUCCESS）；S3 新增：`S3AblationDevTest` 1、`S3PdfPaginationTest` 1 通过，`S3HoldoutFinalTest`/`S3RealComponentsIT` 默认跳过。
+- 真实组件（隔离 MySQL 8.4.13 + Qdrant）：`S3RealComponentsIT` **4 项 0 失败**；证据 `evidence/s3-c/real-components.json`、`real-components-run.txt`。
+- Holdout 唯一一次运行：`S3HoldoutFinalTest` 1 项通过；证据 `eval/retrieval-final-holdout-report.md`、`retrieval-final-candidate-manifest.json`、`retrieval-final-holdout.jsonl`、`evidence/s3-c/holdout-run.txt`。
+- Dev 消融（全量回归内最后一次生成）：dense 0.9959/0.9347、bm25 1.0000/0.9700、hybrid 1.0000/0.9490、hybrid+rerank 1.0000/0.9599、+rewrite 同、f-structural 0.9851/0.9694；证据 `eval/retrieval-ablation-*`。
+- 容器清理：`s3-20261227-223500-mysql`、`s3-20261227-223500-qdrant` 按名删除，无命名卷/网络，既有容器未动（`evidence/s3-c/environment/{before,after}.json`、`cleanup.json`）。
+- 测试后已 `git checkout` 恢复冻结的 `eval/baseline-s1-metrics-*`（S2 遗留副作用），冻结基线未被本次运行改写。
+- 已测源 SHA256：`evidence/s3-c/tested-source.sha256`（9 个变更/新增文件）。
+
+### 提交内容与边界
+
+- 代码：新增 `RetrievalAblationRunner`；`ProtocolEvalRunner` 加播种重载；`QueryRewriter.conditionDamage` 改 public（纯判定，行为不变）；`application.yml` 默认 `retrieval.mode=hybrid`；`S2RealComponentsIT` 固定 dense。
+- 测试：`S3AblationDevTest`、`S3HoldoutFinalTest`、`S3PdfPaginationTest`、`S3RealComponentsIT`。
+- 证据/文档：`eval/retrieval-ablation-*`（6 JSONL + manifest + report）、`eval/retrieval-final-*`、`evidence/s3-c/**`、design §5 结论注、本台账与 README 锚点。
+- 未包含：push/merge/tag/release/deploy、付费 LIVE、`.env`、在用库/卷、S1 冻结数据/qrels/基线证据改写。
+- 状态：READY_TO_COMMIT（逐文件暂存，提交结果与 SHA 见 CP-045）。

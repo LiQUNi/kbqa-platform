@@ -82,44 +82,57 @@ public class ProtocolEvalRunner {
      * <p>幂等：同名且内容 hash 相同的文档不重复上传，重跑不会改变空间内容。
      */
     public SeededSpaces seedSpaces() throws IOException {
+        return seedSpaces(kbService, "");
+    }
+
+    /**
+     * 用指定服务与空间名后缀播种。
+     *
+     * <p>S3-C 的 F 组（固定窗口 vs 结构化切分）需要在同一 JVM、同一向量库里并存两套空间：
+     * 切分策略来自 {@link com.kbqa.kb.VersionIntentCreator} 注入的 bean，因此由调用方传入
+     * 使用不同策略构造的服务实例，并用后缀区分空间名；其余流程与 {@link #seedSpaces()} 完全一致。
+     */
+    public SeededSpaces seedSpaces(KnowledgeBaseService seeder, String spaceSuffix) throws IOException {
+        String suffix = spaceSuffix == null ? "" : spaceSuffix;
         Map<String, String> spaceIds = new LinkedHashMap<>();
         Map<String, SeededDoc> docs = new LinkedHashMap<>();
         for (Map.Entry<String, ProtocolDataset.ProtocolSpec.SpaceSpec> entry : dataset.spec().spaces().entrySet()) {
             ProtocolDataset.ProtocolSpec.SpaceSpec spec = entry.getValue();
+            String spaceName = spec.spaceName() + suffix;
             String spaceId = kbService.listSpaces().stream()
-                    .filter(space -> spec.spaceName().equals(space.getName()))
+                    .filter(space -> spaceName.equals(space.getName()))
                     .map(KnowledgeSpace::getId)
                     .findFirst()
-                    .orElseGet(() -> kbService.createSpace(spec.spaceName(), "S1 协议对照空间", null, null).getId());
+                    .orElseGet(() -> seeder.createSpace(spaceName, "S1 协议对照空间", null, null).getId());
             spaceIds.put(entry.getKey(), spaceId);
             for (String docKey : spec.seedDocKeys()) {
-                docs.put(docKey, seedDoc(spaceId, docKey));
+                docs.put(docKey, seedDoc(seeder, spaceId, docKey));
             }
         }
         return new SeededSpaces(Map.copyOf(spaceIds), Map.copyOf(docs));
     }
 
-    private SeededDoc seedDoc(String spaceId, String docKey) throws IOException {
+    private SeededDoc seedDoc(KnowledgeBaseService seeder, String spaceId, String docKey) throws IOException {
         String path = dataset.docPaths().get(docKey);
         Path file = Path.of(path);
         String filename = file.getFileName().toString();
         byte[] bytes = Files.readAllBytes(file);
         String hash = ProtocolDataset.sha256Hex(bytes);
 
-        Optional<Document> existing = kbService.listDocuments(spaceId).stream()
+        Optional<Document> existing = seeder.listDocuments(spaceId).stream()
                 .filter(doc -> filename.equals(doc.getFilename()))
                 .findFirst();
         if (existing.isPresent()) {
-            boolean sameContent = kbService.getDocumentVersions(existing.get().getId()).stream()
+            boolean sameContent = seeder.getDocumentVersions(existing.get().getId()).stream()
                     .anyMatch(version -> hash.equalsIgnoreCase(version.getContentHash()));
             if (sameContent) {
-                DocumentVersion active = kbService.getActiveVersion(existing.get().getId());
+                DocumentVersion active = seeder.getActiveVersion(existing.get().getId());
                 return new SeededDoc(docKey, existing.get().getId(), active.getId());
             }
         }
-        Document uploaded = kbService.uploadDocument(spaceId,
+        Document uploaded = seeder.uploadDocument(spaceId,
                 new EvalRunner.ByteArrayMultipartFile(filename, bytes));
-        DocumentVersion active = kbService.getActiveVersion(uploaded.getId());
+        DocumentVersion active = seeder.getActiveVersion(uploaded.getId());
         return new SeededDoc(docKey, uploaded.getId(), active.getId());
     }
 

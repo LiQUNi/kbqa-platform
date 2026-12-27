@@ -1,0 +1,9 @@
+027426671b475900a42dc72e3da8d9daf9af6d394fb7c169fd9e43ab5fa174c0  src/main/java/com/kbqa/eval/RetrievalAblationRunner.java
+9e9f01ccac0fd287cce88662b83ea9b42635892f676bf26370fcbabef8a4d4a9  src/main/java/com/kbqa/eval/ProtocolEvalRunner.java
+1503a19a804f156aa0fcd5b1f56ab79715b2d36a97478f9f36d00f7b1862f0b0  src/main/java/com/kbqa/kb/retrieval/QueryRewriter.java
+236aad9b169d0f7c21747ccac1876d26094671899922d63655508680c1ea618e  src/main/resources/application.yml
+bc6d4651d63c63058690fc39e35a53be27696d3556bc55bd4a9b6b3887dfae1c  src/test/java/com/kbqa/eval/S3AblationDevTest.java
+1b873c371001faac74ff439f7359dae52914046ab267468a1dbd2c8d5287a7c0  src/test/java/com/kbqa/eval/S3HoldoutFinalTest.java
+22922a369a599fa4bdf5678636ff3f99f6da60ca508c8c449f14ddf283c3aa4c  src/test/java/com/kbqa/kb/S3PdfPaginationTest.java
+113405132be6d50b607f1ef2bd66b02b05bf5ee17c21e25cc3a8a6ac6a4d437b  src/test/java/com/kbqa/kb/S3RealComponentsIT.java
+20b81555f1f42cf01d94a1064a74eae47261cd6f72d2bff933fe2133a46a4dcb  src/test/java/com/kbqa/kb/S2RealComponentsIT.java

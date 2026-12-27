@@ -1,0 +1,110 @@
+{
+  "kind" : "s3-real-components",
+  "revision" : "ee5adad+s3c-worktree",
+  "database" : [ {
+    "db" : "s3kb",
+    "serverVersion" : "8.4.13",
+    "account" : "root@%"
+  } ],
+  "chunkColumnTypes" : [ {
+    "COLUMN_NAME" : "char_end",
+    "DATA_TYPE" : "int",
+    "IS_NULLABLE" : "YES"
+  }, {
+    "COLUMN_NAME" : "char_start",
+    "DATA_TYPE" : "int",
+    "IS_NULLABLE" : "YES"
+  }, {
+    "COLUMN_NAME" : "content_hash",
+    "DATA_TYPE" : "varchar",
+    "IS_NULLABLE" : "YES"
+  }, {
+    "COLUMN_NAME" : "heading",
+    "DATA_TYPE" : "varchar",
+    "IS_NULLABLE" : "YES"
+  }, {
+    "COLUMN_NAME" : "page_number",
+    "DATA_TYPE" : "int",
+    "IS_NULLABLE" : "YES"
+  } ],
+  "qdrantPort" : "16334",
+  "qdrantCollection" : "s3_kb_chunks",
+  "facts" : [ {
+    "id" : "S3-AC-02-dense-bm25",
+    "db" : "jdbc:mysql://127.0.0.1:13306/s3kb",
+    "activeVersion" : 1,
+    "chunkCount" : 4,
+    "qdrantPoints" : 4,
+    "denseScores" : [ {
+      "vectorScore" : 0.39892280101776123,
+      "chunkId" : "408e18fd-e93c-42e6-ae5e-42b29f51b203"
+    }, {
+      "vectorScore" : 0.35030248761177063,
+      "chunkId" : "11edad19-d23e-4ad1-8894-1bb56fcd58df"
+    }, {
+      "vectorScore" : 0.34740984439849854,
+      "chunkId" : "01715553-b786-4409-88e8-88137aa04b29"
+    }, {
+      "vectorScore" : 0.30949223041534424,
+      "chunkId" : "50b437bf-65c8-4a96-8d51-4798b1886719"
+    } ],
+    "bm25Scores" : [ {
+      "chunkId" : "408e18fd-e93c-42e6-ae5e-42b29f51b203",
+      "bm25Score" : 3.7279646181879507
+    }, {
+      "chunkId" : "01715553-b786-4409-88e8-88137aa04b29",
+      "bm25Score" : 0.6236072285464529
+    }, {
+      "chunkId" : "11edad19-d23e-4ad1-8894-1bb56fcd58df",
+      "bm25Score" : 0.6195930637173477
+    }, {
+      "chunkId" : "50b437bf-65c8-4a96-8d51-4798b1886719",
+      "bm25Score" : 0.5097679899973965
+    } ]
+  }, {
+    "id" : "S3-AC-02-hybrid-rrf",
+    "db" : "jdbc:mysql://127.0.0.1:13306/s3kb",
+    "hybridOrder" : [ {
+      "bm25Score" : 3.7279646181879507,
+      "vectorScore" : 0.400185763835907,
+      "chunkId" : "c6fb658d-1488-4d3e-9f13-197edb20ed59",
+      "rrfRank" : 1
+    }, {
+      "bm25Score" : 0.6195930637173477,
+      "vectorScore" : 0.35030248761177063,
+      "chunkId" : "ff6c5c3e-9e3b-45d1-b5a4-6800d863550f",
+      "rrfRank" : 2
+    }, {
+      "bm25Score" : 0.6236072285464529,
+      "vectorScore" : 0.34740984439849854,
+      "chunkId" : "1aa5bd6f-c020-409e-aa50-9c88fa467768",
+      "rrfRank" : 3
+    }, {
+      "bm25Score" : 0.5097679899973965,
+      "vectorScore" : 0.30949223041534424,
+      "chunkId" : "f000f1f9-c0fe-473a-999e-10cc7f1822e0",
+      "rrfRank" : 4
+    } ],
+    "activeVersionServed" : 2,
+    "oldVersionCandidates" : 0,
+    "foreignSpaceCandidates" : 0
+  }, {
+    "id" : "S3-AC-03-rerank",
+    "db" : "jdbc:mysql://127.0.0.1:13306/s3kb",
+    "candidates" : 6,
+    "reranked" : 5,
+    "rerankScopeWithinCandidates" : true,
+    "rerankModel" : "local-lexical-v1",
+    "rerankElapsedMs" : 1,
+    "rerankCandidateScores" : 6,
+    "degradedIds" : [ "7e3556bf-c13c-4362-9c8e-420502b246f5", "5eb1c855-36e8-43ca-adbc-7af1782c5c4b", "f3784f74-e39d-423c-9102-3dad675fde55", "deac8461-420b-4439-b660-06a30b2170ce", "e13b8208-56da-4f0f-9d9b-d7d217f9876b" ],
+    "hybridIds" : [ "7e3556bf-c13c-4362-9c8e-420502b246f5", "5eb1c855-36e8-43ca-adbc-7af1782c5c4b", "f3784f74-e39d-423c-9102-3dad675fde55", "deac8461-420b-4439-b660-06a30b2170ce", "e13b8208-56da-4f0f-9d9b-d7d217f9876b" ],
+    "httpFirstHit" : [ "chunkId", "documentId", "versionId", "content", "chunkIndex", "heading", "pageNumber", "charStart", "charEnd", "score", "scoreSource", "vectorScore", "lexicalScore", "bm25Score", "rrfRank", "rerankScore", "strategy" ],
+    "httpStrategy" : "hybrid+rerank"
+  }, {
+    "id" : "S3-AC-03-revocation",
+    "db" : "jdbc:mysql://127.0.0.1:13306/s3kb",
+    "readerBeforeRevoke" : 200,
+    "readerAfterRevoke" : 403
+  } ]
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-27（本轮会话内；容器按名删除后立即登记，无精确时钟值）",
+  "runId": "s3-20261227-223500",
+  "events": [
+    {
+      "kind": "container",
+      "id": "c4c37c723ff5547c68688f05f6b8b7848eaa2429edbdd66fd74f4f4640d5fdd2",
+      "name": "s3-20261227-223500-mysql",
+      "image": "32e5836cf953 (mysql:8.4)",
+      "bind": "127.0.0.1:13306->3306/tcp",
+      "storage": "tmpfs /var/lib/mysql",
+      "action": "removed"
+    },
+    {
+      "kind": "container",
+      "id": "2b43d0ddf43a8722c44bb552f72e342a3bed9a7c18b13253ad2fc629ac407125",
+      "name": "s3-20261227-223500-qdrant",
+      "image": "688a2aad51c5 (qdrant)",
+      "bind": "127.0.0.1:16333->6333/tcp, 127.0.0.1:16334->6334/tcp",
+      "action": "removed"
+    }
+  ],
+  "namedVolumesCreated": 0,
+  "networksCreated": 0,
+  "volumesRemoved": 0,
+  "existingUserResourcesTouched": false,
+  "note": "容器只按名删除本轮创建的 s3-20261227-223500-*；未触碰 audit-v3-03-c-pg 等既有容器。"
+}
