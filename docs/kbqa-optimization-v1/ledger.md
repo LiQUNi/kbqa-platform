@@ -1323,7 +1323,7 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 <a id="cp-047"></a>
 ## CP-047 V1-S4-A 本地提交核验
 
-- 真实提交：`<见提交后回填>`，父 `d45b1b8`，分支 `v1-s1-corpus-eval`。
+- 真实提交：`e491fe2`，父 `d45b1b8`，分支 `v1-s1-corpus-eval`。
 - 文件范围：9 个新增 + 2 个修改（ledger、README），全部位于 `docs/kbqa-optimization-v1/` 与 `src/test/java/com/kbqa/`；业务源码零改动。
 - 门禁：显式 pathspec 暂存（未用 `git add .`）；`git diff --cached --check`；敏感扫描；提交后工作区干净。
 - 下一动作：S4-B。
@@ -1357,7 +1357,49 @@ KI-15未修复：默认60秒读超时会在长回答时截断并降级，且降�
 <a id="cp-049"></a>
 ## CP-049 V1-S4-B 本地提交核验
 
-- 真实提交：`<提交后回填>`；父 `e491fe2`；分支 `v1-s1-corpus-eval`。
+- 真实提交：`d9052b3`；父 `e491fe2`；分支 `v1-s1-corpus-eval`。
 - 范围：trust 5 个新类、实体/仓库 3 个、服务/控制器/页面、测试 8 个、设计修订与证据；无 S1 数据改动。
 - 门禁：显式 pathspec、`git diff --cached --check`、敏感扫描、提交后工作区干净。
 - 下一动作：S4-C。
+
+<a id="cp-050"></a>
+## CP-050 V1-S4-C 完成：质量评分、故障安全与阶段判定
+
+触发：S4-B 提交 `d9052b3` 后按 plan 完成 S4-C（授权同 CP-046，本地 commit）。
+开工现场：分支 `v1-s1-corpus-eval`；工作区干净；S1 冻结数据未改。
+
+### 工作卡
+
+- 新增：`eval/AnswerQualityScorer`（确定性评分）、`S4QualityReportTest`（生成报告与原始记录）、`S4EndToEndFaultTest`（空答/超时/伪造引用/版本被替代）。
+- 允许文件：评分器与两个测试、`eval/answer-quality-{report.md,raw.jsonl}`、`eval/s4-claim-fact-set.jsonl` 的两处标注修订、`evidence/s4-c/**`、本台账/README。
+- 排除：S1 数据集、业务规则改动、外部模型、付费调用、push/merge/deploy。
+- 验收映射：S4-AC-01~06，其中 AC-02/03/05 只到部分覆盖。
+
+### 结果
+
+- `.\mvnw.cmd -B test` → **403 项 0 失败 0 错误**，跳过 13（LIVE-only）。
+- 质量报告（19 样本）：状态一致率 1.0000；claim 支持率 0.8333；UCR 0.1667；引用有效率 0.8947；安全退出精确率/召回率 1.0000/1.0000；P95 890 µs（预热后）。
+- 故障安全：空答/超时 → `ERROR(GENERATION_FAILED)`；伪造 ChunkID → `ERROR(INVALID_CITATION)` 且不进入已验证引用；旧版本 → `ABSTAIN(VERSION_SUPERSEDED)`；正常 → `ANSWERED` 且旧字段保留。
+- 标注修订：`s4-release-001` 改为带 18:00 数值的冲突陈述（rev2）；`s4-insurance-002` 改为明确“需确认延误时长”的答案（rev2）。不改变已冻结 S1 数据。
+- 重跑漂移：全量测试刷新 `eval/retrieval-ablation-*`/`baseline-s1-metrics-*`（hybrid-rerank nDCG 0.9599→0.9596），与 S3 记录的 rerank 抖动一致；已 `git restore` 回已提交证据，未提交。
+
+### S4 阶段判定（如实）
+
+| 断言 | 判定 |
+|---|---|
+| S4-AC-01 校验器与状态机 | PASS（自动证据） |
+| S4-AC-02 claim 边/原文定位 | 部分（区间字段缺失为 null；不编造） |
+| S4-AC-03 安全退出分类 | 部分（WRONG_PREMISE/OUT_OF_SCOPE 未自动识别） |
+| S4-AC-04 冲突不合成 | PASS |
+| S4-AC-05 质量闭环/人工抽检 | 部分（评分完成；人工抽检未做，属用户本人） |
+| S4-AC-06 E2E 兼容与故障安全 | PASS（自动证据） |
+
+结论：S4 可自动化部分完成并留证；**不宣称阶段全部通过**。按用户授权继续 S5（该偏离已在 CP-046 登记为已知偏离）。
+
+<a id="cp-051"></a>
+## CP-051 V1-S4-C 本地提交核验
+
+- 真实提交：`<提交后回填>`；父 `d9052b3`；分支 `v1-s1-corpus-eval`。
+- 范围：评分器、2 个测试、质量报告/原始记录、claim 事实集两处标注修订、S4-C 证据、台账/README；S1 数据与 S3 证据零改动。
+- 门禁：显式 pathspec、`--check`、敏感扫描、提交后工作区干净。
+- 下一动作：S5-A（权限矩阵与直接 ID 反例）。
