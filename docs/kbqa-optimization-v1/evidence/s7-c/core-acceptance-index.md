@@ -13,7 +13,7 @@
 | S4 | AC-01/03/04/06 PASS（S4-D 补齐后）；AC-02 自动证据补齐；**AC-05 部分（人工抽检待用户本人）→ S4 未全通过** | ledger CP-050、CP-063/064、`evidence/s4-d/report.md`、`eval/answer-quality-report.md` |
 | S5 | AC-01~06 PASS（并发/共享 Key/单实例限流等残余风险见报告） | ledger CP-057、`evidence/s5/**` |
 | S6 | AC-01/02/03/05/06 PASS（AC-06 由 S6-D LIVE 30 题主备对比补齐）；AC-04 PASS（关闭路径，真实阈值校准仍缺） | ledger CP-060/062/066、`evidence/s6-ac06/report.md`、`evidence/s6-c/report.md` |
-| S7 | AC-01 PASS；AC-03 PASS；**AC-02 PASS**（S7-D 补上 Grafana 数据源/看板/`/api/ds/query` 实测与截图；D-1/D-2 已修复/结案）；**AC-04 PASS（限定条件）**（S7-D 补上 Qdrant 条件：本地确定性 embedding stub + 32 点全扫，阈值未改）；**AC-05 未完成**（外部分支保护无实证，清单已交付）；**AC-06 未完成** | 本目录 `report.md`、`../s7-a/report.md`、`../s7-b/report.md`、`../d1-d2/report.md`、`../s7-d/report.md`、`ledger.md#cp-070`、`ledger.md#cp-075` |
+| S7 | AC-01 PASS；AC-03 PASS；**AC-02 PASS**（S7-D 补上 Grafana 数据源/看板/`/api/ds/query` 实测与截图；D-1/D-2 已修复/结案）；**AC-04 PASS（限定条件）**（S7-D 补上 Qdrant 条件：本地确定性 embedding stub + 32 点全扫，阈值未改）；**AC-05 PASS**（规则集 `main-protection` 活动、两个必需检查逐字匹配且已为绿，截图证据）；**AC-06 未完成**（S1-AC-02/04 人工复核 7/179、S4-AC-05 人工抽检待用户本人） | 本目录 `report.md`、`../s7-a/report.md`、`../s7-b/report.md`、`../d1-d2/report.md`、`../s7-d/report.md`、`../s7-d/branch-protection/`、`ledger.md#cp-080` |
 
 ## 2. S7 断言到证据/复现命令
 
@@ -23,7 +23,7 @@
 | S7-AC-02 | `evidence/s7-a/prometheus-metrics.txt`、`evidence/s7-c/fault-and-dashboard-queries.json`、`evidence/s7-d/grafana/{dashboard.png,dashboard.json,queries.json}`、`dashboard-guide.md` §4.1 | `.\mvnw.cmd -B "-Dtest=S7CFaultMetricsTest" "-Ds7.fault=true" test`；Grafana：`.\mvnw.cmd -B "-Dtest=S7DGrafanaDashboardTest" "-Ds7d.grafana=true" "-Ds7d.grafana.base-url=http://127.0.0.1:13917" "-Ds7d.grafana.password=<临时口令>" test` |
 | S7-AC-03 | `stages/s7-performance-ci/performance/load-test-plan.md`（D-08、§8 补充条件）、`scripts/performance/{k6-load.js,questions-s7.json}`、`evidence/s7-b/manifest-*.json`、`raw/*.jsonl.gz` | k6 v0.54.0 + `S7BLoadTest`（`-Ds7.load=true`，`s7.b.scenario=search|ask`，`tiers=1,5,10`，`rounds=3`） |
 | S7-AC-04 | `evidence/s7-b/{report.md,results-search.json,results-ask.json,raw/*.jsonl.gz,manifest-*.json,live/live-summary.json}`、失败保留 `failure-attempt-1/`；报告 §8 资源/阶段/Token/成本；**Qdrant 条件**：`evidence/s7-d/qdrant-condition/{manifest-search.json,results-search.json,raw/*.jsonl,prometheus-after-search.txt}` | 同上 + `S7BLiveSampleTest`（`-Ds7.live=true`，5 题+1 预热，预算 ≤1.00 元）+ `S7DQdrantRetrievalTest`（`-Ds7d.qdrant=true`，需隔离 Qdrant） |
-| S7-AC-05 | `.github/workflows/ci.yml`、`scripts/ci/{required-tests.txt,check-required-tests.py,check-required-tests.ps1}`、`evidence/s7-c/{ci-gate-pass.txt,mutants/*}`、`evidence/s7-d/branch-protection-checklist.md` | 全量 `.\mvnw.cmd -B test` 后 `powershell -File scripts/ci/check-required-tests.ps1`；外部分支保护步骤与留证要求见清单（**未执行，待仓库管理员**） |
+| S7-AC-05 | `.github/workflows/ci.yml`、`scripts/ci/{required-tests.txt,check-required-tests.py,check-required-tests.ps1}`、`evidence/s7-c/{ci-gate-pass.txt,mutants/*}`、`evidence/s7-d/branch-protection-checklist.md`、`evidence/s7-d/branch-protection/{ruleset-name-status.png,rules-branch-review.png,required-checks.png}`、`evidence/s7-d/ci-run-main-green.md` | 全量 `.\mvnw.cmd -B test` 后 `powershell -File scripts/ci/check-required-tests.ps1`；外部规则集 `main-protection`（活动，目标 main，必需检查 `Build & Test (JDK 21)` + `Required Regression Gate (...)`，合并前必须 PR、阻止强推、限制删除）由仓库管理员配置，证据为界面截图（无 API JSON，见台账 CP-080 口径说明） |
 | S7-AC-06 | 本索引、各阶段报告与 ledger、S7-C 报告 §4/§5/§6 | 见各阶段报告与 commit/ledger 检查点 |
 
 ## 3. 数据、公式与预算追溯
@@ -45,7 +45,7 @@
 
 ## 5. 已知开放项（阻塞 S7 完成与进入 S8）
 
-1. S7-AC-05：远端分支保护配置未执行/无实证（无远端授权）；配置步骤、required checks 名称与留证要求已交付（`../s7-d/branch-protection-checklist.md`），由仓库管理员执行后入库证据再判定。
+1. ~~S7-AC-05：远端分支保护配置未执行/无实证~~ 已关闭（CP-080）：仓库管理员创建规则集 `main-protection`（活动、目标 `main`、两个必需检查逐字匹配、合并前必须 PR、阻止强推、限制删除），证据为界面截图（[../s7-d/branch-protection/](../s7-d/branch-protection/)），**未取得 API JSON**，按截图口径登记；此后向 main 的直接 push 已被阻断，变更须走 PR。
 2. ~~S7-AC-02：Grafana UI 实际查询未运行~~ 已补齐（S7-D）：隔离 Grafana 11.3.0 + 数据源健康检查 + 16 面板看板 + `/api/ds/query` 实测帧 + 截图；`error_ratio`/`llm_fallback_total`/`semantic_cache_total` 为空属预期（[../s7-d/report.md](../s7-d/report.md)）。D-2 结案说明保留：`increase()` 对窗口内新建序列会漏首个增量，判定改用累计计数（[../d1-d2/report.md](../d1-d2/report.md)）。
 3. ~~S7-AC-04：Qdrant 条件未实测~~ 已补齐为**限定条件通过**（S7-D）：隔离 Qdrant + 本地确定性 embedding stub，阈值未改，全部 9 轮门禁通过；限定＝sim embedding、32 点全扫（`indexed_vectors_count=0`）、单实例 H2，不外推真实语义质量与生产规模（[../s7-d/report.md](../s7-d/report.md)）。
 4. ~~D-1：网关降级响应状态误标 ANSWERED~~ 已修复并复验（`ERROR/GENERATION_FAILED`，保留安全话术，ERROR 历史不入上下文）。

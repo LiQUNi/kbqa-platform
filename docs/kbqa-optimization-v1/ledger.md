@@ -1989,3 +1989,21 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 证据强度（如实登记）：采集用未登录会话，步骤日志需登录，**未能逐字引用构建日志的 `Tests run:` 汇总**；“测试确实执行”由 `surefire-reports` 产物支撑（`-DskipTests` 不产出该产物），属间接证据；CI 1m55s 与本机 9 分钟的差异原因（缓存/运行器规格）未逐一取证，不据此推断 CI 覆盖等同本机覆盖。
 - 判定影响：S7-AC-05 的**前置**（两个具名 required check 在远端存在且为绿）已满足；**保护规则本身仍未配置**，故 AC-05 继续记为**未完成**，S7 仍未完整通过，不进入 S8。
 - 下一动作（用户执行）：按 [branch-protection-checklist.md](evidence/s7-d/branch-protection-checklist.md) §2 在 GitHub 网页为 `main` 勾选 `Require a pull request before merging` + `Require status checks to pass` 并添加上述两个 check，再按 §3 提供截图或 `branch-protection-api.json`；代理侧按 §4 复核并回写 AC-05 判定。
+
+<a id="cp-080"></a>
+## CP-080 S7-AC-05 判定：PASS（规则集实证，截图口径）
+
+- 证据来源：用户 2026-12-28 在 GitHub 中文界面创建并保存规则集后提供的 5 张截图；本批归档其中 3 张关键截图：
+  [ruleset-name-status.png](evidence/s7-d/branch-protection/ruleset-name-status.png)（规则集名称 `main-protection`、强制实施状态**活动**、目标分支默认→`main`、绕过列表为空）、
+  [rules-branch-review.png](evidence/s7-d/branch-protection/rules-branch-review.png)（限制删除✓、阻止强制推送✓、合并前必须提交拉取请求✓）、
+  [required-checks.png](evidence/s7-d/branch-protection/required-checks.png)（要求通过状态检查✓、合并前分支必须为最新✓、必需检查两条：`Build & Test (JDK 21)`、`Required Regression Gate (security/version/cache/quality/dev)`）。
+- 逐项复核（对照 `ci.yml` 与清单 §2/§3）：
+  - 机制为 **Rulesets**（`/settings/rules/new/branch`），非经典 Branch protection；按清单 §5 边界说明以规则集口径登记，API 端点应为 `/repos/{owner}/{repo}/rulesets`。
+  - 两个 required 检查名与 `.github/workflows/ci.yml` 的 `name:` **逐字一致**；该两 job 在 `378ffec`（Run #31）已实际运行且为绿（CP-079），满足“检查名可选且非空转”。
+  - 合并前必须 PR✓ + 阻止强制推送✓ + 限制删除✓；所需批准数 0（不阻塞本项目单人维护）。
+  - 未启用项（限制创建/更新、线性历史、部署成功、代码扫描/质量/覆盖率、签名提交）均非 AC-05 必需，不据此加减判。
+- 判定：**S7-AC-05 = PASS**。依据＝“CI 能阻断回归”的两要素齐备：① 等价隔离演练（S7-C 变异/故障证据）② 外部保护配置实证（本条）。用户已确认“保存好了”。
+- 证据强度（如实登记）：仅有**界面截图**，未取得 `rulesets` API JSON；代理侧匿名调用 GitHub API 持续 403 限流，且私有仓库规则集接口需凭据。台账与索引按“截图口径”记录，不外推为结构化证据。
+- 由本批起的工作流变化：`main` 已受保护，**直接 push 到 main 不再可行**（这正是阻断效果）；后续变更一律“建分支 → push 分支 → 开 PR → 两个检查绿 → 由用户合并”。本 CP 的文档提交即通过该流程提交 PR。
+- S7 汇总：AC-01/02/03/04/05 = PASS（AC-04 为限定条件），**AC-06 仍未完成**——S0–S7 尚有 S1-AC-02/04 人工复核（7/179）与 S4-AC-05 人工抽检待用户本人执行。**S7 仍未整体通过，不进入 S8。**
+- 下一动作：用户完成 S1-AC-02/04 逐题复核与 S4-AC-05 抽检后，代理复核 AC-06 并给出 S7 阶段结论；在此之前不启动 S8。
