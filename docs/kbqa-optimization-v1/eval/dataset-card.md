@@ -11,13 +11,13 @@
 
 | docKey | 类型 | 版本 | 生命周期 | 说明 |
 |---|---|---|---|---|
-| employee-handbook | simulated | unknown | current | 脱敏演示手册；账号权限、事件、文档管理 |
+| employee-handbook | simulated | V1.0 | current | 脱敏演示手册；账号权限、事件、文档管理（2026-12-28 正文补登版本标识） |
 | release-manual-v1/release-manual | simulated | 1.0 | historical | 发布冻结期 16:00 的历史版本 |
 | release-manual-v2/release-manual | simulated | 2.0 | current | 同家族现行版（冻结期 18:00） |
 | travel-ota/refund-change-policy-v1/refund-change-policy | simulated | V1.0 | historical | 免服务费时限 48 小时 |
 | travel-ota/refund-change-policy-v2/refund-change-policy | simulated | V2.0 | current | 免服务费时限 72 小时 |
-| travel-ota/customer-service-escalation | simulated | unknown | current | P0/P1/P2 分级与纠错流程 |
-| travel-ota/regulatory-baseline | public-summary | unknown | current | 旅游法与在线旅游经营规定摘要，4 条公开链接，访问日期 2026-09-10 |
+| travel-ota/customer-service-escalation | simulated | V1.0 | current | P0/P1/P2 分级与纠错流程（2026-12-28 正文补登版本标识） |
+| travel-ota/regulatory-baseline | public-summary | V1.0（摘要版本） | current | 旅游法与在线旅游经营规定摘要，4 条公开链接，访问日期 2026-09-10 |
 | ops/baggage-and-oversale | simulated | V1.0 | current | 行李额、超重费、超售与延误赔付 |
 | ops/hotel-cancellation-guarantee | simulated | V1.2 | current | 取消违约金、担保预付、到店无房 |
 | ops/invoice-and-settlement | simulated | V2.1 | current | 发票时限、退款到账、对账 |
@@ -30,17 +30,17 @@
 
 9 份 `ops/*` 文档为 S1-B 新增的纯合成政策文档（D-01 补充授权），每份正文首行含虚构声明。逐份 hash、来源 URL、日期与 unknown 字段见 [corpus-manifest](../data/corpus-manifest.json)。
 
-## 3. 规模（S1-B 冻结）
+## 3. 规模（S1-B 冻结；2026-12-28 复核修订后）
 
 | 项 | 实际值 | 建议/要求 | 状态 |
 |---|---|---|---|
 | 文档数 | 16 | 建议 20–40 | 低于建议值，缺口见第 5 节 |
 | 文档家族 | 14 | — | 两个家族各有历史/现行版本对 |
-| 题目总数 | 179 | 150–180（D-02） | 达标 |
+| 题目总数 | 179 | 150–180（D-02） | 达标（修订未增删题目） |
 | Dev / Holdout | 133 / 46（Holdout 25.7%） | 25%–30% | 达标 |
-| 可答 / 不可答 | 164 / 15 | 不可答 ≥15 | 达标 |
-| 证据条目 | 73 | — | 覆盖 14 份入库文档 |
-| qrels | 179 条（1 条/证据引用） | 可答题至少 1 条 grade≥2 | 达标 |
+| 可答 / 不可答 | 166 / 13 | 不可答 ≥15 | **未达标（13）**，原因见第 5 节 |
+| 证据条目 | 77 | — | 覆盖 15 份入库文档 |
+| qrels | 166 个查询 / 188 条引用 | 可答题至少 1 条 grade≥2 | 达标 |
 
 旧 `eval/eval_set.jsonl` 的 77 条题目未迁移进新协议（缺证据定位与 qrels），未计入上表；迁移须逐题补证据后再入册。
 
@@ -54,10 +54,10 @@
 | numeric | ≥6 | 100 | 达标 |
 | table | ≥6 | 17 | 达标 |
 | multi-hop | ≥10 | 15 | 达标 |
-| version-conflict | ≥10 | 11 | 达标 |
+| version-conflict | ≥10 | 12 | 达标 |
 | paraphrase | ≥6 | 6 | 达标 |
 | trap | ≥6 | 8 | 达标 |
-| no-answer | ≥15 | 15 | 达标 |
+| no-answer | ≥15 | 13 | **未达标**（trav-022、rel-012 由不可答改可答） |
 | multi-turn | ≥6 | 6 | 达标（执行需 S1-C 的 runner 多轮支持） |
 
 ## 5. 已知缺口
@@ -66,27 +66,28 @@
 2. 公开来源仅 1 份摘要（4 条链接），无第三方页面快照；摘要与法规原文的逐条比对未做，标 unknown 的字段不猜测。
 3. 历史版本家族只有 2 个（release-manual、refund-change-policy），版本冲突题上限受此约束。
 4. 多轮题 6 条已标注 `turns`，但现有 EvalRunner 只支持单轮；S1-C 需补多轮执行能力，否则该题型只有标注、没有运行证据。
-5. 独立人工复核尚未完成（见第 6 节）；未复核前 S1-AC-02/04 不记通过。
-6. 指标实现与对照重跑未开始（S1-C）。
+5. **不可答 13 条，低于 ≥15 门槛**：两处可答性判错被用户纠正后（trav-022、rel-012）自然下降，未为凑门槛保留错判或临时造题；是否补 2 条语料确实未覆盖的不可答题（会改变题目总数并需再复核）待用户决定。
+6. 用户第 1 轮已判 179 条（通过 102 / 修改 75 / 拒绝 2），修订后 77 条待第 2 轮复判（见第 6 节）；未复判前 S1-AC-02 不记通过。
+7. 指标实现与对照重跑未随本轮修订重跑（S1-C 产物仍是修订前 s1.0 数字）。
 
 ## 6. 人工复核状态
 
 | 项 | 值 |
 |---|---|
-| 独立人工复核人 | 用户本人（D-02，CP-019） |
-| 用户已查看 | 7 / 179（trav-001 至 trav-006 通过，trav-007 修改） |
-| 用户未查看 | 172 / 179（状态为“未查看”，不是“不通过”） |
-| 实施者自查（AI 审阅） | 179 条；trav-007 之后 172 条逐条复核：171 通过、1 经用户决定保留不可答并补理由（trav-022，见 review-record §7）；7 条 AI 修订已按修订后复核；**不计入人工复核** |
-| 修订条数 | 8（人工触发 1、AI 触发 7），`annotationRevision` 递增并写原因 |
-| 已查看部分通过率 | 6/7（85.7%）；全量人工通过率尚未产生 |
+| 独立人工复核人 | 用户本人（D-02，CP-019；判定材料自述冲突见 review-record §2） |
+| 第 1 轮已判定 | 179 / 179（通过 102 / 修改 75 / 拒绝 2） |
+| 第 1 轮一致率 | 102/179 = 57.0%（针对修订前版本） |
+| 修订后待复判 | 77 条（[review-worksheet-s1-round2.md](review-worksheet-s1-round2.md)），当前状态“待复判”，不是“通过” |
+| 数据改动 | 70 条（`annotationRevision+1` 并写 `revisionNote`）＋6 条仅修工作单展示（数据未变） |
+| 修订来源 | 用户第 1 轮意见，逐条见 [review-verdicts-s1.jsonl](review-verdicts-s1.jsonl) |
 
-明细与自测覆盖见 [review-record](review-record.md)，逐条清单见 [review-checklist.html](review-checklist.html)。在用户看完 179 条之前，任何验收不得声明“已人工复核”。
+明细与自测覆盖见 [review-record](review-record.md)，修订前逐条清单见 [review-checklist.html](review-checklist.html)。在 77 条复判完成前，任何验收不得声明“修订已复核通过”。
 
 ## 7. 拆分与泄漏控制
 
 - 拆分单位：文档家族 + 相似问题簇；同家族的历史版与现行版同侧。
-- 近重复检查：问题文本去标点后 3-gram Jaccard ≥ 0.8 判为同簇，脚本跨 Dev/Holdout 校验，当前 0 命中。
-- 冻结：`holdoutAccess.frozen=true`，`frozenAt=2026-12-27`；dev.jsonl 与 holdout.jsonl 的文件 hash 记录在 `split-manifest.json`，校验器逐字节比对。
+- 近重复检查：问题文本去标点后 3-gram Jaccard ≥ 0.8 判为同簇，脚本跨 Dev/Holdout 校验，当前 0 命中（rel-013 已因同考点重复在修订中换题）。
+- 冻结：`holdoutAccess.frozen=true`，`frozenAt=2026-12-27`；dev.jsonl 与 holdout.jsonl 的文件 hash 记录在 `split-manifest.json`，校验器逐字节比对。2026-12-28 因用户复核修订更新了这两个 hash，旧值与原因记在 `holdoutAccess.revisionReason`。
 - 访问规则：调参、Prompt 与检索策略调整只读 Dev；Holdout 仅用于最终评估。若发生泄漏，登记事实并另建未见集。
 
 ## 8. 使用限制
@@ -100,8 +101,9 @@
 
 | 字段 | 值 |
 |---|---|
-| datasetVersion | s1.0（2026-12-27 冻结） |
+| datasetVersion | s1.0（2026-12-27 冻结；2026-12-28 按用户第 1 轮复核修订，修订集合见 review-record §4） |
 | protocolVersion | s1-annotation-v1 / s1-metrics-v1（K=5） |
-| 语料快照 | corpusVersion s1.0（16 份文档） |
+| 语料快照 | corpusVersion s1.0（16 份文档；3 份补版本标识行后重算 sha256） |
 | 生成方式 | `evidence.jsonl` 由 [build-section-evidence.mjs](tools/build-section-evidence.mjs) 从 `evidence-sections.json` 机械生成，不手改 |
-| 校验 | `validate-dataset.mjs`（0 错误）与 `--self-test`（23 个负例全部命中） |
+| 校验 | `validate-dataset.mjs`（0 错误）与 `--self-test`（24 个 fixture＝23 负例＋1 基线，全部符合预期） |
+| 指标产物 | `baseline-s1-metrics-*`、`retrieval-*` 仍为修订前 s1.0 的数字，未随修订重跑；复跑须重新生成并重算 |

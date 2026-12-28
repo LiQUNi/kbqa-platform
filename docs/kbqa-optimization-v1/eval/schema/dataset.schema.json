@@ -152,7 +152,9 @@
             "frozenAt": { "$ref": "#/$defs/unknownableDate" },
             "rule": { "type": "string", "minLength": 1 },
             "devSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-            "holdoutSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            "holdoutSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "revisedAt": { "$ref": "#/$defs/unknownableDate" },
+            "revisionReason": { "type": "string", "minLength": 1 }
           }
         }
       }

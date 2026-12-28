@@ -72,8 +72,8 @@ class ProtocolBaselineRunTest {
         assertThat(dataset.cases()).hasSize(179);
         assertThat(dataset.casesOf("dev")).hasSize(133);
         assertThat(dataset.casesOf("holdout")).hasSize(46);
-        assertThat(dataset.evidence()).hasSize(73);
-        assertThat(dataset.qrels()).hasSize(164);
+        assertThat(dataset.evidence()).hasSize(77);
+        assertThat(dataset.qrels()).hasSize(166);
         assertThat(dataset.spec().k()).isEqualTo(5);
         assertThat(dataset.spec().spaces()).hasSize(6);
 
@@ -97,10 +97,10 @@ class ProtocolBaselineRunTest {
         ProtocolEvalRunner.SplitResult holdout = runner.runSplit("holdout", seeded);
 
         assertThat(dev.caseCount()).isEqualTo(133);
-        assertThat(dev.refusalCases()).isEqualTo(10);
-        assertThat(dev.zeroDenominator()).isEqualTo(10);
-        assertThat(dev.idcgZero()).isEqualTo(10);
-        assertThat(dev.multiEvidenceCases()).isEqualTo(12);
+        assertThat(dev.refusalCases()).isEqualTo(8);
+        assertThat(dev.zeroDenominator()).isEqualTo(8);
+        assertThat(dev.idcgZero()).isEqualTo(8);
+        assertThat(dev.multiEvidenceCases()).isEqualTo(17);
         assertThat(dev.latencySamples()).isEqualTo(133);
         assertThat(holdout.caseCount()).isEqualTo(46);
         assertThat(holdout.refusalCases()).isEqualTo(5);

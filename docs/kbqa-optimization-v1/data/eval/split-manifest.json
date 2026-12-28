@@ -32,7 +32,9 @@
     "frozen": true,
     "frozenAt": "2026-12-27",
     "rule": "冻结后 Holdout 只用于最终评估；调参、Prompt 与检索策略调整只读 Dev；泄漏须登记并另建未见集",
-    "devSha256": "30b657b56465ed984b2657ed15aa86b448dd4fe2c82e402ae7579e33c6640c43",
-    "holdoutSha256": "acc307b7a526125388f7f0ccf408921d6ac03db3337a13761c71acaa62e6fd55"
+    "devSha256": "4ae7a634c77c7c62adb892175fd2541ccf268f7209efd6129dca0e19933407ca",
+    "holdoutSha256": "6c3dcdf03a4fb442d0ca09eb7c244b36c16a1d13f0bce981eed6ed2637b61c12",
+    "revisedAt": "2026-12-28",
+    "revisionReason": "用户第 1 轮逐题复核（通过 102/修改 75/拒绝 2）后按四类修复：3 份语料补版本标识、14 条证据缺口核查、3 条标签修正、其余措辞与可答性修正，共 70 条数据变更（annotationRevision 递增）；冻结 hash 随之更新。修订前 hash：dev 30b657b56465ed984b2657ed15aa86b448dd4fe2c82e402ae7579e33c6640c43、holdout acc307b7a526125388f7f0ccf408921d6ac03db3337a13761c71acaa62e6fd55"
   }
 }

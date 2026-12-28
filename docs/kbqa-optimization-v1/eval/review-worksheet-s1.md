@@ -1,5 +1,7 @@
 # S1 人工复核工作单（S1-AC-02 / S1-AC-04）
 
+> 状态：本文件是**第 1 轮**工作单（修订前 s1.0 快照，用户据此完成 179 条判定）。修订后的改动项见 [review-worksheet-s1-round2.md](review-worksheet-s1-round2.md)，判定结果见 [review-worksheet-s1-results.md](review-worksheet-s1-results.md)。本文件不再随数据更新，仍按快照保留。
+
 本文件只做一件事：把 179 条标注用例和它们的证据原文摆在一起，供**用户本人**逐条判定。
 AI 生成此清单**不等于**人工复核；未填写的条目一律记“未复核”，不得推断为通过。
 
