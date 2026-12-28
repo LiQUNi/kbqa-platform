@@ -32,7 +32,7 @@
 - **性能公式**：P50/P95/P99 = 逐请求稳态样本升序第 `ceil(p*n)` 项（nearest-rank，失败/超时保留在样本与分母）；错误率 = 1 − HTTP 2xx/总数；QPS = 稳态样本数 / 20s（错误率 0 时发起=成功）；stub 轮费用为按真实单价的估算（非支出），LIVE 轮费用来自 `llm_usage_record.costMicros` 且 `cost_unknown=false`。
 - **预算实账**：新增 5.00 元（用户 2026-12-28 批准，独立于旧账 13.505881/15 元）已用：S6-D 0.655591 元 + S7-B LIVE 0.094068 元 = **0.749659 元**，余额约 4.25 元；S7-C 无新增 LIVE 调用。
 - **失败保留**：S7-B 首轮 ask c=10 30s 尾延迟失败（`evidence/s7-b/failure-attempt-1/`）保留；根因 Hikari 嵌套连接池耗尽，修复为 `maximum-pool-size=24`（`DB_MAX_POOL_SIZE` 可覆盖），阈值未改；失败/修复/重测均有记录。
-- **跳过项**：默认全量 470 项中 17 跳过均在 `evidence/s7-c/skipped-tests.txt` 解释，且对应 opt-in 实跑结果另存；跳过不记通过。
+- **跳过项**：默认全量 475 项中 19 跳过均在 `../s7-d/skipped-tests.txt` 解释（含 S7-D 新增的 `S7DQdrantRetrievalTest`、`S7DGrafanaDashboardTest` 默认跳过，其 opt-in 实跑证据见 `../s7-d/**`）；跳过不记通过。
 
 ## 4. 普通账号流程重放
 
@@ -53,5 +53,5 @@
 
 ## 6. 代码/数据/配置版本对应
 
-- S6-D 提交 `60eb0e6`（S6-AC-06 LIVE 30 题）；S7-A `c91164d`；S7-B `5e27834`（含 pool 修复与失败保留）；S7-C 在 `5e27834` 基础上提交工作流/门禁脚本/故障测试/本索引与报告（`82d3ea0`）；D-1/D-2 `294857a`；S7-D（AC-02/AC-04 补齐）提交 SHA 在 ledger CP-076 回填。
+- S6-D 提交 `60eb0e6`（S6-AC-06 LIVE 30 题）；S7-A `c91164d`；S7-B `5e27834`（含 pool 修复与失败保留）；S7-C 在 `5e27834` 基础上提交工作流/门禁脚本/故障测试/本索引与报告（`82d3ea0`）；D-1/D-2 `294857a`；S7-D（AC-02 Grafana 留证、AC-04 Qdrant 限定条件）`b644b20`。
 - 各次运行对应的未提交差异 hash、语料/题目/stub/k6 sha256 均写入 `manifest-{search,ask}.json` 与 `live/manifest-live.json`；S7-C 故障演示为本地 stub + Prometheus 2.55.1（无外部付费）。

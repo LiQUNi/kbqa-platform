@@ -1934,3 +1934,12 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 预算：本批 LIVE 调用 0 次、新增费用 0 元（新增 5 元预算余额仍约 4.25 元，旧账独立）；未 push/merge/tag/release/deploy。
 - 状态：READY_TO_COMMIT。提交范围＝上述 2 个新测试 + `evidence/s7-d/**`（含 raw 与截图）+ `load-test-plan.md` §8 + `dashboard-guide.md` §4.1 + `core-acceptance-index.md` + CP-073/CP-074/CP-075 + README 锚点；显式逐文件暂存 → `git diff --cached --check` → 敏感扫描 → 仅本地 commit。
 - 下一动作（待用户决策，不自动推进）：(a) 仓库管理员执行分支保护并入库证据（清单 §3）；(b) S4-AC-05 人工抽检与 S1-AC-02/04 人工复核（用户本人）；(c) 上述满足后复核 S7-AC-06 与 S8 前置；不启动 S8。
+
+<a id="cp-076"></a>
+## CP-076 V1-S7-D 本地提交核验
+
+- 真实提交：`b644b20`（完整 SHA 见 `git log -1 --format=%H`）；父 `294857a8b58f943dd1d4ea9f84cb82359adb82aa`；分支 `v1-s1-corpus-eval`。
+- 范围：26 文件，+45634/−11：2 个新测试（`S7DQdrantRetrievalTest`、`S7DGrafanaDashboardTest`）、`evidence/s7-d/**`（报告/清单/截图/看板 JSON/查询帧/Qdrant 条件 manifest+results+18 个原始样本+prometheus 快照/全量回归摘要/跳过清单）、`load-test-plan.md` §8、`dashboard-guide.md` §4.1、`core-acceptance-index.md`、CP-073/CP-074/CP-075、README 锚点。
+- 门禁：显式逐文件 `git add`（未用 `-A`/`.`）；`git diff --cached --check` 排除 `evidence/s7-d/qdrant-condition/prometheus-after-search.txt` 后退出 0——该文件 106 行尾随空格是 Prometheus 文本暴露格式自身（`# HELP <name>  ` 双空格）所致，属原始证据不改写；staged 敏感扫描仅命中 `<本次随机口令>`/`<同一口令>` 占位与历史台账文字，无真实凭据/私钥/Key；无 target/log/.env 暂存；提交前全量回归 475/0/0/19 与 CI 门禁 PASS 对应本批文件（两个测试 sha256 `D15476EA…BF52DA`、`EE1637A6…56F814`）。
+- 现场：提交后工作区仅本 CP-076 与 `core-acceptance-index.md` 的 SHA/跳过数回填待随下一文档提交入库；未 push/merge/tag/release/deploy；Grafana/Qdrant 隔离容器已删除；本批 LIVE 0 次、费用 0 元。
+- 状态：批次完成。S7 判定更新为 AC-02 PASS、AC-04 PASS（限定条件）、AC-05 未完成、AC-06 未完成 → **S7 仍未完整通过，不进入 S8**；下一动作同 CP-075。
