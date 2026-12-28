@@ -216,6 +216,23 @@ class ModelGatewayImplTest {
         assertEquals(GatewayResponse.ROUTE_DEGRADED, records.get(1).getRouteType());
     }
 
+    @Test
+    void degradedOutcomeCounterIsEmittedForDashboard() {
+        // D-2 排查：看板读到 DEGRADED=0 属于 PromQL increase() 语义问题，不是指标没上报；
+        // 这里直接对 MeterRegistry 断言，保证"降级发生 → llm_call_total{outcome=DEGRADED} +1"始终成立。
+        properties.setMetricsEnabled(true);
+        SimpleMeterRegistry registry = new SimpleMeterRegistry();
+        ChatClient client = GatewayTestSupport.failingChatClient(new RuntimeException("boom"));
+        ModelGatewayImpl gateway = gateway(client, false, provider(null), provider(registry));
+
+        GatewayResponse response = gateway.call(kbRequest("问题"));
+
+        assertEquals(GatewayResponse.ROUTE_DEGRADED, response.routeType());
+        assertEquals(1.0, registry.get("llm_call_total")
+                .tags("model", "none", "scene", "KB_QA", "outcome", "DEGRADED")
+                .counter().count());
+    }
+
     // ---------------------------------------------------------------- 客户端自带 Key
 
     @Test

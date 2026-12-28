@@ -1,0 +1,268 @@
+{
+  "mode" : "local stub fault injection + real Prometheus HTTP API PromQL (Grafana UI not run)",
+  "prometheusVersion" : "2.55.1",
+  "events" : [ {
+    "requestId" : "fault-ok-1",
+    "mode" : "ok",
+    "httpStatus" : 200,
+    "qaStatus" : "CLARIFY",
+    "qaStatusReason" : "MISSING_CONDITION",
+    "latencyMs" : 1225,
+    "answerPrefix" : "根据资料，禁止上传机密数据到公共网盘 [1]。"
+  }, {
+    "requestId" : "fault-primary-1",
+    "mode" : "primary-fail",
+    "httpStatus" : 200,
+    "qaStatus" : "CLARIFY",
+    "qaStatusReason" : "MISSING_CONDITION",
+    "latencyMs" : 85,
+    "answerPrefix" : "根据资料，禁止上传机密数据到公共网盘 [1]。"
+  }, {
+    "requestId" : "fault-all-1",
+    "mode" : "all-fail",
+    "httpStatus" : 200,
+    "qaStatus" : "ERROR",
+    "qaStatusReason" : "GENERATION_FAILED",
+    "latencyMs" : 84,
+    "answerPrefix" : "当前模型服务繁忙，请稍后重试。"
+  }, {
+    "requestId" : "fault-recover-1",
+    "mode" : "ok",
+    "httpStatus" : 200,
+    "qaStatus" : "CLARIFY",
+    "qaStatusReason" : "MISSING_CONDITION",
+    "latencyMs" : 94,
+    "answerPrefix" : "根据资料，禁止上传机密数据到公共网盘 [1]。"
+  } ],
+  "queries" : [ {
+    "panel" : "request_rate_5m",
+    "query" : "sum(rate(kbqa_request_total[5m]))",
+    "status" : "success",
+    "result" : [ {
+      "labels" : { },
+      "value" : "0.00744969696969697"
+    } ]
+  }, {
+    "panel" : "request_status_distribution",
+    "query" : "sum by (status, reason) (increase(kbqa_request_total[5m]))",
+    "status" : "success",
+    "result" : [ {
+      "labels" : {
+        "reason" : "MISSING_CONDITION",
+        "status" : "CLARIFY"
+      },
+      "value" : "2.2403636363636363"
+    }, {
+      "labels" : {
+        "reason" : "GENERATION_FAILED",
+        "status" : "ERROR"
+      },
+      "value" : "0"
+    } ]
+  }, {
+    "panel" : "error_ratio",
+    "query" : "sum(rate(kbqa_request_total{status=\"ERROR\"}[5m])) / clamp_min(sum(rate(kbqa_request_total[5m])), 1e-9)",
+    "status" : "success",
+    "result" : [ {
+      "labels" : { },
+      "value" : "0"
+    } ]
+  }, {
+    "panel" : "stage_avg_seconds",
+    "query" : "sum by (stage) (rate(kbqa_request_duration_seconds_sum[5m])) / clamp_min(sum by (stage) (rate(kbqa_request_duration_seconds_count[5m])), 1e-9)",
+    "status" : "success",
+    "result" : [ {
+      "labels" : {
+        "stage" : "citation"
+      },
+      "value" : "0.00033333333333333305"
+    }, {
+      "labels" : {
+        "stage" : "llm"
+      },
+      "value" : "0.041999999999999996"
+    }, {
+      "labels" : {
+        "stage" : "prompt"
+      },
+      "value" : "0"
+    }, {
+      "labels" : {
+        "stage" : "retrieval"
+      },
+      "value" : "0.0069999999999999975"
+    }, {
+      "labels" : {
+        "stage" : "rewrite"
+      },
+      "value" : "0"
+    }, {
+      "labels" : {
+        "stage" : "total"
+      },
+      "value" : "0.06866666666666665"
+    }, {
+      "labels" : {
+        "stage" : "trust"
+      },
+      "value" : "0.005666666666666667"
+    } ]
+  }, {
+    "panel" : "llm_call_by_outcome",
+    "query" : "sum by (model, outcome) (increase(llm_call_total[5m]))",
+    "status" : "success",
+    "result" : [ {
+      "labels" : {
+        "model" : "deepseek-v4-pro",
+        "outcome" : "SUCCESS"
+      },
+      "value" : "1.1209090909090909"
+    }, {
+      "labels" : {
+        "model" : "deepseek-v4-flash",
+        "outcome" : "SUCCESS"
+      },
+      "value" : "0"
+    }, {
+      "labels" : {
+        "model" : "deepseek-v4-pro",
+        "outcome" : "ERROR"
+      },
+      "value" : "1.1477777777777778"
+    }, {
+      "labels" : {
+        "model" : "deepseek-v4-flash",
+        "outcome" : "ERROR"
+      },
+      "value" : "0"
+    }, {
+      "labels" : {
+        "model" : "none",
+        "outcome" : "DEGRADED"
+      },
+      "value" : "0"
+    } ]
+  }, {
+    "panel" : "llm_call_counter_snapshot",
+    "query" : "sum by (model, outcome) (llm_call_total)",
+    "status" : "success",
+    "result" : [ {
+      "labels" : {
+        "model" : "deepseek-v4-pro",
+        "outcome" : "SUCCESS"
+      },
+      "value" : "2"
+    }, {
+      "labels" : {
+        "model" : "deepseek-v4-flash",
+        "outcome" : "SUCCESS"
+      },
+      "value" : "1"
+    }, {
+      "labels" : {
+        "model" : "deepseek-v4-pro",
+        "outcome" : "ERROR"
+      },
+      "value" : "2"
+    }, {
+      "labels" : {
+        "model" : "deepseek-v4-flash",
+        "outcome" : "ERROR"
+      },
+      "value" : "1"
+    }, {
+      "labels" : {
+        "model" : "none",
+        "outcome" : "DEGRADED"
+      },
+      "value" : "1"
+    } ]
+  }, {
+    "panel" : "llm_fallback_total",
+    "query" : "sum(increase(llm_fallback_total[5m]))",
+    "status" : "success",
+    "result" : [ {
+      "labels" : { },
+      "value" : "1.16675"
+    } ]
+  }, {
+    "panel" : "llm_token_rate",
+    "query" : "sum by (type) (rate(llm_token_total[5m]))",
+    "status" : "success",
+    "result" : [ {
+      "labels" : {
+        "type" : "completion"
+      },
+      "value" : "0.07477575757575756"
+    }, {
+      "labels" : {
+        "type" : "prompt"
+      },
+      "value" : "0.33649090909090906"
+    } ]
+  }, {
+    "panel" : "llm_cost_micros_rate",
+    "query" : "sum(rate(llm_cost_micros_total[5m]))",
+    "status" : "success",
+    "result" : [ {
+      "labels" : { },
+      "value" : "5.048590909090908"
+    } ]
+  }, {
+    "panel" : "semantic_cache_total",
+    "query" : "sum by (result) (increase(semantic_cache_total[5m]))",
+    "status" : "success",
+    "result" : [ ]
+  }, {
+    "panel" : "index_job_total",
+    "query" : "sum by (status) (increase(kb_index_job_total[5m]))",
+    "status" : "success",
+    "result" : [ {
+      "labels" : {
+        "status" : "created"
+      },
+      "value" : "0"
+    }, {
+      "labels" : {
+        "status" : "succeeded"
+      },
+      "value" : "0"
+    } ]
+  }, {
+    "panel" : "http_requests_rate",
+    "query" : "sum by (uri, status) (rate(http_server_requests_seconds_count{uri=\"/api/kb/spaces/{spaceId}/ask\"}[5m]))",
+    "status" : "success",
+    "result" : [ {
+      "labels" : {
+        "status" : "200",
+        "uri" : "/api/kb/spaces/{spaceId}/ask"
+      },
+      "value" : "0.011224545454545452"
+    } ]
+  }, {
+    "panel" : "jvm_heap_used",
+    "query" : "sum(jvm_memory_used_bytes{area=\"heap\"})",
+    "status" : "success",
+    "result" : [ {
+      "labels" : { },
+      "value" : "89320848"
+    } ]
+  }, {
+    "panel" : "process_cpu_usage",
+    "query" : "process_cpu_usage",
+    "status" : "success",
+    "result" : [ {
+      "labels" : {
+        "__name__" : "process_cpu_usage",
+        "instance" : "127.0.0.1:52578",
+        "job" : "kbqa"
+      },
+      "value" : "0.006801064362375484"
+    } ]
+  } ],
+  "modelConfig" : {
+    "cacheEnabled" : false,
+    "primary" : "deepseek-v4-pro",
+    "fallback" : "deepseek-v4-flash"
+  }
+}

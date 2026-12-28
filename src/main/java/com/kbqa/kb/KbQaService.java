@@ -158,9 +158,12 @@ public class KbQaService {
                 "user", question, null, null);
         messageRepo.save(userMsg);
 
-        // Read conversation history for multi-turn context (last 10 messages, excluding failed assistant responses)
+        // Read conversation history for multi-turn context (last 10 messages, excluding failed assistant responses).
+        // 失败回答（含状态为 ERROR 的降级话术）不能进入后续上下文，否则模型会把兜底话术当成上一轮答案。
         List<KbMessage> recentHistory = history.stream()
-                .filter(m -> !"assistant".equals(m.getRole()) || (m.getContent() != null && !m.getContent().isBlank()
+                .filter(m -> !"assistant".equals(m.getRole())
+                        || (!AnswerStatus.ERROR.equals(m.getAnswerStatus())
+                        && m.getContent() != null && !m.getContent().isBlank()
                         && !m.getContent().startsWith("回答生成失败")))
                 .toList();
         // Keep only the most recent 20 records; history is ascending from the repository.
@@ -237,6 +240,7 @@ public class KbQaService {
         String augmentedPrompt = prompt.text();
 
         boolean generationFailed = false;
+        boolean degradedByGateway = false;
         String answer;
         GatewayResponse gatewayResponse = null;
         String cacheScope = kbService.cacheScope(spaceId, userId);
@@ -253,6 +257,12 @@ public class KbQaService {
                     .cacheScope(cacheScope)
                     .build());
             answer = gatewayResponse.content();
+            // 全部候选失败/配额拒绝时网关返回的是兜底话术而不是异常；
+            // 它不是有证据支持的答案，必须按生成失败处理，不能落成 ANSWERED（S4-AC-03/AC-06）
+            if (GatewayResponse.ROUTE_DEGRADED.equals(gatewayResponse.routeType())) {
+                degradedByGateway = true;
+                generationFailed = true;
+            }
         } catch (Exception e) {
             log.error("LLM call failed for space '{}'", TraceIds.maskId(spaceId));
             answer = "回答生成失败，请稍后重试。";
@@ -317,9 +327,12 @@ public class KbQaService {
         long citationMs = elapsedMs(citationStart);
 
         if (AnswerStatus.ERROR.equals(verdict.status())) {
-            answer = AnswerStatus.REASON_INVALID_CITATION.equals(verdict.reason())
-                    ? "回答未通过引用校验（引用不存在或已失效），未作为已验证答案返回。请重试或联系管理员。"
-                    : "回答生成失败，请稍后重试。";
+            if (AnswerStatus.REASON_INVALID_CITATION.equals(verdict.reason())) {
+                answer = "回答未通过引用校验（引用不存在或已失效），未作为已验证答案返回。请重试或联系管理员。";
+            } else if (!degradedByGateway) {
+                // 网关降级话术（服务繁忙/配额用尽）本身已是用户可读的安全文案，保留原文更利于用户判断
+                answer = "回答生成失败，请稍后重试。";
+            }
         }
         answer = safeAnswerFor(verdict.status(), verdict.reason(), answer);
 

@@ -1838,3 +1838,36 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 门禁：显式逐文件暂存（清单 `target/s7c-stage-list.txt` 仅临时）、`git diff --cached --check` 退出 0、敏感扫描无匹配、无 target/log/.env 暂存；提交前全量回归 470/0/0/17 跳过且门禁 PASS（清理旧报告后）。
 - 现场：提交后工作区仅本 CP-071 的 ledger 变更待随下一文档提交入库；未 push/merge/tag/deploy；未启动 S8。
 - 状态：S7 阻塞未通过；下一动作同 CP-070（待用户决策）。
+
+<a id="cp-072"></a>
+## CP-072 V1-D-1/D-2 批次完成：降级回复状态改判生成失败；降级计数口径结案
+
+- 触发/授权：用户 2026-12-28 原文“完成修复 D-1（S4 降级回复状态误标为 ANSWERED），排查 D-2（`llm_call_total{outcome="DEGRADED"}` 计数为 0）”。承接 CP-070 的待决策项 (b)；本批不触碰 S7-AC-05（远端）、AC-04（Qdrant）与人工项。
+- 实际仓库/分支/HEAD：`d:/project/ai-agent`，分支 `v1-s1-corpus-eval`，HEAD `b8256eefb082dc0f5f9176f1a59f3a5826347833`（CP-071 文档提交）；开工 `git status` 干净，无用户暂存改动。
+
+### 工作卡
+
+- 允许文件：`kb/KbQaService`（状态映射与历史过滤）、`KbQaServiceTest`、`S4EndToEndFaultTest`、`ModelGatewayImplTest`、`S7CFaultMetricsTest`（面板查询与断言）、`stages/s7-performance-ci/observability/dashboard-guide.md`、`evidence/d1-d2/**`、`evidence/s7-c/core-acceptance-index.md`、台账与 README 锚点。
+- 排除：网关候选/重试/配额/降级策略、S4 其它判定规则、前端展示、LIVE 调用、远端 push/merge/tag/deploy、在用库/容器。
+
+### D-1 修复（S4-AC-03/AC-06）
+
+- 根因：网关全候选失败/配额拒绝时返回 `routeType=DEGRADED` 的兜底话术而不抛异常，`KbQaService` 只按异常判 `generationFailed`，话术无数字/条件事实点 → claim 为空 → 落 `ANSWERED`（S7-C `fault-all-1` 复现）。
+- 修复：`routeType=DEGRADED` 即置 `generationFailed=true` → `ERROR/GENERATION_FAILED`；保留网关安全话术原文（繁忙/配额可区分）；`answerStatus=ERROR` 的助手消息不再进入多轮 Prompt 历史（原按“回答生成失败”前缀过滤覆盖不到降级话术）。
+- 测试：`KbQaServiceTest` 21 项（新增降级→ERROR 且话术保留、消息落 ERROR 状态）；`S4EndToEndFaultTest` 5 项（新增降级→ERROR/GENERATION_FAILED、答案不含政策数字、下一轮 Prompt 不含降级话术）。
+- 真实 HTTP 复验（stub 全模型故障 + Prometheus 2.55.1）：`fault-all-1` 由 `ANSWERED` 变为 **`ERROR/GENERATION_FAILED`**，答案“当前模型服务繁忙，请稍后重试。”；恢复后仍 `CLARIFY`。
+
+### D-2 排查（结案：非指标缺失）
+
+- 结论：降级计数已正确上报；`increase()` 只统计窗口内相邻采样点增量，Micrometer 计数器在首次 increment 时才建序列，首个采样点已含该增量，故一次性事件读 0。
+- 同窗口证据：累计 `llm_call_total` 为 pro SUCCESS 2 / pro ERROR 2 / flash SUCCESS 1 / flash ERROR 1 / none DEGRADED 1（与 4 次问答完全吻合），而 `increase` 分别为 1.12 / 1.15 / 0 / 0 / 0；`kbqa_request_total{ERROR,GENERATION_FAILED}` 同样累计 1、increase 0。
+- 处置：`ModelGatewayImplTest` 新增 `degradedOutcomeCounterIsEmittedForDashboard`（SimpleMeterRegistry 断言 DEGRADED=1）；`S7CFaultMetricsTest` 增加累计计数面板并断言 `model=none,outcome=DEGRADED` ≥1；`dashboard-guide.md` 新增 §2.1 面板口径（“是否发生”看累计，“速率/趋势”才用 rate/increase）。
+
+### 判定与现场
+
+- S4-AC-03/AC-06 相关缺陷关闭（D-1）；S7-AC-02 仍为**部分**（Grafana UI 未运行，D-2 已不构成阻塞理由）；S7-AC-04/05、S7-AC-06、S1-AC-02/04、S4-AC-05 状态不变，阶段阻塞与“不进入 S8”结论不变。
+- 全量回归：**75 套 / 473 项 / 失败 0 / 错误 0 / 跳过 17**（较 S7-C 470 项新增本批 3 项；跳过均为默认关闭 opt-in），CI 必选门禁 `RESULT=PASS`，见 [evidence/d1-d2/full-suite.txt](evidence/d1-d2/full-suite.txt)。
+- 已测差异 sha256：`EA3633A7F4975BB344B1D1E7DDC31AF5EB81ED4E46AE23745C5218E240DDE8A3`（`git diff -- src/main/java src/test/java`）；报告见 [evidence/d1-d2/report.md](evidence/d1-d2/report.md)。
+- 现场/预算：本批无 LIVE 调用、无新增费用（新增 5 元预算余额仍约 4.25 元）；未 push/merge/tag/release/deploy；未连接在用库/卷/容器；Prometheus 仅本地临时进程，抓取凭据临时文件已删除。
+- 状态：READY_TO_COMMIT。提交范围=5 个源码/测试文件 + `dashboard-guide.md` + `core-acceptance-index.md` + `evidence/d1-d2/**`（3 文件）+ 本 CP + README 锚点；显式逐文件暂存、`git diff --cached --check`、敏感扫描后仅本地 commit。
+- 下一动作（待用户决策，不自动推进）：(a) S4-AC-05 人工抽检与 S1-AC-02/04 人工复核（用户本人）；(b) 远端分支保护配置或提供管理员完成留证；(c) 隔离 Qdrant 补 AC-04、Grafana 接入补 AC-02；(d) 上述满足后再复核 S7-AC-06 与 S8 前置。

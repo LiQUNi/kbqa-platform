@@ -1,6 +1,6 @@
 # S7 指标抓取与看板查询指南
 
-对应 [S7 spec](../spec.md) S7-AC-02。本指南给出 Prometheus 抓取前提、指标语义、Grafana 面板查询与故障演示步骤。S7-A 已实跑 `/actuator/prometheus` 抓取（见 [evidence/s7-a/prometheus-metrics.txt](../../../evidence/s7-a/prometheus-metrics.txt)）；S7-C 已用真实 Prometheus 2.55.1 抓取应用并**通过 Prometheus HTTP API 执行下表 13 条看板同款 PromQL**，并完成正常/主模型故障/全模型故障/恢复演示，原始结果见 [evidence/s7-c/fault-and-dashboard-queries.json](../../../evidence/s7-c/fault-and-dashboard-queries.json)。**Grafana UI 未实际运行**（本机无 Grafana），因此不宣称 Grafana 面板截图证据；且故障演示发现两处开放项（见 §4 末尾），S7-AC-02 仍为部分。
+对应 [S7 spec](../spec.md) S7-AC-02。本指南给出 Prometheus 抓取前提、指标语义、Grafana 面板查询与故障演示步骤。S7-A 已实跑 `/actuator/prometheus` 抓取（见 [evidence/s7-a/prometheus-metrics.txt](../../../evidence/s7-a/prometheus-metrics.txt)）；S7-C 已用真实 Prometheus 2.55.1 抓取应用并**通过 Prometheus HTTP API 执行下表 13 条看板同款 PromQL**，并完成正常/主模型故障/全模型故障/恢复演示，原始结果见 [evidence/s7-c/fault-and-dashboard-queries.json](../../../evidence/s7-c/fault-and-dashboard-queries.json)。**Grafana UI 未实际运行**（本机无 Grafana），因此不宣称 Grafana 面板截图证据；故障演示发现的两处缺陷（D-1 降级状态误标、D-2 降级计数口径疑点）已在独立批次修复/结案并复验（见 §4 与 [evidence/d1-d2/report.md](../../../evidence/d1-d2/report.md)），S7-AC-02 仅因缺少 Grafana UI 证据仍为部分。
 
 ## 1. 抓取前提（S7-A 实测修复）
 
@@ -27,11 +27,12 @@ scrape_configs:
 | 面板 | PromQL（示例） | 说明 |
 |---|---|---|
 | 问答请求速率 | `sum(rate(kbqa_request_total[5m]))` | 只统计进入 `KbQaService` 的请求 |
-| 问答状态分布 | `sum by (status, reason) (increase(kbqa_request_total[15m]))` | `ANSWERED/CLARIFY/ABSTAIN/CONFLICT/ERROR`；`ERROR+GENERATION_FAILED` 视作生成失败 |
+| 问答状态分布 | `sum by (status, reason) (increase(kbqa_request_total[15m]))`，配合 `sum by (status, reason) (kbqa_request_total)` | `ANSWERED/CLARIFY/ABSTAIN/CONFLICT/ERROR`；`ERROR+GENERATION_FAILED` 视作生成失败（含网关降级话术，D-1 已修复） |
 | 生成失败率 | `sum(rate(kbqa_request_total{status="ERROR"}[5m])) / clamp_min(sum(rate(kbqa_request_total[5m])), 1e-9)` | 分母包含失败请求 |
 | 分阶段平均耗时 | `sum by (stage) (rate(kbqa_request_duration_seconds_sum[5m])) / clamp_min(sum by (stage) (rate(kbqa_request_duration_seconds_count[5m])), 1e-9)` | 阶段：rewrite/retrieval/prompt/llm/trust/citation/total |
 | 分阶段最大耗时 | `max by (stage) (kbqa_request_duration_seconds_max)` | Timer 当前导出 count/sum/max；P50/P95/P99 以 S7-B 原始样本 nearest-rank 重算为准（见 load-test-plan） |
 | 模型调用与错误 | `sum by (model, outcome) (rate(llm_call_total[5m]))` | outcome：SUCCESS/ERROR/DEGRADED（流式另有 CANCELLED） |
+| 模型调用累计（降级判定） | `sum by (model, outcome) (llm_call_total)` | “是否发生过降级/失败”以累计计数为准，见 §2.1 的 `increase()` 口径限制 |
 | 模型耗时 | `sum by (model) (rate(llm_call_duration_seconds_sum[5m])) / clamp_min(sum by (model) (rate(llm_call_duration_seconds_count[5m])), 1e-9)` | 网关计时包含重试/等待（按实际实现） |
 | Token 速率 | `sum by (type) (rate(llm_token_total[5m]))` | prompt/completion |
 | 成本速率（元/小时） | `sum(rate(llm_cost_micros_total[5m])) * 3600 / 1000000` | 单位：CNY 元；微元口径见 D-07 |
@@ -43,6 +44,22 @@ scrape_configs:
 | JVM/进程 | `jvm_memory_used_bytes{area="heap"}`、`process_cpu_usage`、`jvm_threads_live_threads` | 资源观察，不作业务标签 |
 
 建议看板分区：请求/错误 → 分阶段耗时 → 模型（token/成本/降级）→ 检索/索引 → HTTP/JVM。
+
+### 2.1 `increase()` 与新建序列的口径限制（D-2 结论）
+
+`increase()`/`rate()` 只能看到查询窗口内**相邻采样点之间的增量**。若某条计数器序列是窗口内首次创建（Micrometer 在第一次 `increment` 时才注册计数器），首个采样点已经带着这次增量，后续采样值不变，`increase()` 会算出 0。实测（S7-C 与 D-1/D-2 复验同窗口数据）：
+
+| 序列 | 累计计数 `llm_call_total` | `increase(llm_call_total[5m])` | 说明 |
+|---|---|---|---|
+| `{model="deepseek-v4-flash",outcome="SUCCESS"}` | 1 | 0 | 主模型故障时的备用成功，一次性事件 |
+| `{model="deepseek-v4-flash",outcome="ERROR"}` | 1 | 0 | 全模型故障时备用失败 |
+| `{model="none",outcome="DEGRADED"}` | 1 | 0 | 全模型故障触发的降级（D-2 原疑点） |
+
+原始数据见 [evidence/d1-d2/fault-and-dashboard-queries.json](../../../evidence/d1-d2/fault-and-dashboard-queries.json)。因此：
+
+- **判断“是否发生过”**（降级/失败/缓存敏感跳过）用累计计数 `llm_call_total`、`llm_fallback_total`、`kbqa_request_total`；这些计数器只在进程重启时归零。
+- **判断“速率/趋势”**用 `rate()`/`increase()`，前提是该序列在窗口开始前就已存在（长期运行实例满足）。
+- 故障演示类一次性事件若必须用 `increase()`，请把窗口起点设在进程启动之后且事件之前仍有采样点，或多发几次同类事件后再断言。
 
 ## 3. Trace 与指标关联
 
@@ -60,7 +77,7 @@ scrape_configs:
 S7-C 实测结果与开放项（原始查询见 [fault-and-dashboard-queries.json](../../../evidence/s7-c/fault-and-dashboard-queries.json)）：
 
 - 实测已覆盖：主模型故障触发 `llm_fallback_total`（≈1.075）与 `llm_call_total{outcome="ERROR"}` 上升、备用模型成功；全模型故障返回安全降级话术（无堆栈/凭据）；恢复后成功计数恢复。索引/缓存/失联场景见 S7-A/B/C 既有证据。
-- **D-1**：全模型故障时 `kbqa_request_total` 记为 `ANSWERED` 而非 `ERROR/GENERATION_FAILED`，与“生成失败率/状态分布”面板语义冲突；需独立 S4 批次修复后重测。
-- **D-2**：全模型故障返回降级话术时，查询时刻 `llm_call_total{model="none",outcome="DEGRADED"}` 为 0（`ERROR` 序列有值）；降级面板暂不可单独作为降级发生依据，待排查。
+- **D-1（已修复并复验）**：全模型故障/配额拒绝时网关不抛异常而是返回兜底话术，业务侧原先把它当正常答案，`kbqa_request_total` 记为 `ANSWERED`。修复：`KbQaService` 见 `routeType=DEGRADED` 即按生成失败处理，落 `ERROR/GENERATION_FAILED`（保留网关的安全话术原文），并把 ERROR 状态的历史消息排除出多轮上下文。复验：`fault-all-1` 返回 `ERROR/GENERATION_FAILED` + “当前模型服务繁忙，请稍后重试。”，见 [evidence/d1-d2/report.md](../../../evidence/d1-d2/report.md)。
+- **D-2（已排查结案）**：不是指标未上报。同一次复验中 `llm_call_total{model="none",outcome="DEGRADED"}` 累计计数为 1，而 `increase()` 为 0；原因见 §2.1（窗口内新建序列的首个增量被首个采样点吞掉）。降级判定请看累计计数面板，不要用 `increase()` 为 0 推断“没有降级”。
 - 语义缓存：当前关闭且 KB_QA prompt 含“不得”命中 `skipped_sensitive`，面板无 hit/miss 序列属预期；不得据此宣称缓存收益。
-- 故障演示的原始 Prometheus 快照与 13 条查询结果已保存在 S7-C 证据；Grafana UI 面板未运行，后续补 Grafana 截图前不勾选 AC-02 全通过。
+- 故障演示的原始 Prometheus 快照与查询结果已保存在 S7-C 证据（14 条，含 `llm_call_total` 累计快照）；D-1/D-2 复验证据在 [evidence/d1-d2](../../../evidence/d1-d2/report.md)；Grafana UI 面板未运行，后续补 Grafana 截图前不勾选 AC-02 全通过。

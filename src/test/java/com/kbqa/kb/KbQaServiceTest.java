@@ -10,6 +10,7 @@ import com.kbqa.gateway.repository.PromptTemplateRepository;
 import com.kbqa.kb.entity.Chunk;
 import com.kbqa.kb.entity.KbMessage;
 import com.kbqa.kb.repository.*;
+import com.kbqa.kb.trust.AnswerStatus;
 import com.kbqa.kb.trust.AnswerTrustEvaluator;
 import com.kbqa.kb.trust.CitationValidation;
 import com.kbqa.kb.trust.CitationValidator;
@@ -309,8 +310,28 @@ class KbQaServiceTest {
         assertEquals("conv-meta", request.conversationId());
     }
 
-    // ------------------------------------------------------------------ S3-B：改写只影响检索 query
+    // ------------------------------------------------------------------ D-1：网关降级话术不是答案
 
+    @Test
+    void degradedGatewayAnswerIsGenerationFailureNotAnswered() {
+        Chunk chunk = new Chunk("ver-001", "space-001", "doc-001", "退款需在 72 小时内提交申请", 0);
+        ReflectionTestUtils.setField(chunk, "id", "chunk-001");
+        when(kbService.retrieve(any(), any(), anyInt())).thenReturn(retrieved(chunk));
+        when(modelGateway.call(any(GatewayRequest.class))).thenReturn(GatewayResponse.degraded(
+                "当前模型服务繁忙，请稍后重试。", "kb_qa_plain", null, 5L));
+
+        KbQaService.QaResult result = qaService.ask("space-001", "退款时限？", "conv-degraded", "user-001");
+
+        assertEquals(AnswerStatus.ERROR, result.status());
+        assertEquals(AnswerStatus.REASON_GENERATION_FAILED, result.statusReason());
+        // 降级话术本身已是安全文案，保留原文，不伪装成有证据支持的答案
+        assertEquals("当前模型服务繁忙，请稍后重试。", result.answer());
+        verify(messageRepo).save(argThat(msg -> "assistant".equals(msg.getRole())
+                && AnswerStatus.ERROR.equals(msg.getAnswerStatus())
+                && AnswerStatus.REASON_GENERATION_FAILED.equals(msg.getStatusReason())));
+    }
+
+    // ------------------------------------------------------------------ S3-B：改写只影响检索 query
     @Test
     void rewriteUsesPreviousUserMessageForRetrievalOnly() {
         KbMessage priorUser = new KbMessage("space-001", "conv-rewrite", "msg-prior", "user-001",

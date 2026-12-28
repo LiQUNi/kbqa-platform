@@ -1,0 +1,28 @@
+D-1/D-2 批次全量回归（无 LIVE、无外部付费）
+命令：.\mvnw.cmd -B test
+结果：BUILD SUCCESS（EXIT=0）
+统计：75 套 / 473 项 / 失败 0 / 错误 0 / 跳过 17
+对比 S7-C 基线：470 项 → 473 项（新增 D-1 两项、D-2 一项；失败/错误仍为 0）
+
+CI 必选回归门禁（本地等价，scripts/ci/check-required-tests.ps1）：
+[CI-GATE] required=20 total_tests_in_reports=473 min_total=400
+[CI-GATE] RESULT=PASS
+
+跳过项（全部为默认关闭的 opt-in 场景，不记通过；已另行显式运行 Fault/Stub 项）：
+com.kbqa.eval.S3HoldoutFinalTest :: preRegisteredCandidateRunsOnFrozenHoldoutOnce
+com.kbqa.eval.S6DegradeQualityLiveTest :: comparesPrimaryAndFallbackOnFrozenDevSample
+com.kbqa.gateway.SemanticCacheQdrantTest :: identicalQuestionHitsCacheFromRealQdrant
+com.kbqa.gateway.SemanticCacheQdrantTest :: expiredEntryDoesNotHit
+com.kbqa.gateway.SemanticCacheQdrantTest :: cacheUsesItsOwnCollectionNotTheKnowledgeBaseOne
+com.kbqa.gateway.SemanticCacheQdrantTest :: sameQuestionInAnotherSpaceDoesNotHit
+com.kbqa.gateway.SemanticCacheQdrantTest :: unrelatedQuestionDoesNotHit
+com.kbqa.gateway.SemanticCacheQdrantTest :: evictSpaceRemovesCachedEntries
+com.kbqa.gateway.SemanticCacheQdrantTest :: sameQuestionWithAnotherModelDoesNotHit
+com.kbqa.observability.S7CFaultMetricsTest :: faultDemoAndDashboardQueriesViaPrometheus（本轮已用 -Ds7.fault=true 单独运行并通过）
+com.kbqa.perf.S7BLiveSampleTest :: runLiveSmallSample
+com.kbqa.perf.S7BLoadTest :: runFrozenLoadProtocol
+com.kbqa.probe.ProviderUsageProbeTest :: probeStreamingUsageWithDefaultOptions
+com.kbqa.probe.ProviderUsageProbeTest :: probeStreamingUsageFlagOn
+com.kbqa.probe.ProviderUsageProbeTest :: probeNonStreamingUsage
+com.kbqa.probe.ToolTraceProbeTest :: concurrentTracesAreIsolated
+com.kbqa.probe.ToolTraceProbeTest :: probeToolCallsAndToolContextHistory

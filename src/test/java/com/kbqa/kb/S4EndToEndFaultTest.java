@@ -22,6 +22,7 @@ import com.kbqa.kb.trust.ConflictDetector;
 import com.kbqa.kb.trust.CitationValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,7 +30,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
@@ -143,6 +146,37 @@ class S4EndToEndFaultTest {
         assertThat(ok.claims()).isNotEmpty();
         assertLegacyFields(ok);
         assertThat(fresh.chunk().getId()).isEqualTo("chunk-new");
+    }
+
+    @Test
+    void gatewayDegradedAnswerIsExplicitErrorAndExcludedFromHistory() {
+        // D-1：全模型失败时网关不抛异常而是返回兜底话术，状态必须是 ERROR/GENERATION_FAILED
+        givenChunk("chunk-1", "ver-1", "出发前 72 小时以上免收平台服务费。");
+        when(modelGateway.call(any(GatewayRequest.class))).thenReturn(GatewayResponse.degraded(
+                "当前模型服务繁忙，请稍后重试。", null, null, 2L));
+
+        KbQaService.QaResult result = service.ask("space-1", "退改怎么收？", "conv-degraded", "user-1");
+
+        assertThat(result.status()).isEqualTo(AnswerStatus.ERROR);
+        assertThat(result.statusReason()).isEqualTo(AnswerStatus.REASON_GENERATION_FAILED);
+        assertThat(result.answer()).contains("请稍后重试").doesNotContain("免收");
+        assertLegacyFields(result);
+
+        // 下一轮对话：上一轮的降级话术（ERROR 状态）不得进入 Prompt 历史
+        KbMessage degraded = new KbMessage("space-1", "conv-history", "msg-degraded", "user-1",
+                "assistant", result.answer(), "low", 0.5);
+        degraded.setAnswerStatus(AnswerStatus.ERROR);
+        degraded.setStatusReason(AnswerStatus.REASON_GENERATION_FAILED);
+        when(messageRepo.findBySpaceIdAndConversationIdAndUserIdOrderByCreatedAtAsc("space-1", "conv-history", "user-1"))
+                .thenReturn(List.of(degraded));
+        when(modelGateway.call(any(GatewayRequest.class)))
+                .thenReturn(response("出发前 72 小时以上免收平台服务费。[1]"));
+
+        service.ask("space-1", "退改怎么收？", "conv-history", "user-1");
+
+        ArgumentCaptor<GatewayRequest> captor = ArgumentCaptor.forClass(GatewayRequest.class);
+        verify(modelGateway, atLeast(2)).call(captor.capture());
+        assertThat(captor.getValue().userPrompt()).doesNotContain("请稍后重试");
     }
 
     private RetrievedChunk givenChunk(String id, String versionId, String content) {

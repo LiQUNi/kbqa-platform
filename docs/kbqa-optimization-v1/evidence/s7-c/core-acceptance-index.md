@@ -13,7 +13,7 @@
 | S4 | AC-01/03/04/06 PASS（S4-D 补齐后）；AC-02 自动证据补齐；**AC-05 部分（人工抽检待用户本人）→ S4 未全通过** | ledger CP-050、CP-063/064、`evidence/s4-d/report.md`、`eval/answer-quality-report.md` |
 | S5 | AC-01~06 PASS（并发/共享 Key/单实例限流等残余风险见报告） | ledger CP-057、`evidence/s5/**` |
 | S6 | AC-01/02/03/05/06 PASS（AC-06 由 S6-D LIVE 30 题主备对比补齐）；AC-04 PASS（关闭路径，真实阈值校准仍缺） | ledger CP-060/062/066、`evidence/s6-ac06/report.md`、`evidence/s6-c/report.md` |
-| S7 | AC-01 PASS；AC-03 PASS；**AC-02 部分**（Grafana UI 未运行、D-2）；**AC-04 部分**（Qdrant 条件未测）；**AC-05 部分/未完成**（外部分支保护无实证）；**AC-06 未完成** | 本目录 `report.md`、`../s7-a/report.md`、`../s7-b/report.md`、`ledger.md#cp-070` |
+| S7 | AC-01 PASS；AC-03 PASS；**AC-02 部分**（Grafana UI 未运行；D-1/D-2 已修复/结案，见 `../d1-d2/report.md`）；**AC-04 部分**（Qdrant 条件未测）；**AC-05 部分/未完成**（外部分支保护无实证）；**AC-06 未完成** | 本目录 `report.md`、`../s7-a/report.md`、`../s7-b/report.md`、`../d1-d2/report.md`、`ledger.md#cp-070` |
 
 ## 2. S7 断言到证据/复现命令
 
@@ -41,14 +41,14 @@
   - S7-B：k6 以普通用户走 ask/search 全档位（`S7BLoadTest`）；LIVE 以普通用户走 5 题（`S7BLiveSampleTest`）；
   - S7-C：普通用户正常→主模型故障→全模型故障→恢复（`S7CFaultMetricsTest`）；
   - S4/S5/S6 既有测试继续覆盖拒绝/冲突/越权/注入/配额/降级路径；管理角色仅用于管理端点（如 Prometheus 抓取按设计需 ADMIN）。
-- 发现并登记：全模型故障时普通用户收到安全降级话术（无堆栈/凭据）但状态被标 `ANSWERED`（D-1）；见 S7-C §3.1，开放待独立 S4 批修复。
+- 发现并登记：全模型故障时普通用户收到安全降级话术（无堆栈/凭据）但状态曾被标 `ANSWERED`（D-1）；已由独立批次修复为 `ERROR/GENERATION_FAILED` 并经真实 HTTP 复验（[../d1-d2/report.md](../d1-d2/report.md)）。
 
 ## 5. 已知开放项（阻塞 S7 完成与进入 S8）
 
 1. S7-AC-05：远端分支保护配置未执行/无实证（无远端授权，步骤已交付）。
-2. S7-AC-02：Grafana UI 实际查询未运行（Prometheus HTTP API 执行同一 PromQL 已留证）；D-2 降级指标 DEGRADED 查询为 0 待查。
+2. S7-AC-02：Grafana UI 实际查询未运行（Prometheus HTTP API 执行同一 PromQL 已留证）；D-2 已结案——降级计数正常上报，`increase()` 对窗口内新建序列会漏掉首个增量，判定改用累计计数（[../d1-d2/report.md](../d1-d2/report.md)）。
 3. S7-AC-04：Qdrant 条件未实测（内存向量库按 D-08 冻结；无隔离 Qdrant 实例/授权）。
-4. D-1：网关降级响应状态误标 ANSWERED（涉及 S4 业务判定，需单列批次修复并重验）。
+4. ~~D-1：网关降级响应状态误标 ANSWERED~~ 已修复并复验（`ERROR/GENERATION_FAILED`，保留安全话术，ERROR 历史不入上下文）。
 5. 历史人工项：S1-AC-02/04 逐题人工复核（7/179）、S4-AC-05 人工抽检（用户本人）。
 
 ## 6. 代码/数据/配置版本对应

@@ -224,6 +224,8 @@ class S7CFaultMetricsTest {
             panels.put("error_ratio", "sum(rate(kbqa_request_total{status=\"ERROR\"}[5m])) / clamp_min(sum(rate(kbqa_request_total[5m])), 1e-9)");
             panels.put("stage_avg_seconds", "sum by (stage) (rate(kbqa_request_duration_seconds_sum[5m])) / clamp_min(sum by (stage) (rate(kbqa_request_duration_seconds_count[5m])), 1e-9)");
             panels.put("llm_call_by_outcome", "sum by (model, outcome) (increase(llm_call_total[5m]))");
+            // D-2：increase() 看不到窗口内新建序列的初始值，降级是否发生要看累计计数本身
+            panels.put("llm_call_counter_snapshot", "sum by (model, outcome) (llm_call_total)");
             panels.put("llm_fallback_total", "sum(increase(llm_fallback_total[5m]))");
             panels.put("llm_token_rate", "sum by (type) (rate(llm_token_total[5m]))");
             panels.put("llm_cost_micros_rate", "sum(rate(llm_cost_micros_total[5m]))");
@@ -269,6 +271,17 @@ class S7CFaultMetricsTest {
                                 && Double.parseDouble(String.valueOf(m.get("value"))) > 0;
                     });
             assertTrue(degradedSeen, "全模型故障未在 Prometheus 观测到 DEGRADED/ERROR");
+            // D-2：累计计数必须能单独证明降级发生过（不依赖 increase 的窗口外推）
+            boolean degradedCounterSeen = queryResults.stream()
+                    .filter(r -> "llm_call_counter_snapshot".equals(r.get("panel")))
+                    .flatMap(r -> ((List<Map<String, Object>>) r.get("result")).stream())
+                    .anyMatch(m -> {
+                        Map<?, ?> labels = (Map<?, ?>) m.get("labels");
+                        return "none".equals(String.valueOf(labels.get("model")))
+                                && "DEGRADED".equals(String.valueOf(labels.get("outcome")))
+                                && Double.parseDouble(String.valueOf(m.get("value"))) >= 1.0;
+                    });
+            assertTrue(degradedCounterSeen, "全模型故障未在 llm_call_total{model=none,outcome=DEGRADED} 留下计数");
             boolean successSeen = queryResults.stream()
                     .filter(r -> "llm_call_by_outcome".equals(r.get("panel")))
                     .flatMap(r -> ((List<Map<String, Object>>) r.get("result")).stream())
