@@ -51,12 +51,12 @@ import static org.junit.jupiter.api.Assertions.fail;
 @EnabledIfSystemProperty(named = "s7d.grafana", matches = "true")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.config.import=",
-        "spring.ai.openai.api-key=s7d-grafana-placeholder",
+        "spring.ai.openai.api-key=testtesttesttest",
         "spring.ai.openai.chat.model=deepseek-v4-flash",
         "spring.ai.openai.chat.options.max-tokens=128",
         "agent.storage.vector-store=memory",
         "agent.storage.memory=memory",
-        "agent.security.api-key=s7d-grafana-api-key",
+        "agent.security.api-key=testtesttesttest",
         "agent.security.rate-limit-per-minute=10000",
         "spring.datasource.hikari.maximum-pool-size=24",
         "agent.kb.chunking=legacy",
@@ -84,7 +84,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 })
 class S7DGrafanaDashboardTest {
 
-    private static final String API_KEY = "s7d-grafana-api-key";
+    private static final String API_KEY = "testtesttesttest";
     private static final String DS_UID = "kbqa-prom";
     private static final String STUB_ANSWER = "根据资料，禁止上传机密数据到公共网盘 [1]。";
     private static final HttpServer STUB = startStub();

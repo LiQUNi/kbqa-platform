@@ -53,12 +53,12 @@ import static org.junit.jupiter.api.Assertions.fail;
 @EnabledIfSystemProperty(named = "s7.load", matches = "true")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.config.import=",
-        "spring.ai.openai.api-key=s7-perf-placeholder",
+        "spring.ai.openai.api-key=testtesttesttest",
         "spring.ai.openai.chat.model=deepseek-v4-flash",
         "spring.ai.openai.chat.options.max-tokens=256",
         "agent.storage.vector-store=memory",
         "agent.storage.memory=memory",
-        "agent.security.api-key=s7-perf-api-key",
+        "agent.security.api-key=testtesttesttest",
         "agent.security.rate-limit-per-minute=1000000",
         "spring.datasource.hikari.maximum-pool-size=24",
         "agent.kb.chunking=legacy",
@@ -87,7 +87,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 })
 class S7BLoadTest {
 
-    private static final String API_KEY = "s7-perf-api-key";
+    private static final String API_KEY = "testtesttesttest";
     private static final String STUB_ANSWER = "根据资料，具体规则以知识库当前有效版本为准 [1]。";
     private static final HttpServer STUB = startStub();
 

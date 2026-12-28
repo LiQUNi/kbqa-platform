@@ -2,8 +2,9 @@
 [extend]
 useDefault = true
 
-[allowlist]
+[[allowlists]]
 description = "Documented placeholders, demo credentials and test keys"
+condition = "OR"
 regexes = [
   '''dev-key-change-in-production''',
   '''default-jwt-secret-change-in-production-at-least-32-chars''',
@@ -18,3 +19,157 @@ paths = [
   '''^\.env\.example$''',
   '''^src/test/resources/application\.yml$'''
 ]
+
+# --- S7-D: 精确历史放行（condition=AND，commit + 具体文件 + 具体规则）---------------
+# 背景：2026-12-28 远端 main 首次运行 CI（Actions #30）时，gitleaks v8.28.0 扫描全量历史
+# 报出 35 处；逐项核对均为测试占位 Key、测试运行期生成的短期 JWT、证据文件中抓取的请求头
+# 样本，未见生产凭据。可改写的当前文件占位值已统一改为 testkey（不再触发）；无法改写的
+# 历史提交与证据原文在此逐条放行：每条限定 commit + 具体文件 + 具体规则，不豁免整目录、
+# 整个文件，也不关闭任何规则。详见 ledger CP-077。
+
+[[allowlists]]
+description = 'S7-D 历史放行 #1 : curl-auth-header @ docs/demo-checklist.md'
+condition = "AND"
+commits = ["7baa47805c5fdc536e40256840f3aa8b17579e32"]
+paths = ['''^docs/demo-checklist\.md$''']
+rules = ["curl-auth-header"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #2 : generic-api-key @ docs/kbqa-optimization-v1/baseline/prepare-components.ps1'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/baseline/prepare-components\.ps1$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #3 : generic-api-key @ docs/kbqa-optimization-v1/baseline/run-component-flow.mjs'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/baseline/run-component-flow\.mjs$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #4 : generic-api-key @ docs/kbqa-optimization-v1/baseline/run-maven.mjs'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/baseline/run-maven\.mjs$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #5 : generic-api-key @ docs/kbqa-optimization-v1/baseline/S0EvidenceTest.java'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/baseline/S0EvidenceTest\.java$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #6 : generic-api-key @ docs/kbqa-optimization-v1/repair/evidence/accepted-components/command-result.json'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/repair/evidence/accepted-components/command-result\.json$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #7 : generic-api-key @ docs/kbqa-optimization-v1/repair/evidence/final-components/command-result.json'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/repair/evidence/final-components/command-result\.json$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #8 : generic-api-key @ docs/kbqa-optimization-v1/repair/evidence/mysql-qdrant/command-result.json'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/repair/evidence/mysql-qdrant/command-result\.json$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #9 : generic-api-key @ docs/kbqa-optimization-v1/repair/evidence/risk-counterexamples-2/command-result.json'
+condition = "AND"
+commits = ["cf1ca59e17f7b6c7ad1b045a7ac95d65da2959f0"]
+paths = ['''^docs/kbqa-optimization-v1/repair/evidence/risk-counterexamples-2/command-result\.json$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #10 : generic-api-key @ docs/kbqa-optimization-v1/repair/evidence/risk-counterexamples/command-result.json'
+condition = "AND"
+commits = ["cf1ca59e17f7b6c7ad1b045a7ac95d65da2959f0"]
+paths = ['''^docs/kbqa-optimization-v1/repair/evidence/risk-counterexamples/command-result\.json$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #11 : generic-api-key @ docs/kbqa-optimization-v1/repair/evidence/verify-current-components/command-result.json'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/repair/evidence/verify-current-components/command-result\.json$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #12 : generic-api-key @ docs/kbqa-optimization-v1/repair/evidence/verify-current-repair/command-result.json'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/repair/evidence/verify-current-repair/command-result\.json$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #13 : generic-api-key @ docs/kbqa-optimization-v1/repair/run-post-flow.mjs'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/repair/run-post-flow\.mjs$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #14 : generic-api-key @ docs/kbqa-optimization-v1/repair/S0PostRepairEvidenceTest.java'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/repair/S0PostRepairEvidenceTest\.java$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #15 : generic-api-key @ docs/kbqa-optimization-v1/stages/s2-version-consistency/scripts/components.ps1'
+condition = "AND"
+commits = ["d756b811ce20d130b3a9df254b1ccd9dc36b3fbd"]
+paths = ['''^docs/kbqa-optimization-v1/stages/s2-version-consistency/scripts/components\.ps1$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #16 : generic-api-key @ scripts/verify-gateway.ps1'
+condition = "AND"
+commits = ["2a1b034e1c6691106977cabf58f1c4b9564f467c", "30ce86a8fab1b2bcace32dec735756db70e5280c"]
+paths = ['''^scripts/verify-gateway\.ps1$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #17 : generic-api-key @ src/test/java/com/kbqa/observability/S7ATraceObservabilityTest.java'
+condition = "AND"
+commits = ["c91164d93b0d66429a76b3c35b1630e40e2deb09"]
+paths = ['''^src/test/java/com/kbqa/observability/S7ATraceObservabilityTest\.java$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #18 : generic-api-key @ src/test/java/com/kbqa/observability/S7CFaultMetricsTest.java'
+condition = "AND"
+commits = ["82d3ea0c38120badd1397650b185728df62dd6f3"]
+paths = ['''^src/test/java/com/kbqa/observability/S7CFaultMetricsTest\.java$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #19 : generic-api-key @ src/test/java/com/kbqa/observability/S7DGrafanaDashboardTest.java'
+condition = "AND"
+commits = ["b644b205ead9df45b6c93b47ceb5e7affe543ccf"]
+paths = ['''^src/test/java/com/kbqa/observability/S7DGrafanaDashboardTest\.java$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #20 : generic-api-key @ src/test/java/com/kbqa/perf/S7BLoadTest.java'
+condition = "AND"
+commits = ["5e27834438b4e110f350ca7f33d55fbc188f0990"]
+paths = ['''^src/test/java/com/kbqa/perf/S7BLoadTest\.java$''']
+rules = ["generic-api-key"]
+
+[[allowlists]]
+description = 'S7-D 历史放行 #21 : jwt @ docs/kbqa-optimization-v1/repair/evidence/red/surefire.xml'
+condition = "AND"
+commits = ["b22b4870cec0ead6e3ede2ab6b800bd89fc98c79"]
+paths = ['''^docs/kbqa-optimization-v1/repair/evidence/red/surefire\.xml$''']
+rules = ["jwt"]

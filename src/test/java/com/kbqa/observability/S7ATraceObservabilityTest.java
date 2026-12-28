@@ -46,12 +46,12 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.config.import=",
-        "spring.ai.openai.api-key=s7-stub-placeholder",
+        "spring.ai.openai.api-key=testtesttesttest",
         "spring.ai.openai.chat.model=deepseek-v4-flash",
         "spring.ai.openai.chat.options.max-tokens=256",
         "agent.storage.vector-store=memory",
         "agent.storage.memory=memory",
-        "agent.security.api-key=s7-test-api-key",
+        "agent.security.api-key=testtesttesttest",
         "agent.security.rate-limit-per-minute=10000",
         "agent.kb.chunking=legacy",
         "agent.kb.retrieval.mode=bm25",
@@ -76,7 +76,7 @@ import static org.junit.jupiter.api.Assertions.*;
 })
 class S7ATraceObservabilityTest {
 
-    private static final String API_KEY = "s7-test-api-key";
+    private static final String API_KEY = "testtesttesttest";
     private static final String STUB_ANSWER =
             "机密数据禁止上传到公共网盘、个人邮箱或未经批准的外部大模型服务 [1]。";
     private static final HttpServer STUB = startStub();

@@ -1943,3 +1943,39 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 门禁：显式逐文件 `git add`（未用 `-A`/`.`）；`git diff --cached --check` 排除 `evidence/s7-d/qdrant-condition/prometheus-after-search.txt` 后退出 0——该文件 106 行尾随空格是 Prometheus 文本暴露格式自身（`# HELP <name>  ` 双空格）所致，属原始证据不改写；staged 敏感扫描仅命中 `<本次随机口令>`/`<同一口令>` 占位与历史台账文字，无真实凭据/私钥/Key；无 target/log/.env 暂存；提交前全量回归 475/0/0/19 与 CI 门禁 PASS 对应本批文件（两个测试 sha256 `D15476EA…BF52DA`、`EE1637A6…56F814`）。
 - 现场：提交后工作区仅本 CP-076 与 `core-acceptance-index.md` 的 SHA/跳过数回填待随下一文档提交入库；未 push/merge/tag/release/deploy；Grafana/Qdrant 隔离容器已删除；本批 LIVE 0 次、费用 0 元。
 - 状态：批次完成。S7 判定更新为 AC-02 PASS、AC-04 PASS（限定条件）、AC-05 未完成、AC-06 未完成 → **S7 仍未完整通过，不进入 S8**；下一动作同 CP-075。
+
+<a id="cp-077"></a>
+## CP-077 远端 push 与 main CI 失败（阻塞 AC-05）
+
+- 授权：用户 2026-12-28 回复“b，main”，明确选择“授权我 push、目标分支 main”。据此执行**单分支、非强制**推送。
+- 推送前核验：`git merge-base --is-ancestor origin/main HEAD` = 是；`ahead 41 / behind 0`；`git push --dry-run origin HEAD:main` = `334a1b6..94b2d5e`（fast-forward）。未使用 force，未推其他分支/tag。
+- 实际推送：`94b2d5e`，`git ls-remote origin main` 复核为同一 SHA。
+- CI 结果（GitHub Actions Run #30，workflow `KBQA CI`，commit `94b2d5e`，14:20 触发）：**Failure**；`Build & Test (JDK 21)` failed（25s），`Required Regression Gate (security/version/cache/quality/dev)` skipped。
+- 根因（本地复现，非推测）：用同一 gitleaks v8.28.0 镜像与同一 `.gitleaks.toml` 在本机跑 `detect --source=/repo` = **exit 1，35 处泄漏**，与 CI 的 `Secret scan` 步骤同命令同参数；`Build and verify` 因此未执行（所以没有 `target/surefire-reports`）。
+  - 分布：`generic-api-key` 28、`jwt` 6、`curl-auth-header` 1。
+  - 文件：`docs/kbqa-optimization-v1/repair/evidence/**`（10 处）、`docs/kbqa-optimization-v1/baseline/**`（6 处）、`docs/kbqa-optimization-v1/stages/s2-version-consistency/scripts/components.ps1`、`docs/demo-checklist.md`、`scripts/verify-gateway.ps1`（3 处，origin/main 已存在）、`repair/evidence/red/surefire.xml`（6 处 jwt）、测试类 `S7ATraceObservabilityTest`、`S7CFaultMetricsTest`（4 处）、`S7BLoadTest`、**本批新增 `S7DGrafanaDashboardTest`（3 处）**。
+  - 其中 32 处落在本次推送区间 `334a1b6..HEAD`（S0–S7 自身历史），3 处为 origin/main 既有。
+  - 性质初判：均为**测试占位 API Key、测试运行生成的短期 JWT、证据里的 `X-API-Key` 请求头样本**，未见生产凭据；但扫描器无法区分，CI 因此红。
+- 影响：AC-05 依赖“required check 真实为绿”才可勾选与演示阻断，当前 main CI 红 → **AC-05 继续未完成**，S7 与 S8 同步阻塞。
+- 待用户决策的处置（不自行选择，涉及安全策略与历史改写）：
+  1. **精确白名单**：`.gitleaks.toml` 按 `commit + path + rule`（或测试占位值正则）逐条放行 35 处，并清理当前文件中的占位值使新提交不再触发；
+  2. **仅清理当前文件 + 白名单历史**：改测试占位值/清洗证据 header，再对历史加精确白名单；
+  3. **不改，维持 CI 红**：如实登记 AC-05 未完成、S7 不通过；
+  4. 缩小扫描范围（`--log-opts` 只扫新提交）—— **不建议**，属弱化门禁，且 AGENTS 禁止豁免整目录/整文件式绕过。
+- 现场：远端 main 已为 `94b2d5e`（不可回退到 push 前而不重写远端历史，需明确授权）；本地工作区仅本 CP-077；`target/gitleaks-report.json`（redact 后）为本地临时报告，未入库。
+- 状态：**阻塞**。下一步＝用户选择上述处置方案后实施并重跑 CI；在 main CI 转绿并完成分支保护前，不推进 S8。
+
+<a id="cp-078"></a>
+## CP-078 解除 CP-077 阻塞：清理测试占位值 + 历史精确白名单（本地已验证）
+
+- 授权：用户 2026-12-28 先追问“为什么爆 35 处泄漏”，确认解释后指示“按这个方案执行吧”，并在同轮选择“修好后继续 push 到 main”。执行范围限于本批（gitleaks 配置 + 5 个测试类的占位值）。
+- 改动与依据：
+  1. **当前文件占位值**：`S7ATraceObservabilityTest`、`S7CFaultMetricsTest`、`S7DGrafanaDashboardTest`、`S7BLoadTest`、`S7DQdrantRetrievalTest` 的 `api-key` 占位值统一改为 `testtesttesttest`。选值依据：`SecretsStartupValidator` 要求 `AGENT_API_KEY` ≥16 字符，且该 16 字符低熵值**不触发** `generic-api-key`（已用默认规则在隔离目录做探针扫描：`no leaks found`，exit 0）。
+  2. **`.gitleaks.toml`**：v8.28 不允许 `[allowlist]` 与 `[[allowlists]]` 共存（实测报错 `[allowlist] is deprecated`），故将原 `[allowlist]` 等价转为 `[[allowlists]]`（`condition = "OR"`，原 regexes/paths 原样保留）；再新增 **21 条** `condition = "AND"` 的放行块，每条限定 `commits`（完整 SHA）+ 单个文件路径正则 + 单一规则，对应 CP-077 的 35 处历史命中（证据 JSON 中抓取的 `X-API-Key` 样本、`surefire.xml` 中测试期 JWT、S0 基线脚本、`scripts/verify-gateway.ps1`、`docs/demo-checklist.md`、历史提交中的测试类）。未关闭规则、未豁免整目录/整文件。
+- 验证：
+  - 与 CI **同镜像同参数**（`zricethezav/gitleaks:v8.28.0 detect --source=/repo --config=/repo/.gitleaks.toml --exit-code=1`）→ `no leaks found`，**exit 0**。
+  - 全量回归：**475 / 失败 0 / 错误 0 / 跳过 19**，`BUILD SUCCESS`；`docs/kbqa-optimization-v1/eval/**` 重新生成后已 `git restore` 回 HEAD。
+  - CI 必选门禁：`required=20 total_tests_in_reports=475 min_total=400 RESULT=PASS`。
+  - 改动过的 opt-in 测试重跑：`S7CFaultMetricsTest`（`-Ds7.fault=true`）1 项通过，87.96 s（验证 16 字符 key 可通过启动校验）。
+- 如实登记的未重跑项：`S7DGrafanaDashboardTest`、`S7DQdrantRetrievalTest` 本次未重跑（需重建隔离 Grafana/Qdrant 容器），其改动仅为占位值字面量，启动路径与已重跑的 `S7CFaultMetricsTest` 相同；如需全量 opt-in 复验可另行授权。
+- 状态：本地验证通过，待提交并 push 到 main 复核 Actions。

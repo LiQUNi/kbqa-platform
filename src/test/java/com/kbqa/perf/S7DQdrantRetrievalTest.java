@@ -57,14 +57,14 @@ import static org.junit.jupiter.api.Assertions.fail;
 @EnabledIfSystemProperty(named = "s7d.qdrant", matches = "true")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.config.import=",
-        "spring.ai.openai.api-key=s7d-qdrant-placeholder",
+        "spring.ai.openai.api-key=testtesttesttest",
         "spring.ai.openai.chat.model=deepseek-v4-flash",
         "spring.ai.openai.chat.options.max-tokens=256",
-        "spring.ai.openai.embedding.api-key=s7d-embedding-placeholder",
+        "spring.ai.openai.embedding.api-key=testtesttesttest",
         "spring.ai.openai.embedding.options.model=s7d-stub-embedding",
         "agent.storage.vector-store=qdrant",
         "agent.storage.memory=memory",
-        "agent.security.api-key=s7d-qdrant-api-key",
+        "agent.security.api-key=testtesttesttest",
         "agent.security.rate-limit-per-minute=1000000",
         "spring.datasource.hikari.maximum-pool-size=24",
         "agent.kb.chunking=legacy",
@@ -92,7 +92,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 })
 class S7DQdrantRetrievalTest {
 
-    private static final String API_KEY = "s7d-qdrant-api-key";
+    private static final String API_KEY = "testtesttesttest";
     private static final int EMBEDDING_DIM = 128;
     private static final HttpServer STUB = startEmbeddingStub();
 
