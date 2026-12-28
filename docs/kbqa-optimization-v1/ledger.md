@@ -1979,3 +1979,13 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
   - 改动过的 opt-in 测试重跑：`S7CFaultMetricsTest`（`-Ds7.fault=true`）1 项通过，87.96 s（验证 16 字符 key 可通过启动校验）。
 - 如实登记的未重跑项：`S7DGrafanaDashboardTest`、`S7DQdrantRetrievalTest` 本次未重跑（需重建隔离 Grafana/Qdrant 容器），其改动仅为占位值字面量，启动路径与已重跑的 `S7CFaultMetricsTest` 相同；如需全量 opt-in 复验可另行授权。
 - 状态：本地验证通过，待提交并 push 到 main 复核 Actions。
+
+<a id="cp-079"></a>
+## CP-079 main CI 转绿：AC-05 前置满足，保护规则仍待用户配置
+
+- 提交与推送：`378ffec`（gitleaks 配置 + 5 个测试类占位值），`git push origin HEAD:main` = `94b2d5e..378ffec`（单分支、非强制，用户已授权“修好后继续 push 到 main”）；`git ls-remote origin main` 复核一致。
+- Actions Run **#31**（`378ffec`，14:52 触发）：**Success**，总耗时 2m19s；`Build & Test (JDK 21)` succeeded 1m55s、`Required Regression Gate (security/version/cache/quality/dev)` succeeded 6s。两个 job 显示名与 `ci.yml` 的 `name:` 逐字一致。
+- 证据：[evidence/s7-d/ci-run-main-green.md](evidence/s7-d/ci-run-main-green.md)（含 run URL、surefire-reports 产物 612KB 及 sha256）。
+- 证据强度（如实登记）：采集用未登录会话，步骤日志需登录，**未能逐字引用构建日志的 `Tests run:` 汇总**；“测试确实执行”由 `surefire-reports` 产物支撑（`-DskipTests` 不产出该产物），属间接证据；CI 1m55s 与本机 9 分钟的差异原因（缓存/运行器规格）未逐一取证，不据此推断 CI 覆盖等同本机覆盖。
+- 判定影响：S7-AC-05 的**前置**（两个具名 required check 在远端存在且为绿）已满足；**保护规则本身仍未配置**，故 AC-05 继续记为**未完成**，S7 仍未完整通过，不进入 S8。
+- 下一动作（用户执行）：按 [branch-protection-checklist.md](evidence/s7-d/branch-protection-checklist.md) §2 在 GitHub 网页为 `main` 勾选 `Require a pull request before merging` + `Require status checks to pass` 并添加上述两个 check，再按 §3 提供截图或 `branch-protection-api.json`；代理侧按 §4 复核并回写 AC-05 判定。
