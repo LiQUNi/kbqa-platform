@@ -2082,3 +2082,11 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 验收影响：**S1-AC-02 仍不记 PASS**（第 3 轮 10 条待复判，复判后按“通过数/10”补记）；**S1-AC-04 覆盖行仍未达标**（no-answer 13）；S2–S7 判定与“不进入 S8”不变。
 - 状态：READY_TO_COMMIT（本批未获提交授权）。待提交清单：`data/eval/{dev.jsonl,holdout.jsonl,split-manifest.json}`、`eval/{dataset-card.md,review-record.md,review-verdicts-s1.jsonl,review-worksheet-s1-round2-results.md,review-worksheet-s1-round3.md,tools/gen-review-worksheet.ps1}`、本 CP。
 - 下一动作：用户复判第 3 轮 10 条；提交与 push/PR 另行授权。
+
+<a id="cp-085"></a>
+## CP-085 S1-E 本地提交核验（第 2 轮修订）
+
+- 真实提交：`c9e6452`（父 `d05dbea`，分支 `v1-s7-batch`）；**11 文件，+483/−41**，新文件 2 个（`review-worksheet-s1-round2-results.md`、`review-worksheet-s1-round3.md`）。
+- 门禁：显式逐文件 `git add`（未用 `-A`/`.`），`--name-only` 与清单一致；全量回归 475/0/0/19、`validate-dataset` 0 错误、CI 门禁 PASS 均对应已测差异 sha256 `0a264e77a8b3157cb72aeb0229f5a477bb45fbc634188bb5ef23bac673bddf28`；回归副作用 14 个指标文件已 restore。
+- 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／deploy，无 LIVE 调用、无在用库/容器操作。
+- 状态：批次完成。S1-AC-02 待第 3 轮复判（10 条），S1-AC-04 覆盖行未达标（no-answer 13）不变；S2–S7 与“不进入 S8”结论不变。
