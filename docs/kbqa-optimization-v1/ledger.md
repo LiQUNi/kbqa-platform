@@ -1871,3 +1871,66 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 现场/预算：本批无 LIVE 调用、无新增费用（新增 5 元预算余额仍约 4.25 元）；未 push/merge/tag/release/deploy；未连接在用库/卷/容器；Prometheus 仅本地临时进程，抓取凭据临时文件已删除。
 - 状态：READY_TO_COMMIT。提交范围=5 个源码/测试文件 + `dashboard-guide.md` + `core-acceptance-index.md` + `evidence/d1-d2/**`（3 文件）+ 本 CP + README 锚点；显式逐文件暂存、`git diff --cached --check`、敏感扫描后仅本地 commit。
 - 下一动作（待用户决策，不自动推进）：(a) S4-AC-05 人工抽检与 S1-AC-02/04 人工复核（用户本人）；(b) 远端分支保护配置或提供管理员完成留证；(c) 隔离 Qdrant 补 AC-04、Grafana 接入补 AC-02；(d) 上述满足后再复核 S7-AC-06 与 S8 前置。
+
+<a id="cp-073"></a>
+## CP-073 V1-D-1/D-2 本地提交核验
+
+- 真实提交：`294857a8b58f943dd1d4ea9f84cb82359adb82aa`（短 `294857a`）；父 `b8256eefb082dc0f5f9176f1a59f3a5826347833`；分支 `v1-s1-corpus-eval`。
+- 范围：12 文件，+545/−16：`kb/KbQaService`、`KbQaServiceTest`、`S4EndToEndFaultTest`、`ModelGatewayImplTest`、`S7CFaultMetricsTest`、`dashboard-guide.md`、`evidence/s7-c/core-acceptance-index.md`、`evidence/d1-d2/**`（3 文件）、CP-072、README 锚点 CP-072。
+- 门禁：显式逐文件 `git add`（未用 `-A`/`.`）；`git diff --cached --check` 无输出；staged 敏感扫描（`sk-*`、私钥头、`DEEPSEEK_API_KEY=`、`password=`）无匹配；无 target/log/.env/凭据暂存；提交前全量回归 473/0/0/17 与 CI 门禁 PASS 均对应已测差异 sha256 `EA3633A7…DDE8A3`。
+- 工作区剩余（未暂存、未提交）：`docs/kbqa-optimization-v1/eval/**` 14 个文件由全量回归重新生成，差异仅为耗时/抽样数字（例：P95 校验耗时 274→292 µs），非本批内容；按门禁不改写评测结论，等待授权后恢复为 HEAD 版本。除此之外仅本 CP-073 的台账变更待随下一文档提交入库。
+- 现场：未 push/merge/tag/release/deploy；未连接在用库/卷/容器；本批无 LIVE 调用、无新增费用；S7/S8 阻塞结论不变（S7-AC-02 部分、AC-04/05、AC-06 与人工项未关闭，不进入 S8）。
+- 状态：批次完成（S4-AC-03/AC-06 相关 D-1 缺陷关闭，D-2 结案）。下一动作同 CP-072（待用户决策：人工复核/抽检、远端分支保护、隔离 Qdrant 与 Grafana）。
+
+<a id="cp-074"></a>
+## CP-074 V1-S7-D 开工：AC-04 Qdrant 条件补测 + AC-02 Grafana 留证 + AC-05 保护清单
+
+- 触发/授权：用户 2026-12-28 原文（第二阶段补齐 S7 剩余验收）：“3. S7-AC-04 的 Qdrant 条件实测……4. S7-AC-05 的分支保护配置……5. S7-AC-02 的 Grafana 记录留存……在 D-2 修好后再安装或接入 Grafana，跑一遍看板查询并留存证据”；并回答选项：AC-04＝“隔离 Qdrant + 本地 embedding stub（推荐）”；AC-05＝“您本人在 GitHub 网页配置，我出清单并复核”；AC-02＝“授权拉取并隔离运行 Grafana（推荐）”；工作区 eval 副作用＝“恢复为 HEAD 版本（推荐）”。D-2 已由 CP-072/073 结案，满足 AC-02 前置。
+- 实际仓库/分支/HEAD：`d:/project/ai-agent`，分支 `v1-s1-corpus-eval`，HEAD `294857a8b58f943dd1d4ea9f84cb82359adb82aa`；开工 `git status` 仅有 `docs/kbqa-optimization-v1/eval/**` 14 文件回归副作用与 CP-073 台账变更；`git restore -- docs/kbqa-optimization-v1/eval` 已按用户裁定恢复为 HEAD 版本（恢复后仅 ledger.md 未提交）。
+
+### 工作卡
+
+- 范围与验收：S7-AC-04（Qdrant 条件补测，补充条件不改写 D-08 冻结主结论）、S7-AC-02（Grafana 看板查询留证）、S7-AC-05（交付 required checks 配置清单与复核方法；执行权在用户，配置证据到位前该断言保持未完成）。
+- 允许文件：新增 `src/test/java/com/kbqa/perf/S7DQdrantRetrievalTest.java`、`src/test/java/com/kbqa/observability/S7DGrafanaDashboardTest.java`、`docs/kbqa-optimization-v1/evidence/s7-d/**`、`stages/s7-performance-ci/performance/load-test-plan.md`（仅追加补充条件登记）、`observability/dashboard-guide.md`（Grafana 运行与查询方法）、`evidence/s7-c/core-acceptance-index.md`、台账与 README 锚点。
+- 排除：改 S4/S5/S6/S7 业务规则与阈值、改 D-08 冻结主结论、push/merge/tag/release/deploy、远端仓库写操作、启动现有 compose/在用容器、真实 embedding 付费调用、LIVE 模型调用。
+- 环境归属与隔离：Qdrant 用全新容器 `kbqa-s7d-qdrant-7f3a9c`（127.0.0.1:18634 REST / 18635 gRPC，无宿主卷、无既有数据），不启动现有 `kbqa-qdrant`/`docker-compose.yml`；Grafana 用全新容器（唯一名、临时卷、127.0.0.1 唯一端口）连接本批临时 Prometheus（`target/tools` 二进制，`127.0.0.1` 随机端口），Prometheus 抓取凭据用临时文件并在批次结束删除；embedding 走进程内本地 OpenAI 兼容 stub（确定性哈希向量，零费用，报告中明确标注 sim 条件）。
+- 输入/输出：输入＝S1 冻结 16 篇合成语料、`scripts/performance/questions-s7.json` 固定 10 题、D-08 冻结参数（1/5/10 并发、预热 2s、稳态 20s、3 轮、nearest-rank 分位、stub 错误率 ≤1% 与检索 P95/P99 阈值）；输出＝`evidence/s7-d/qdrant-condition/{manifest,results,raw/*.jsonl,prometheus-after-search.txt}`、`evidence/s7-d/grafana/{dashboard.json,queries.json,screenshot.png,report.md}`、`evidence/s7-d/branch-protection-checklist.md`。
+- 数据owner与不变量：语料/题目仍在隔离空间与临时 H2 内；不触碰真实客户数据；Qdrant 集合名带 `s7d` 前缀并批次结束后删除；Grafana 面板查询与 S7-C 同一组 PromQL（口径一致才能对比）。
+- 判定口径：AC-04 Qdrant 子项以“同参数同阈值、sim embedding、真实 Qdrant 服务”判定，达到阈值记通过、超限如实记失败并分析；AC-02 以 Grafana HTTP API 查询返回真实数值 + 看板 JSON + 截图判定，不用截图替代数字；AC-05 在用户提供保护配置证据（API 响应或截图）前保持未完成。
+- 风险与退出：Grafana 镜像拉取失败→退回“仅 Prometheus API 实证”并如实登记 AC-02 仍为部分；Qdrant 条件超阈值→保留原始样本、登记失败不调阈值；容器启动失败或端口占用→换端口重试，不改协议。阻塞即回写本 CP 追加检查点并停止。
+
+<a id="cp-075"></a>
+## CP-075 V1-S7-D 完成：AC-02 Grafana 留证通过、AC-04 Qdrant 限定条件通过、AC-05 清单交付
+
+- 实际仓库/分支/HEAD：`d:/project/ai-agent`，分支 `v1-s1-corpus-eval`，开工 HEAD `294857a8b58f943dd1d4ea9f84cb82359adb82aa`；本批只新增 2 个测试类与文档/证据，**未改任何 `src/main/java` 业务代码**。
+- 新增测试（均默认跳过，需 opt-in）：
+  - `src/test/java/com/kbqa/perf/S7DQdrantRetrievalTest.java`（sha256 `D15476EA…BF52DA`）：qdrant 向量后端 + 本地确定性哈希 embedding stub，其余按 D-08；新增不变量断言 `Qdrant points_count == DB active(enabled) chunk 行数`。
+  - `src/test/java/com/kbqa/observability/S7DGrafanaDashboardTest.java`（sha256 `EE1637A6…56F814`）：临时 Prometheus + 外部隔离 Grafana，经 `/api/ds/query` 执行 16 面板同款 PromQL 并落盘，留 240s 截图窗口（`release.flag` 控制）。
+
+### 执行与结果
+
+1. **S7-AC-04 Qdrant 条件**（隔离容器 `kbqa-s7d-qdrant-7f3a9c`，`127.0.0.1:18634/18635`，无宿主卷、初始为空）：c1/c5/c10 合并 P50/P95/P99 = 15.98/30.52/49.28、24.51/32.56/38.85、23.77/35.14/40.67 ms，错误率全 0，**9/9 轮门禁 PASS**，阈值与 D-08 完全一致未放宽。不变量：DB chunk 行 37、active chunk 32、Qdrant `points_count` 32（断言相等）；集合 `status=green`、`indexed_vectors_count=0`（32 点 < `indexing_threshold` 10000，实际为全量扫描）。
+   - 首次运行（10:37–10:41）因 `gitSha` 采集缺陷（git 参数被当成单个参数）且未断言点数不变量而作废并覆盖；两次合并 P50 差异（c5 16.10→24.51、c10 15.34→23.77）与第二次运行和截图进程时间重叠一致，已在报告 §2.4 如实登记，只声明“在冻结阈值内通过”。
+2. **S7-AC-02 Grafana 留证**（隔离容器 `kbqa-s7d-grafana-3c81b2`，11.3.0，`127.0.0.1:13917`，匿名 Viewer 仅用于截图）：数据源健康 `status: OK`；看板 `kbqa-s7d` 16 面板落库；`/api/ds/query` 逐面板返回真实值（request rate 0.00878/s、状态快照 CLARIFY/MISSING_CONDITION=3、stage avg total 0.045s/llm 0.0215s、token prompt 0.813/completion 0.181、成本 0.0111 元/h、heap 118.6MB、CPU 0.0097）；`error_ratio`/`llm_fallback_total`/`semantic_cache_total` 为空属预期（无 ERROR、无降级、缓存关闭）。截图 `dashboard.png`（headless Chrome 在保活窗口内打开同一看板）。
+   - 高基数检查：快照中 `user_id`/`userId`/`conversation`/`request_id`/`question`/`chunk_id`/`document_id` 命中 0；唯一 `spaceId` 命中是路由模板字面量。
+3. **S7-AC-05 分支保护**：交付 `evidence/s7-d/branch-protection-checklist.md`（required checks = `Build & Test (JDK 21)`、`Required Regression Gate (security/version/cache/quality/dev)`，含网页步骤、API 留证命令、判定字段与边界）。未认证 GitHub API 返回 403 限流，本批**未做任何远端写操作**，该断言保持未完成。
+
+### 判定
+
+| 断言 | 本批判定 |
+|---|---|
+| S7-AC-02 | **PASS**（Prometheus 抓取 + Grafana 数据源/看板/`/api/ds/query` 实测 + 截图 + S7-C 故障演示；D-1/D-2 已修复/结案） |
+| S7-AC-04 | **PASS（限定条件）**：Qdrant 条件在冻结阈值内实测；限定＝本地确定性 embedding stub（非真实语义 embedding）、32 点全扫非 HNSW、单实例 H2，不外推生产规模与语义质量 |
+| S7-AC-05 | **未完成**（待仓库管理员配置并留证） |
+| S7-AC-06 | **未完成**（S0–S7 未全通过：AC-05、S1-AC-02/04 人工复核 7/179、S4-AC-05 人工抽检） |
+
+**阶段结论不变：S7 未完整通过，阻塞，不进入 S8。**
+
+### 验证与现场
+
+- 全量回归（清理旧报告后）：**475 项 / 失败 0 / 错误 0 / 跳过 19**，`BUILD SUCCESS`；CI 必选门禁 `required=20 total_tests_in_reports=475 min_total=400 RESULT=PASS`。证据 [evidence/s7-d/full-suite.txt](evidence/s7-d/full-suite.txt)、[skipped-tests.txt](evidence/s7-d/skipped-tests.txt)（19 项均为 opt-in，含本批 2 个新测试的默认跳过；其 opt-in 实跑证据在本目录）。
+- 工作区：`docs/kbqa-optimization-v1/eval/**` 由全量回归重新生成后已按用户裁定 `git restore` 回 HEAD 版本（零改动）；其余为待提交的本批文件。
+- 环境清理：Grafana 与 Qdrant 容器均已 `docker rm -f`；Prometheus 临时进程随测试退出，抓取用 JWT 与 `prometheus.yml` 由测试删除；未触碰现有 `kbqa-qdrant`/compose/在用库/在用卷。
+- 预算：本批 LIVE 调用 0 次、新增费用 0 元（新增 5 元预算余额仍约 4.25 元，旧账独立）；未 push/merge/tag/release/deploy。
+- 状态：READY_TO_COMMIT。提交范围＝上述 2 个新测试 + `evidence/s7-d/**`（含 raw 与截图）+ `load-test-plan.md` §8 + `dashboard-guide.md` §4.1 + `core-acceptance-index.md` + CP-073/CP-074/CP-075 + README 锚点；显式逐文件暂存 → `git diff --cached --check` → 敏感扫描 → 仅本地 commit。
+- 下一动作（待用户决策，不自动推进）：(a) 仓库管理员执行分支保护并入库证据（清单 §3）；(b) S4-AC-05 人工抽检与 S1-AC-02/04 人工复核（用户本人）；(c) 上述满足后复核 S7-AC-06 与 S8 前置；不启动 S8。

@@ -1,0 +1,1210 @@
+{
+  "mode" : "Grafana UI (isolated container) + Grafana HTTP API /api/ds/query",
+  "grafanaVersion" : "11.3.0",
+  "grafanaBaseUrl" : "http://127.0.0.1:13917",
+  "datasourceUrlAsSeenByGrafana" : "http://host.docker.internal:63392",
+  "dashboardUid" : "kbqa-s7d",
+  "dashboardUrl" : "http://127.0.0.1:13917/d/kbqa-s7d/29b3d96",
+  "prometheusVersion" : "2.55.1",
+  "prometheusPort" : 63392,
+  "events" : [ {
+    "requestId" : "grafana-ask-1",
+    "httpStatus" : 200,
+    "qaStatus" : "CLARIFY",
+    "qaStatusReason" : "MISSING_CONDITION"
+  }, {
+    "requestId" : "grafana-ask-2",
+    "httpStatus" : 200,
+    "qaStatus" : "CLARIFY",
+    "qaStatusReason" : "MISSING_CONDITION"
+  }, {
+    "requestId" : "grafana-ask-3",
+    "httpStatus" : 200,
+    "qaStatus" : "CLARIFY",
+    "qaStatusReason" : "MISSING_CONDITION"
+  } ],
+  "queries" : [ {
+    "panel" : "request_rate_5m",
+    "query" : "sum(rate(kbqa_request_total[5m]))",
+    "frames" : 1,
+    "sampleValues" : 1,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: sum(rate(kbqa_request_total[5m]))\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : { },
+            "config" : {
+              "displayNameFromDS" : "sum(rate(kbqa_request_total[5m]))"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934581 ], [ 0.008778333333333334 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "request_status_distribution",
+    "query" : "sum by (status, reason) (increase(kbqa_request_total[15m]))",
+    "frames" : 1,
+    "sampleValues" : 1,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: sum by (status, reason) (increase(kbqa_request_total[15m]))\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "reason" : "MISSING_CONDITION",
+              "status" : "CLARIFY"
+            },
+            "config" : {
+              "displayNameFromDS" : "{reason=\"MISSING_CONDITION\", status=\"CLARIFY\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934616 ], [ 2.651 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "request_status_snapshot",
+    "query" : "sum by (status, reason) (kbqa_request_total)",
+    "frames" : 1,
+    "sampleValues" : 1,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: sum by (status, reason) (kbqa_request_total)\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "reason" : "MISSING_CONDITION",
+              "status" : "CLARIFY"
+            },
+            "config" : {
+              "displayNameFromDS" : "{reason=\"MISSING_CONDITION\", status=\"CLARIFY\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934637 ], [ 3 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "error_ratio",
+    "query" : "sum(rate(kbqa_request_total{status=\"ERROR\"}[5m])) / clamp_min(sum(rate(kbqa_request_total[5m])), 1e-9)",
+    "frames" : 1,
+    "sampleValues" : 0,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "typeVersion" : [ 0, 0 ],
+            "executedQueryString" : "Expr: sum(rate(kbqa_request_total{status=\"ERROR\"}[5m])) / clamp_min(sum(rate(kbqa_request_total[5m])), 1e-9)\nStep: 10s"
+          },
+          "fields" : [ ]
+        },
+        "data" : {
+          "values" : [ ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "stage_avg_seconds",
+    "query" : "sum by (stage) (rate(kbqa_request_duration_seconds_sum[5m])) / clamp_min(sum by (stage) (rate(kbqa_request_duration_seconds_count[5m])), 1e-9)",
+    "frames" : 7,
+    "sampleValues" : 7,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: sum by (stage) (rate(kbqa_request_duration_seconds_sum[5m])) / clamp_min(sum by (stage) (rate(kbqa_request_duration_seconds_count[5m])), 1e-9)\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "citation"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"citation\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934664 ], [ 0 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "llm"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"llm\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934664 ], [ 0.02150000000000002 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "prompt"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"prompt\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934664 ], [ 0 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "retrieval"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"retrieval\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934664 ], [ 0.006000000000000002 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "rewrite"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"rewrite\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934664 ], [ 0 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "total"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"total\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934664 ], [ 0.04500000000000004 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "trust"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"trust\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934664 ], [ 0.004 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "stage_max_seconds",
+    "query" : "max by (stage) (kbqa_request_duration_seconds_max)",
+    "frames" : 7,
+    "sampleValues" : 7,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: max by (stage) (kbqa_request_duration_seconds_max)\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "citation"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"citation\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934678 ], [ 0.007 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "llm"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"llm\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934678 ], [ 0.842 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "prompt"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"prompt\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934678 ], [ 0 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "retrieval"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"retrieval\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934678 ], [ 0.051 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "rewrite"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"rewrite\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934678 ], [ 0 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "total"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"total\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934678 ], [ 0.954 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "stage" : "trust"
+            },
+            "config" : {
+              "displayNameFromDS" : "{stage=\"trust\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934678 ], [ 0.011 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "llm_call_by_outcome",
+    "query" : "sum by (model, outcome) (rate(llm_call_total[5m]))",
+    "frames" : 1,
+    "sampleValues" : 1,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: sum by (model, outcome) (rate(llm_call_total[5m]))\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "model" : "deepseek-v4-flash",
+              "outcome" : "SUCCESS"
+            },
+            "config" : {
+              "displayNameFromDS" : "{model=\"deepseek-v4-flash\", outcome=\"SUCCESS\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934692 ], [ 0.008963333333333334 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "llm_call_counter_snapshot",
+    "query" : "sum by (model, outcome) (llm_call_total)",
+    "frames" : 1,
+    "sampleValues" : 1,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: sum by (model, outcome) (llm_call_total)\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "model" : "deepseek-v4-flash",
+              "outcome" : "SUCCESS"
+            },
+            "config" : {
+              "displayNameFromDS" : "{model=\"deepseek-v4-flash\", outcome=\"SUCCESS\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934705 ], [ 3 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "llm_fallback_total",
+    "query" : "sum(increase(llm_fallback_total[15m])) by (from_model)",
+    "frames" : 1,
+    "sampleValues" : 0,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "typeVersion" : [ 0, 0 ],
+            "executedQueryString" : "Expr: sum(increase(llm_fallback_total[15m])) by (from_model)\nStep: 10s"
+          },
+          "fields" : [ ]
+        },
+        "data" : {
+          "values" : [ ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "llm_token_rate",
+    "query" : "sum by (type) (rate(llm_token_total[5m]))",
+    "frames" : 2,
+    "sampleValues" : 2,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: sum by (type) (rate(llm_token_total[5m]))\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "type" : "completion"
+            },
+            "config" : {
+              "displayNameFromDS" : "{type=\"completion\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934734 ], [ 0.18066666666666664 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "type" : "prompt"
+            },
+            "config" : {
+              "displayNameFromDS" : "{type=\"prompt\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934734 ], [ 0.813 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "llm_cost_micros_rate",
+    "query" : "sum(rate(llm_cost_micros_total[5m])) * 3600 / 1000000",
+    "frames" : 1,
+    "sampleValues" : 1,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: sum(rate(llm_cost_micros_total[5m])) * 3600 / 1000000\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : { },
+            "config" : {
+              "displayNameFromDS" : "sum(rate(llm_cost_micros_total[5m])) * 3600 / 1000000"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934748 ], [ 0.01108536 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "semantic_cache_total",
+    "query" : "sum by (result) (increase(semantic_cache_total[15m]))",
+    "frames" : 1,
+    "sampleValues" : 0,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "typeVersion" : [ 0, 0 ],
+            "executedQueryString" : "Expr: sum by (result) (increase(semantic_cache_total[15m]))\nStep: 10s"
+          },
+          "fields" : [ ]
+        },
+        "data" : {
+          "values" : [ ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "index_job_total",
+    "query" : "sum by (status) (increase(kb_index_job_total[15m]))",
+    "frames" : 2,
+    "sampleValues" : 2,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: sum by (status) (increase(kb_index_job_total[15m]))\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "status" : "created"
+            },
+            "config" : {
+              "displayNameFromDS" : "{status=\"created\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934774 ], [ 0 ] ]
+        }
+      }, {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            }
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "status" : "succeeded"
+            },
+            "config" : {
+              "displayNameFromDS" : "{status=\"succeeded\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934774 ], [ 0 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "http_requests_rate",
+    "query" : "sum by (uri, status) (rate(http_server_requests_seconds_count{uri=\"/api/kb/spaces/{spaceId}/ask\"}[5m]))",
+    "frames" : 1,
+    "sampleValues" : 1,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: sum by (uri, status) (rate(http_server_requests_seconds_count{uri=\"/api/kb/spaces/{spaceId}/ask\"}[5m]))\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "status" : "200",
+              "uri" : "/api/kb/spaces/{spaceId}/ask"
+            },
+            "config" : {
+              "displayNameFromDS" : "{status=\"200\", uri=\"/api/kb/spaces/{spaceId}/ask\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934786 ], [ 0.00912 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "jvm_heap_used",
+    "query" : "sum(jvm_memory_used_bytes{area=\"heap\"})",
+    "frames" : 1,
+    "sampleValues" : 1,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: sum(jvm_memory_used_bytes{area=\"heap\"})\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "Value",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : { },
+            "config" : {
+              "displayNameFromDS" : "sum(jvm_memory_used_bytes{area=\"heap\"})"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934798 ], [ 118624432 ] ]
+        }
+      } ]
+    }
+  }, {
+    "panel" : "process_cpu_usage",
+    "query" : "process_cpu_usage",
+    "frames" : 1,
+    "sampleValues" : 1,
+    "error" : "",
+    "raw" : {
+      "status" : 200,
+      "frames" : [ {
+        "schema" : {
+          "refId" : "A",
+          "meta" : {
+            "type" : "numeric-multi",
+            "typeVersion" : [ 0, 1 ],
+            "custom" : {
+              "resultType" : "vector"
+            },
+            "executedQueryString" : "Expr: process_cpu_usage\nStep: 10s"
+          },
+          "fields" : [ {
+            "name" : "Time",
+            "type" : "time",
+            "typeInfo" : {
+              "frame" : "time.Time"
+            },
+            "config" : {
+              "interval" : 10000
+            }
+          }, {
+            "name" : "process_cpu_usage",
+            "type" : "number",
+            "typeInfo" : {
+              "frame" : "float64"
+            },
+            "labels" : {
+              "__name__" : "process_cpu_usage",
+              "instance" : "127.0.0.1:63370",
+              "job" : "kbqa"
+            },
+            "config" : {
+              "displayNameFromDS" : "process_cpu_usage{instance=\"127.0.0.1:63370\", job=\"kbqa\"}"
+            }
+          } ]
+        },
+        "data" : {
+          "values" : [ [ 1798425934813 ], [ 0.009707124046223032 ] ]
+        }
+      } ]
+    }
+  } ],
+  "capturedAt" : "2026-12-28T02:45:34.821088500Z"
+}

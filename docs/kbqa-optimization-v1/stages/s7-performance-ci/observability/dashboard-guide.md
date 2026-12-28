@@ -80,4 +80,23 @@ S7-C 实测结果与开放项（原始查询见 [fault-and-dashboard-queries.jso
 - **D-1（已修复并复验）**：全模型故障/配额拒绝时网关不抛异常而是返回兜底话术，业务侧原先把它当正常答案，`kbqa_request_total` 记为 `ANSWERED`。修复：`KbQaService` 见 `routeType=DEGRADED` 即按生成失败处理，落 `ERROR/GENERATION_FAILED`（保留网关的安全话术原文），并把 ERROR 状态的历史消息排除出多轮上下文。复验：`fault-all-1` 返回 `ERROR/GENERATION_FAILED` + “当前模型服务繁忙，请稍后重试。”，见 [evidence/d1-d2/report.md](../../../evidence/d1-d2/report.md)。
 - **D-2（已排查结案）**：不是指标未上报。同一次复验中 `llm_call_total{model="none",outcome="DEGRADED"}` 累计计数为 1，而 `increase()` 为 0；原因见 §2.1（窗口内新建序列的首个增量被首个采样点吞掉）。降级判定请看累计计数面板，不要用 `increase()` 为 0 推断“没有降级”。
 - 语义缓存：当前关闭且 KB_QA prompt 含“不得”命中 `skipped_sensitive`，面板无 hit/miss 序列属预期；不得据此宣称缓存收益。
-- 故障演示的原始 Prometheus 快照与查询结果已保存在 S7-C 证据（14 条，含 `llm_call_total` 累计快照）；D-1/D-2 复验证据在 [evidence/d1-d2](../../../evidence/d1-d2/report.md)；Grafana UI 面板未运行，后续补 Grafana 截图前不勾选 AC-02 全通过。
+- 故障演示的原始 Prometheus 快照与查询结果已保存在 S7-C 证据（14 条，含 `llm_call_total` 累计快照）；D-1/D-2 复验证据在 [evidence/d1-d2](../../../evidence/d1-d2/report.md)。
+
+### 4.1 Grafana 实跑（S7-D 已补齐，AC-02 据此判通过）
+
+S7-C 时只用 Prometheus HTTP API 执行同款 PromQL；S7-D 补上了真实 Grafana 实例与看板证据：
+
+1. 隔离 Grafana（11.3.0 容器，`127.0.0.1` 唯一端口、临时卷、本批删除）→ 建 Prometheus 数据源（proxy，URL 用容器视角 `http://host.docker.internal:<port>`）→ 数据源健康检查 `status: OK`。
+2. 用本文件 §2 的同一组 PromQL 建看板（16 面板），再用 **Grafana `/api/ds/query`** 逐面板查询，返回帧原样落盘；`error_ratio`/`llm_fallback_total`/`semantic_cache_total` 为空属预期（无 ERROR、无降级、缓存关闭）。
+3. 看板截图 + 看板 JSON + 查询帧：`evidence/s7-d/grafana/{dashboard.png,dashboard.json,queries.json}`，实测数值与限定见 [evidence/s7-d/report.md](../../../evidence/s7-d/report.md)。
+
+复现（需本机 Docker 与 `target/tools/prometheus`）：
+
+```powershell
+docker run -d --name kbqa-s7d-grafana-3c81b2 -p 127.0.0.1:13917:3000 -e GF_SECURITY_ADMIN_PASSWORD=<随机口令> `
+  -e GF_AUTH_ANONYMOUS_ENABLED=true -e GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer docker.m.daocloud.io/grafana/grafana:11.3.0
+.\mvnw.cmd -B test -Dtest=S7DGrafanaDashboardTest "-Ds7d.grafana=true" `
+  "-Ds7d.grafana.base-url=http://127.0.0.1:13917" "-Ds7d.grafana.password=<同一口令>"
+```
+
+> 说明：截图来自 headless 浏览器打开看板 URL，不是 Grafana 自身 `grafana-image-renderer` 出图；告警规则仍未配置。

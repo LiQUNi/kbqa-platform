@@ -89,3 +89,14 @@ S7-B 脚本在每轮前后写入 `evidence/s7-b/manifests/<runId>.json`，至少
 - **根因**：问答外层 `@Transactional` 持有 1 条 Hikari 连接；`UsageRecorder.record` 为 `REQUIRES_NEW` 需第 2 条连接。默认 `maximum-pool-size=10` 在并发 10 时需要 20 条连接，池耗尽后等待 `connectionTimeout=30000ms` 超时，异常被 UsageRecorder 吞掉故仍 HTTP 200，但尾延迟 30s。
 - **修复**：仅调整连接池上限 `spring.datasource.hikari.maximum-pool-size=${DB_MAX_POOL_SIZE:24}`（满足 2×并发上限 10 + 余量），不改事务传播/S6 计费不变量、不改负载、不改阈值；测试上下文同值并写入 manifest `hikariMaximumPoolSize`。
 - **残余**：若并发继续增大超过池/2 仍可能复现嵌套连接等待；后续如需更高并发，需评估把用量落库移出外层事务或在生产库按 2×并发配置连接池。修复后按原协议重跑全部档位并覆盖 `results-ask.json`，失败首轮仍保留。
+
+## 8. S7-D 补充条件登记：Qdrant 向量后端（不改主结论）
+
+本节是在 D-08 冻结后**新增的补充条件**，用于 S7-AC-04 中“Qdrant”一项的实测；第 1–5 节的冻结协议、阈值与主结论均不变。
+
+- **唯一变量**：`agent.storage.vector-store=qdrant`（隔离 Qdrant 容器，`127.0.0.1` 高位端口、无宿主卷、初始为空），dense 侧改为 gRPC 检索；其余（16 篇合成语料、`bag-001..010`、chunking=legacy、retrieval=hybrid、rerank=off、topK=5、cache 关闭、temperature=0）与 S7-B 相同。
+- **embedding 条件**：本地确定性哈希 stub（128 维，零费用）。**不是**真实 embedding 服务，因此该条件不证明真实语义召回质量，只证明“Qdrant 后端链路可用且在冻结阈值内”。
+- **负载与分位**：沿用第 2–4 节检索档（并发 1/5/10、预热 2s、稳态 20s、3 轮、nearest-rank），阈值 P95/P99 = 300/600、600/1200、1200/2400 ms、错误率 ≤1%，**未放宽**。
+- **新增不变量断言**：`Qdrant points_count == DB active(enabled) chunk 行数`；不相等即视为“检索未全部落库/回退”，测试失败。
+- **规模声明**：32 点低于 Qdrant `indexing_threshold=10000`，`indexed_vectors_count=0`，实际为**全量扫描**，不得外推为生产规模 HNSW 表现。
+- **执行与证据**：`S7DQdrantRetrievalTest`（`-Ds7d.qdrant=true`）；结果与原始样本见 `evidence/s7-d/qdrant-condition/**`，判定与限定见 `evidence/s7-d/report.md`。

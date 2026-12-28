@@ -1,0 +1,23 @@
+# S7-D 全量回归跳过项（默认条件关闭的 opt-in）
+# 生成方式：解析 target/surefire-reports/TEST-*.xml 中含 <skipped/> 的 testcase
+# 跳过不计通过；对应 opt-in 实跑证据见各批次 evidence 目录
+
+com.kbqa.eval.S3HoldoutFinalTest#preRegisteredCandidateRunsOnFrozenHoldoutOnce
+com.kbqa.eval.S6DegradeQualityLiveTest#comparesPrimaryAndFallbackOnFrozenDevSample
+com.kbqa.gateway.SemanticCacheQdrantTest#identicalQuestionHitsCacheFromRealQdrant
+com.kbqa.gateway.SemanticCacheQdrantTest#expiredEntryDoesNotHit
+com.kbqa.gateway.SemanticCacheQdrantTest#cacheUsesItsOwnCollectionNotTheKnowledgeBaseOne
+com.kbqa.gateway.SemanticCacheQdrantTest#sameQuestionInAnotherSpaceDoesNotHit
+com.kbqa.gateway.SemanticCacheQdrantTest#unrelatedQuestionDoesNotHit
+com.kbqa.gateway.SemanticCacheQdrantTest#evictSpaceRemovesCachedEntries
+com.kbqa.gateway.SemanticCacheQdrantTest#sameQuestionWithAnotherModelDoesNotHit
+com.kbqa.observability.S7CFaultMetricsTest#faultDemoAndDashboardQueriesViaPrometheus
+com.kbqa.observability.S7DGrafanaDashboardTest#provisionDashboardAndQueryViaGrafana
+com.kbqa.perf.S7BLiveSampleTest#runLiveSmallSample
+com.kbqa.perf.S7BLoadTest#runFrozenLoadProtocol
+com.kbqa.perf.S7DQdrantRetrievalTest#runQdrantRetrievalCondition
+com.kbqa.probe.ProviderUsageProbeTest#probeStreamingUsageWithDefaultOptions
+com.kbqa.probe.ProviderUsageProbeTest#probeStreamingUsageFlagOn
+com.kbqa.probe.ProviderUsageProbeTest#probeNonStreamingUsage
+com.kbqa.probe.ToolTraceProbeTest#concurrentTracesAreIsolated
+com.kbqa.probe.ToolTraceProbeTest#probeToolCallsAndToolContextHistory
