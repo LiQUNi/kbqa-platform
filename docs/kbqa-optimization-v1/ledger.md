@@ -2052,3 +2052,14 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 验收影响：**S1-AC-02 不记 PASS**（第 1 轮 179 条已判，修订后 77 条待第 2 轮复判；未复判不得称“已复核通过”）；**S1-AC-04 覆盖行未达标**（no-answer 13 < 15），其余标签达标；人工复核数量已登记 179、一致率 57.0%。S2–S7 判定与“不进入 S8”结论不变。
 - 状态：READY_TO_COMMIT（未提交：用户本次授权为“按四类修，改动项复判”，未包含本地提交）。待提交清单（显式逐文件）：`docs/demo-data/employee-handbook.md`、`docs/demo-data/travel-ota/customer-service-escalation.md`、`docs/demo-data/travel-ota/regulatory-baseline.md`、`docs/kbqa-optimization-v1/data/corpus-manifest.json`、`data/eval/{evidence-sections.json,evidence.jsonl,dev.jsonl,holdout.jsonl,qrels.jsonl,split-manifest.json}`、`eval/{annotation-guideline.md,dataset-card.md,review-record.md,review-verdicts-s1.jsonl,review-worksheet-s1-results.md,review-worksheet-s1-round2.md,review-worksheet-s1.md}`（第 1 轮工作单仅追加“快照”状态行，数据不随修订回写；`review-worksheet-s1.csv` 未改）、`eval/schema/dataset.schema.json`、`eval/tools/gen-review-worksheet.ps1`、`src/test/java/com/kbqa/eval/{ProtocolBaselineRunTest,S3AblationDevTest}.java`、`docs/kbqa-optimization-v1/README.md`、本台账。
 - 下一动作（等用户）：(a) 提交授权（含是否一并刷新 `review-worksheet-s1.md/.csv` 为修订后版本）；(b) 第 2 轮复判 [review-worksheet-s1-round2.md](eval/review-worksheet-s1-round2.md)（77 条）；(c) 决定是否补 2 条新不可答题以恢复 AC-04 覆盖门槛；(d) 是否随批复跑并重算 S1-C 指标。远端 push/PR 仍需另行授权（main 已受保护）。
+
+<a id="cp-083"></a>
+## CP-083 S1-D 本地提交核验
+
+- 授权：用户在同轮选项中选择“授权本地提交（推荐）”，并选择“如实记未达标，不补题（推荐）”——故 no-answer 13 条按未达标登记，**不新增题目**。
+- 真实提交：`abb818f2ab5e103b2a43d23ac53c7de384b6781b`（短 `abb818f`）；父 `4c1abf1d4eb04ead85a86c3e1d97079350902ed0`；分支 `v1-s7-batch`。
+- 范围：**23 文件，+1917/−254**。数据/语料：3 份语料、`corpus-manifest.json`、`data/eval/{dev,holdout,evidence,qrels}.jsonl`、`evidence-sections.json`、`split-manifest.json`；文档：`eval/{review-record,dataset-card,annotation-guideline,review-worksheet-s1}.md`、新增 `review-verdicts-s1.jsonl`／`review-worksheet-s1-results.md`／`review-worksheet-s1-round2.md`、`eval/schema/dataset.schema.json`、`eval/tools/gen-review-worksheet.ps1`、`README.md`、本台账（CP-081/082）；测试：`ProtocolBaselineRunTest`、`S3AblationDevTest` 冻结计数断言。
+- 门禁：显式逐文件 `git add`（未用 `-A`/`.`）；`git diff --cached --name-only` 与清单 23 条一致；`git diff --cached --check` 退出 0（仅 CRLF 提示）；暂存敏感扫描无真实凭据（命中 6 处均为台账历史叙述里“`password=`/`sk-` 作为扫描项名”的文本）；无 target/log/.env 入库。提交前全量回归 475/0/0/19 与 CI 门禁 PASS 均对应已测差异 sha256 `22fee07dd41197fadef457886fe545cec83218331c266ad5e1b2e33ed59c1de2`。
+- 现场：工作区在本 CP 写入前干净；未 push／merge／tag／release／deploy；未连接在用库或容器；本批无 LIVE 调用、无新增费用。`eval` 下回归副作用（14 个指标文件）已 restore 回 HEAD，指标结论未被改写。
+- 状态：批次完成（READY_TO_COMMIT → 已本地提交）。S1-AC-02 仍**未通过**（77 条待第 2 轮复判），S1-AC-04 覆盖行**未达标**（no-answer 13），S2–S7 判定与“不进入 S8”结论不变。
+- 下一动作：(a) 用户复判 [review-worksheet-s1-round2.md](eval/review-worksheet-s1-round2.md)；(b) 复判后按“第 2 轮通过数 / 77”补记一致率并重判 AC-02；(c) push 分支→开 PR 需用户另行授权（main 已受保护）。
