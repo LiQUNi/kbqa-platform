@@ -2063,3 +2063,22 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 现场：工作区在本 CP 写入前干净；未 push／merge／tag／release／deploy；未连接在用库或容器；本批无 LIVE 调用、无新增费用。`eval` 下回归副作用（14 个指标文件）已 restore 回 HEAD，指标结论未被改写。
 - 状态：批次完成（READY_TO_COMMIT → 已本地提交）。S1-AC-02 仍**未通过**（77 条待第 2 轮复判），S1-AC-04 覆盖行**未达标**（no-answer 13），S2–S7 判定与“不进入 S8”结论不变。
 - 下一动作：(a) 用户复判 [review-worksheet-s1-round2.md](eval/review-worksheet-s1-round2.md)；(b) 复判后按“第 2 轮通过数 / 77”补记一致率并重判 AC-02；(c) push 分支→开 PR 需用户另行授权（main 已受保护）。
+
+<a id="cp-084"></a>
+## CP-084 S1-E 第 2 轮复判结果入库与再修订（10 条），交付第 3 轮复判单
+
+- 输入/授权：用户 2026-12-29 上传 `review-s1-round2-ai.md`（第 2 轮复判结果，77 条）。按其既有流程“按意见修＋改动项复判”执行；本批**不扩题**（延续 CP-083 的“如实记未达标、不补题”），不改 AC-04 门槛，不 push。
+- 复判统计：**通过 67 / 修改 10 / 拒绝 0**，第 2 轮复判通过率 **67/77 = 87.0%**。归档：[review-worksheet-s1-round2-results.md](eval/review-worksheet-s1-round2-results.md)（逐字保留原文＋来源/冲突说明头）；结构化结果追加至 [review-verdicts-s1.jsonl](eval/review-verdicts-s1.jsonl)（`round=2` 77 行，现共 256 行）。该文件同样自述“AI 自查、不计入人工或独立复核”，用户未对第 2 轮另作声明 → 判定人登记为“用户提交的复判结果（待用户确认）”，冲突并存不择一。
+- 再修订 10 条（`annotationRevision`→3，均写 `revisionNote`，明细见 [review-record](eval/review-record.md) §4.6）：
+  - 禁止项按版本限定：trav-007（→“V2.0 下提前 60 小时可免收”）、trav-022（→“V1.0 门槛为 72 小时”且题干改“本次变更之前”）、rel-001（→“2.0 版周五 16:00 后冻结”）、rel-003（→“2.0 版首批上限 5%”并写明流量下调/观察延长）、rel-006（旧规补全“10 分钟内完成应用回滚或流量切换”，禁止项限定 2.0 版）、rel-007（→“2.0 版保留 30 天”）、rel-012（→“1.0 版 18:00 后冻结”）。
+  - 表述边界：htl-015（题干改“有无单列团体预订专属比例”，缺失依据删“散客”）、spx-009（追问与参考事实限定“申请客舱轮椅”）、tkt-009（补两档票价差额多退少补，提前 10 天仅免改签费）。
+- 不变项：题目数 179、可答/不可答 166/13、证据 77、qrels 188、标签计数、语料文件均未变；`split-manifest` 冻结 hash 因数据文本变化再次更新，两段历史 hash 与新 `revisionReason` 同节保留。
+- 验证（已测差异 sha256 `0a264e77a8b3157cb72aeb0229f5a477bb45fbc634188bb5ef23bac673bddf28`，覆盖 `docs/kbqa-optimization-v1/data`、`eval`、`src/test`）：
+  - `validate-dataset.mjs`：**errors 0**（16/77/179/188）；`--self-test`：24 fixture、failed 0。
+  - 全量回归 `.\mvnw.cmd -B test`：**475 / 失败 0 / 错误 0 / 跳过 19，BUILD SUCCESS**。
+  - CI 必选门禁：`[CI-GATE] required=20 total_tests_in_reports=475 min_total=400 RESULT=PASS`。
+  - 回归副作用 14 个指标文件已逐文件 `git restore`，既有指标结论未改写。
+- 工具与交付：`gen-review-worksheet.ps1` 增加 `-RoundLabel`，标题/说明去“第 1 轮”硬编码；据此生成 [review-worksheet-s1-round3.md](eval/review-worksheet-s1-round3.md)（仅 10 条，含修订后问法/追问/禁止项/证据原文）。
+- 验收影响：**S1-AC-02 仍不记 PASS**（第 3 轮 10 条待复判，复判后按“通过数/10”补记）；**S1-AC-04 覆盖行仍未达标**（no-answer 13）；S2–S7 判定与“不进入 S8”不变。
+- 状态：READY_TO_COMMIT（本批未获提交授权）。待提交清单：`data/eval/{dev.jsonl,holdout.jsonl,split-manifest.json}`、`eval/{dataset-card.md,review-record.md,review-verdicts-s1.jsonl,review-worksheet-s1-round2-results.md,review-worksheet-s1-round3.md,tools/gen-review-worksheet.ps1}`、本 CP。
+- 下一动作：用户复判第 3 轮 10 条；提交与 push/PR 另行授权。

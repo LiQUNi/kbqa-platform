@@ -67,7 +67,7 @@
 3. 历史版本家族只有 2 个（release-manual、refund-change-policy），版本冲突题上限受此约束。
 4. 多轮题 6 条已标注 `turns`，但现有 EvalRunner 只支持单轮；S1-C 需补多轮执行能力，否则该题型只有标注、没有运行证据。
 5. **不可答 13 条，低于 ≥15 门槛**：两处可答性判错被用户纠正后（trav-022、rel-012）自然下降，未为凑门槛保留错判或临时造题；是否补 2 条语料确实未覆盖的不可答题（会改变题目总数并需再复核）待用户决定。
-6. 用户第 1 轮已判 179 条（通过 102 / 修改 75 / 拒绝 2），修订后 77 条待第 2 轮复判（见第 6 节）；未复判前 S1-AC-02 不记通过。
+6. 用户第 1 轮已判 179 条（通过 102 / 修改 75 / 拒绝 2）、第 2 轮复判 77 条（通过 67 / 修改 10 / 拒绝 0），第 2 轮后又修订 10 条待第 3 轮复判（见第 6 节）；未复判前 S1-AC-02 不记通过。
 7. 指标实现与对照重跑未随本轮修订重跑（S1-C 产物仍是修订前 s1.0 数字）。
 
 ## 6. 人工复核状态
@@ -75,13 +75,14 @@
 | 项 | 值 |
 |---|---|
 | 独立人工复核人 | 用户本人（D-02，CP-019；判定材料自述冲突见 review-record §2） |
-| 第 1 轮已判定 | 179 / 179（通过 102 / 修改 75 / 拒绝 2） |
-| 第 1 轮一致率 | 102/179 = 57.0%（针对修订前版本） |
-| 修订后待复判 | 77 条（[review-worksheet-s1-round2.md](review-worksheet-s1-round2.md)），当前状态“待复判”，不是“通过” |
-| 数据改动 | 70 条（`annotationRevision+1` 并写 `revisionNote`）＋6 条仅修工作单展示（数据未变） |
-| 修订来源 | 用户第 1 轮意见，逐条见 [review-verdicts-s1.jsonl](review-verdicts-s1.jsonl) |
+| 第 1 轮已判定 | 179 / 179（通过 102 / 修改 75 / 拒绝 2），一致率 57.0% |
+| 第 2 轮复判 | 77 条改动项（通过 67 / 修改 10 / 拒绝 0），复判通过率 87.0% |
+| 第 2 轮后再修订 | 10 条（`annotationRevision`→3，`revisionNote` 记第 2 轮意见） |
+| 待第 3 轮复判 | 10 条（[review-worksheet-s1-round3.md](review-worksheet-s1-round3.md)），状态“待复判”，不是“通过” |
+| 数据改动累计 | 第 1 轮 70 条 + 第 2 轮 10 条（＋6 条仅修工作单展示，数据未变） |
+| 判定来源 | [review-verdicts-s1.jsonl](review-verdicts-s1.jsonl)（`round=1/2` 共 256 行） |
 
-明细与自测覆盖见 [review-record](review-record.md)，修订前逐条清单见 [review-checklist.html](review-checklist.html)。在 77 条复判完成前，任何验收不得声明“修订已复核通过”。
+明细与自测覆盖见 [review-record](review-record.md)，修订前逐条清单见 [review-checklist.html](review-checklist.html)。在 10 条复判完成前，任何验收不得声明“修订已复核通过”。
 
 ## 7. 拆分与泄漏控制
 
@@ -101,7 +102,7 @@
 
 | 字段 | 值 |
 |---|---|
-| datasetVersion | s1.0（2026-12-27 冻结；2026-12-28 按用户第 1 轮复核修订，修订集合见 review-record §4） |
+| datasetVersion | s1.0（2026-12-27 冻结；2026-12-28 第 1 轮修订 70 条、2026-12-29 第 2 轮修订 10 条，见 review-record §4） |
 | protocolVersion | s1-annotation-v1 / s1-metrics-v1（K=5） |
 | 语料快照 | corpusVersion s1.0（16 份文档；3 份补版本标识行后重算 sha256） |
 | 生成方式 | `evidence.jsonl` 由 [build-section-evidence.mjs](tools/build-section-evidence.mjs) 从 `evidence-sections.json` 机械生成，不手改 |

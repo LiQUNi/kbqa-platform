@@ -1,6 +1,7 @@
 param(
     [string]$OnlyIds = '',
-    [string]$OutName = 'review-worksheet-s1.md'
+    [string]$OutName = 'review-worksheet-s1.md',
+    [string]$RoundLabel = '第 2 轮'
 )
 $ErrorActionPreference = 'Stop'
 $root = 'd:\project\ai-agent\docs\kbqa-optimization-v1'
@@ -64,14 +65,14 @@ foreach ($it in $allItems) {
 
 $sb = [System.Text.StringBuilder]::new()
 if ($round2) {
-    [void]$sb.AppendLine('# S1 改动项复判工作单（第 2 轮，仅改动项）')
+    [void]$sb.AppendLine('# S1 改动项复判工作单（' + $RoundLabel + '，仅改动项）')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('本文件只列第 1 轮判定为「修改 / 拒绝」的 ' + $items.Count + ' 条用例在修订后的样子，供**用户本人**复判；第 1 轮判为通过的 103 条不在本单内。')
+    [void]$sb.AppendLine('本文件只列上一轮判定为「修改 / 拒绝」的 ' + $items.Count + ' 条用例在修订后的样子，供**用户本人**复判；其余用例不在本单内。')
     [void]$sb.AppendLine('AI 生成此清单**不等于**复判；未勾选的条目一律记“待复判”，不得推断为通过。')
     [void]$sb.AppendLine('')
-    [void]$sb.AppendLine('- 数据集：s1.0 修订后（第 1 轮判定：通过 102 / 修改 75 / 拒绝 2）')
+    [void]$sb.AppendLine('- 数据集：s1.0 修订后（各轮判定逐条见 [review-verdicts-s1.jsonl](review-verdicts-s1.jsonl)）')
     [void]$sb.AppendLine('- 每条含：修订后的问、追问（多轮）、参考事实、本条修订说明、证据原文与版本/行号')
-    [void]$sb.AppendLine('- 修订依据：用户第 1 轮意见见 [review-verdicts-s1.jsonl](review-verdicts-s1.jsonl)；汇总见 [review-record](review-record.md)')
+    [void]$sb.AppendLine('- 修订依据：逐轮判定意见见 [review-verdicts-s1.jsonl](review-verdicts-s1.jsonl)；汇总见 [review-record](review-record.md)')
 } else {
     [void]$sb.AppendLine('# S1 人工复核工作单（S1-AC-02 / S1-AC-04）')
     [void]$sb.AppendLine('')
