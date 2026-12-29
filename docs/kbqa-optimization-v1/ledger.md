@@ -2114,6 +2114,19 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／deploy，无 LIVE 调用。
 - 状态：批次完成。S1-AC-02 需用户先确认第 3 轮建议并复判第 4 轮 2 条；S1-AC-04 覆盖行未达标（no-answer 13）不变；S2–S7 与“不进入 S8”不变。
 
+<a id="cp-088"></a>
+## CP-088 S1-G 用户确认第 3 轮 8 条通过 + 第 4 轮复判（AI 建议，2 条通过）
+
+- 触发/授权：用户 2026-12-29 原话“确认那 8 条通过，继续第 4 轮复判”。据此：(a) 第 3 轮 8 条“通过”由用户本人确认；(b) 第 4 轮 2 条由本会话 AI 复判并出具建议。
+- 确认登记：[review-verdicts-s1.jsonl](eval/review-verdicts-s1.jsonl) 中 `round=3` 的 8 行加 `confirmedBy="用户本人（用户声明，2026-12-29：“确认那 8 条通过”）"` 与 `confirmedAt`；`reviewer` 仍保留“AI 复判建议”以留存原始来源。
+- 第 4 轮结果：[review-worksheet-s1-round4-results.md](eval/review-worksheet-s1-round4-results.md)（trav-007、htl-015 均判通过，逐条写了证据依据：`ev-refund-004` 的 48–72 小时 10% 区间、hotel-cancellation-guarantee V1.2 第 2 节表格行 13–20 及第 3–6 节无团体专属比例）。**该 2 条为 AI 建议、非用户签署**，`round=4` 2 行 `reviewer=AI 复判建议（待用户确认）`。
+- 数据侧：**本批无数据变更**（不递增 `annotationRevision`、`split-manifest` hash 不变）；仅判定归档与文档更新，故未重跑全量回归（纯文档批次，按 AGENTS“纯文档”口径只做链接/事实/范围检查）。
+- 当前状态：第 1 轮判为修改/拒绝的 77 条已全部复判通过（67 + 8 已确认 + 2 待确认）；`review-verdicts-s1.jsonl` 共 268 行（179+77+10+2）。
+- 验收：**S1-AC-02 临界条件已满足，待用户确认第 4 轮 2 条后记 PASS**（首轮一致率 102/179 = 57.0%；修订后 77/77 复判通过）；**S1-AC-04 覆盖行仍未达标**（no-answer 13 < 15，按用户此前选择不补题）；S2–S7 与“不进入 S8”不变。
+- 状态：READY_TO_COMMIT（纯文档）。待提交清单：`eval/{review-record.md,dataset-card.md,review-verdicts-s1.jsonl,review-worksheet-s1-round4-results.md}`、`README.md`、本 CP。
+- 下一动作：(a) 用户确认第 4 轮 2 条 → 我把 AC-02 记 PASS 并写结项检查点；(b) AC-04 是否补题仍待决定；(c) push/PR 另行授权。
+- 记录偏差与修正（如实登记）：核对发现 `README.md` 的“下一授权动作”锚点在上一提交 `df7abca` 中已是 `CP-088` 文本，而 CP-088 节本批才写入，属**锚点前跳（dangling 引用）**；本批补齐 CP-088 节后该引用已可解析，工作区与 HEAD 的 README 均为 `CP-088`，无需再改。历史提交不改写。
+
 <a id="cp-086"></a>
 ## CP-086 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
 
