@@ -2199,6 +2199,11 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 提交内容摘要（本分支累计）：S1 四类复核修复（70 条）、第 2/3 轮修订（10+2 条）、用户确认与 AC-02 结项、S1-C 基线按修订数据重算；数据侧 179 条用例、77 证据、188 qrels、`no-answer` 13。
 - 门禁（推送前最后一次实测）：全量回归 475/0/0/19 BUILD SUCCESS；`validate-dataset` errors 0；CI 必选门禁 PASS；S3-C 消融 8 文件与 S4 `answer-quality-*` 2 文件保持 HEAD（未重跑，按要求）。
 - 已知验收状态（PR 描述须如实引用，不得写成全绿）：S1-AC-02 PASS（含“非第三方独立复核”口径限制）、S1-AC-04 覆盖行未达标（`no-answer` 13 < 15，用户决定不补题）、S1-AC-06 证据已刷新、S3-C/S4 指标为修订前数字。
+- **push 结果（成功）**：`git push -u origin v1-s7-batch` → `* [new branch] v1-s7-batch -> v1-s7-batch`，已建立上游跟踪；推送的是 `abb818f…64e4b2e`（15 个提交，含本工作卡）。远端回显的建 PR 入口：`https://github.com/LiQUNi/kbqa-platform/pull/new/v1-s7-batch`。
+- **PR 创建情况（如实登记）**：本机无 `gh` CLI、未使用任何令牌调用 API，故**PR 尚未创建**，需由用户在 GitHub 页面点“Create pull request”（基分支 `main`，头分支 `v1-s7-batch`）后，两个必需检查（`Build & Test (JDK 21)`、`Required Regression Gate (security/version/cache/quality/dev)`）才会在 PR 上运行。PR 标题/正文建议见下，避免把 S1-AC-04 写成通过。
+- 未做：未 merge、未打 tag、未 release、未部署；未触发 S3-C/S4 重跑；未改 main 保护规则。
+- 建议 PR 标题：`S1 数据集按复核意见修订并重算同协议基线（AC-02 PASS、AC-04 覆盖未达标）`
+- 建议 PR 正文要点：①四类修复 70 条 + 第 2/3 轮修订 10+2 条，五轮复判 77/77 通过（轮 3/4 经用户确认）；②3 份语料补版本标识、证据 73→77、qrels 164→166 查询；③`no-answer` 15→13（两处可答性纠错），**AC-04 覆盖未达标、按用户决定不补题**；④S1-C 基线按修订数据重算（Dev Recall@5 0.9760、nDCG@5 0.9058；Holdout 1.0000 / 0.8869），S3-C 消融与 S4 质量未重跑、仍为修订前数字；⑤门禁：475/0/0/19、validate errors 0、CI 门禁 PASS。
 
 <a id="cp-086"></a>
 ## CP-086 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
