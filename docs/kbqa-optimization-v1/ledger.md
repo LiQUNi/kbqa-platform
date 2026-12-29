@@ -2127,6 +2127,14 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 下一动作：(a) 用户确认第 4 轮 2 条 → 我把 AC-02 记 PASS 并写结项检查点；(b) AC-04 是否补题仍待决定；(c) push/PR 另行授权。
 - 记录偏差与修正（如实登记）：核对发现 `README.md` 的“下一授权动作”锚点在上一提交 `df7abca` 中已是 `CP-088` 文本，而 CP-088 节本批才写入，属**锚点前跳（dangling 引用）**；本批补齐 CP-088 节后该引用已可解析，工作区与 HEAD 的 README 均为 `CP-088`，无需再改。历史提交不改写。
 
+<a id="cp-089"></a>
+## CP-089 S1-G 本地提交核验（纯文档批次）
+
+- 真实提交：`6f99c03`（父 `414d490`，分支 `v1-s7-batch`）；**5 文件，+79/−19**，新文件 1 个（`review-worksheet-s1-round4-results.md`）。
+- 范围与门禁：纯文档 + 判定归档，**无数据/代码变更**（`split-manifest` hash、179 条用例、`src` 均未动），故未重跑全量回归（AGENTS“纯文档”口径）；已做 `validate-dataset` **errors 0**、`git diff --cached --check` 退出 0、显式逐文件暂存、无凭据入库、链接可解析（含 CP-088 锚点）。
+- 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／deploy，无 LIVE 调用。
+- 状态：77 条改动项已全部复判通过（第 4 轮 2 条为 AI 建议，待用户确认）；S1-AC-02 待确认后记 PASS，S1-AC-04 覆盖未达标（no-answer 13）不变。
+
 <a id="cp-086"></a>
 ## CP-086 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
 
