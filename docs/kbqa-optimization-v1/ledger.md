@@ -2372,3 +2372,16 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 工程残留：`DOCS_AUTOMERGE_TOKEN` 未配置（GitHub 侧工作流不会自动建/合 PR，代理持既有凭据的路径已可用）；`v1-s7-ac05-evidence` 远端分支保留未删。
 - 重启条件（后续若要推进）：任一项需用户明确授权——①S1-AC-04 改判或补题；②S4-AC-05 抽检或改规则；③S7-AC-05 用现有规则集证据改判；④S3-C/S4 指标随修订重跑；⑤接入 Grafana；⑥进入 S8。未获授权不自行推进，也不把未通过写成通过。
 - 状态：READY_TO_COMMIT（本 CP 与 README 收尾声明），按 docs 长期授权由代理建 PR 并在两必需检查通过后合并。
+
+<a id="cp-110"></a>
+## CP-110 收尾后维护：根 README 测试/评测数据校正与 main 直推被拦处置
+
+- 触发：用户 2026-12-29“更新好readme部分”，选定范围仅为**根 README 的测试与评测数据校正**（未要求改阶段终态、已知限制或 Roadmap）。
+- 数据依据（本地实跑，非引用旧台账）：`.\mvnw.cmd -B -o clean test` → **`Tests run: 475, Failures: 0, Errors: 0, Skipped: 19`，`BUILD SUCCESS`**（2026-12-29 19:49，耗时 05:24），与 [S7-D full-suite](evidence/s7-d/full-suite.txt) 记录一致。
+- README 改动 5 处：测试总数 260（248+12）→ **475（456+19）**；跳过项按 [skipped-tests.txt](evidence/s7-d/skipped-tests.txt) 拆为 3 用量探针 + 2 工具轨迹探针 + 7 Qdrant 语义缓存 + 1 S3 冻结 Holdout 终评 + 1 S6 降级质量 LIVE + 5 S7 负载/故障指标/Grafana/Qdrant 检索条件；离线评测改为两套集（旧 `eval/eval_set.jsonl` 77 条未迁移新协议；S1 数据集 179 题：Dev 133 / Holdout 46、16 份文档、77 条证据、qrels 166 查询·188 引用）；`run-eval-local.ps1` 注释标明 77 条为旧集。
+- 测试副产物：该次测试重写 `docs/kbqa-optimization-v1/eval/**`（生成时间与 P95 抖动），已 `git restore` 回 HEAD，未入库；`target/` 由 `clean` 重建，属忽略目录。
+- main 直推被拦（事实登记）：用户本地执行 `git add .` + `git commit`（**`0ac9636`**，提交信息未乱码，仅控制台显示为 GBK 乱码）并 `git push`，被 `main` 规则集拒绝——`GH013: Changes must be made through a pull request`。该拒绝**符合** S7-D 已启用的分支保护，不是故障。
+- 处置：新建 `docs/readme-test-eval-numbers` 指向 `0ac9636`，本地 `main` 复位到 `origin/main`（`358e2ff`，`git reset --hard`，经用户确认），推送该分支；代理经 API 建 **PR #26**（`docs(readme): 校正测试与评测数据集口径`）。
+- 合并：`Build & Test (JDK 21)` success、`Required Regression Gate (security/version/cache/quality/dev)` success，由 Docs Auto Merge 工作流合并，`origin/main` = **`ce26d37`**（`Merge pull request #26`）。凭据经 `git credential fill` 取用，未打印、未落盘。
+- 验收状态：**不变**。S1-AC-04 未达标、S4-AC-05 不执行、S7-AC-02/05/06 缺口、S8 未启动；本次仅文档数据校正，不改任何 AC 判定。
+- 本 CP 自身合并 SHA 由下一文档提交补录（不自引用无限追记）。
