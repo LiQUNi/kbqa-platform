@@ -2200,13 +2200,12 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 门禁（推送前最后一次实测）：全量回归 475/0/0/19 BUILD SUCCESS；`validate-dataset` errors 0；CI 必选门禁 PASS；S3-C 消融 8 文件与 S4 `answer-quality-*` 2 文件保持 HEAD（未重跑，按要求）。
 - 已知验收状态（PR 描述须如实引用，不得写成全绿）：S1-AC-02 PASS（含“非第三方独立复核”口径限制）、S1-AC-04 覆盖行未达标（`no-answer` 13 < 15，用户决定不补题）、S1-AC-06 证据已刷新、S3-C/S4 指标为修订前数字。
 - **push 结果（成功）**：`git push -u origin v1-s7-batch` → `* [new branch] v1-s7-batch -> v1-s7-batch`，已建立上游跟踪；推送的是 `abb818f…64e4b2e`（15 个提交，含本工作卡）。远端回显的建 PR 入口：`https://github.com/LiQUNi/kbqa-platform/pull/new/v1-s7-batch`。
-- **PR 创建情况（如实登记）**：本机无 `gh` CLI、未使用任何令牌调用 API，故**PR 尚未创建**，需由用户在 GitHub 页面点“Create pull request”（基分支 `main`，头分支 `v1-s7-batch`）后，两个必需检查（`Build & Test (JDK 21)`、`Required Regression Gate (security/version/cache/quality/dev)`）才会在 PR 上运行。PR 标题/正文建议见下，避免把 S1-AC-04 写成通过。
+- **PR 创建与 CI（成功）**：用户 2026-12-29 创建 **PR #18**（`https://github.com/LiQUNi/kbqa-platform/pull/18`，head `v1-s7-batch` → base `main`）。代理经页面只读核查：工作流 **KBQA CI #35**（run `52460661545`）**completed successfully**，耗时 2m17s；两必需 job 均在该次运行中出现——`Build & Test (JDK 21)`、`Required Regression Gate (security/version/cache/quality/dev)`。本案在 PR 场景下再增一条 AC-05 正面实证。**未 merge**：合并需用户点击并另行授权。
 - 未做：未 merge、未打 tag、未 release、未部署；未触发 S3-C/S4 重跑；未改 main 保护规则。
-- 建议 PR 标题：`S1 数据集按复核意见修订并重算同协议基线（AC-02 PASS、AC-04 覆盖未达标）`
-- 建议 PR 正文要点：①四类修复 70 条 + 第 2/3 轮修订 10+2 条，五轮复判 77/77 通过（轮 3/4 经用户确认）；②3 份语料补版本标识、证据 73→77、qrels 164→166 查询；③`no-answer` 15→13（两处可答性纠错），**AC-04 覆盖未达标、按用户决定不补题**；④S1-C 基线按修订数据重算（Dev Recall@5 0.9760、nDCG@5 0.9058；Holdout 1.0000 / 0.8869），S3-C 消融与 S4 质量未重跑、仍为修订前数字；⑤门禁：475/0/0/19、validate errors 0、CI 门禁 PASS。
+- **附带发现（重要）**：台账尾部混入另一会话追加的 Docker 环境恢复检查点（原编号 CP-086/087/088），与本批 CP-086..088 编号重复，并在 `df7abca` 提交时被一并暂存入库；已在文末重编号并登记（见 CP-098），其正文实质未改。
 
-<a id="cp-086"></a>
-## CP-086 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
+<a id="cp-095"></a>
+## CP-095 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
 
 - 用户授权（2026-12-29）：授权检查并重建 KBQA 项目所需 Docker 容器，要求存储于 `D:\appdata\Docker`，保留可能仍存在的数据；不包含业务开发、删除数据卷、付费模型调用或 Git 提交。此为环境恢复，不启动新的实施批次。
 - 实际仓库 `D:\project\ai-agent`，分支 `v1-s7-batch`，HEAD `95d9d08faabc56efca60a49babe07687f4dc2838`；开工暂存、未暂存、未跟踪均为空。仅允许本检查点与入口引用更新，业务源码及 Compose 未改。
@@ -2216,18 +2215,27 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 恢复条件：用户在本机可访问 Docker Engine 的 PowerShell 中核查 Docker Desktop 磁盘映像位置、容器/镜像/卷/网络清单；确认卷归属、端口与数据保留方案后，先恢复依赖服务并检查健康；应用启动单独确认不触发未授权外部调用。恢复前不将环境记为通过。
 - 停点现场：仅本台账与 `docs/kbqa-optimization-v1/README.md` 引用修改，未暂存、未提交；其他文件无用户改动。现有 S1 第 3 轮复判及 S1-AC-04 未达标状态不变，S2–S7 与“不进入 S8”结论不变。下一动作：解决 Docker Engine 访问阻塞并核实残留资源，之后接续 CP-085 的业务待办。
 
-<a id="cp-087"></a>
-## CP-087 用户侧确认当前 Docker 实例为空；代理仍 BLOCKED
+<a id="cp-096"></a>
+## CP-096 用户侧确认当前 Docker 实例为空；代理仍 BLOCKED
 
-- 延续 CP-086 环境恢复授权，用户提供本机 PowerShell 输出：`docker info` 的客户端/服务端均为 29.8.2，context `desktop-linux`，Docker Root Dir `/var/lib/docker`（Linux 侧路径），容器 0、镜像 0；`docker ps -a`、`docker volume ls`、`docker images` 为空。`docker network ls` 未提供结果。证据来自用户粘贴，不是代理实测；当前 Engine 无可见旧卷，不能外推旧磁盘或备份中不存在数据。
+- 延续 CP-095 环境恢复授权，用户提供本机 PowerShell 输出：`docker info` 的客户端/服务端均为 29.8.2，context `desktop-linux`，Docker Root Dir `/var/lib/docker`（Linux 侧路径），容器 0、镜像 0；`docker ps -a`、`docker volume ls`、`docker images` 为空。`docker network ls` 未提供结果。证据来自用户粘贴，不是代理实测；当前 Engine 无可见旧卷，不能外推旧磁盘或备份中不存在数据。
 - 代理复试 `docker info`、`docker network ls` 仍返回命名管道 `permission denied`，无法执行恢复。用户尚未提供 Docker Desktop 活动磁盘位置确认；未创建容器、卷、网络，未下载镜像或运行应用；未读取 `.env` 值。Compose 固定容器名、三个命名卷及端口映射未改。
-- 现场：`v1-s7-batch` / `95d9d08faabc56efca60a49babe07687f4dc2838`；开工已有 CP-086 引起的台账、README 两处未暂存改动，无暂存或未跟踪；本次仅追加本 CP 并更新入口。未提交。无应用测试或 LIVE 调用。
+- 现场：`v1-s7-batch` / `95d9d08faabc56efca60a49babe07687f4dc2838`；开工已有 CP-095 引起的台账、README 两处未暂存改动，无暂存或未跟踪；本次仅追加本 CP 并更新入口。未提交。无应用测试或 LIVE 调用。
 - 下一动作：先由用户确认活动磁盘在 `D:\appdata\Docker`、无需恢复旧磁盘/备份中的历史数据、核查网络和端口；在用户正常可访问 Engine 的 PowerShell 中仅启动三个依赖服务，核查卷、容器及健康；可构建并创建停止状态的应用容器，应用启动须确认不会触发未授权外部调用。收到实际输出再核验，不将空卷初始化等同于历史数据恢复。原业务待办沿用 CP-085。
 
-<a id="cp-088"></a>
-## CP-088 用户侧重建三个依赖容器：部分验证完成，应用待建
+<a id="cp-097"></a>
+## CP-097 用户侧重建三个依赖容器：部分验证完成，应用待建
 
-- 用户明确纠正目标存储目录为 `D:\appdata\Docker\DockerDesktopWSL`（CP-086 已观察到其中 `disk\docker_data.vhdx`），不是其上一级目录；不迁移或复制磁盘，不新增宿主机绑定目录。
+- 用户明确纠正目标存储目录为 `D:\appdata\Docker\DockerDesktopWSL`（CP-095 已观察到其中 `disk\docker_data.vhdx`），不是其上一级目录；不迁移或复制磁盘，不新增宿主机绑定目录。
 - 用户侧 `docker compose ps -a` 输出：`kbqa-mysql`（8.4）与 `kbqa-redis`（7-alpine）均 Up、healthy，端口 `127.0.0.1:13306`、`127.0.0.1:6380`；`kbqa-qdrant`（latest）Up，端口 `127.0.0.1:6333-6334`，Compose 未配置健康检查，尚待 HTTP 验证。`docker volume ls` 显示 `ai-agent_kbqa_mysql_data`、`ai-agent_kbqa_qdrant_data`、`ai-agent_kbqa_redis_data` 三个 local 命名卷。只依据用户终端输出，未验证历史数据恢复、实际磁盘映射或数据内容。
 - 代理再次连接 Engine 仍 `permission denied`；核对启动源码和本机 Spring AI 1.0.0 JAR（与 pom 版本一致）：`VectorStoreConfig` 的 Qdrant 模式注册知识库及独立语义缓存向量库，后者强制初始化 schema；`QdrantVectorStore.afterPropertiesSet` 在 collection 缺失时调用 `EmbeddingModel.dimensions()`，维数未知时 `AbstractEmbeddingModel` 可触发 `embed` 外部调用。故不直接启动应用或声称无付费风险；新建 DB 也会进行 schema 与默认配置初始化。未读 `.env` 值、未执行模型调用。
 - 现场：`v1-s7-batch` / `95d9d08faabc56efca60a49babe07687f4dc2838`；仅台账、README 未暂存，继续追加 CP 与入口，未提交；无业务代码或 Compose 修改、无远端操作。下一动作：用户本机验证 Qdrant HTTP 服务，若需要完整 Docker 应用环境则构建并创建停止状态的 `kbqa-app`，应用启动及可能的外部 embedding 调用需另行确认。原业务待办沿用 CP-085。
+
+<a id="cp-098"></a>
+## CP-098 台账冲突登记与修正：并存的 Docker 检查点重编号
+
+- 问题：本批处理过程中，另一会话向同一 `ledger.md` 追加了 3 个 Docker 环境恢复检查点，编号为 CP-086/087/088，与本会话同批 CP-086/087/088（S1 复核）**编号重复**，形成重复 HTML 锚点；`df7abca` 提交时这些未提交改动被随之暂存入库（该提交实际含台账 +423/−20，其中包含非本会话内容），属暂存范围偏差，如实登记。
+- 已做修正（不改正文实质）：把 3 个 Docker 检查点重编号为 **CP-095/096/097**（保持其文件内先后顺序），同步替换其内部引用（原“CP-086 已观察到”→CP-095、“延续 CP-086 环境恢复授权”→CP-095、“开工已有 CP-086 引起的…”→CP-095）；正文论断、命令输出、阻塞结论均未改动。
+- 影响：`ledger.md` 不再有重复锚点；S1 各 CP 编号保持原样（已推送、被 PR #18 引用，不回改）；PR #18 的 diff 中会同时出现两组检查点，属正常，不代表业务范围扩张。
+- 未做：未回滚 `df7abca`、未改写历史提交、未 reset/force push；如用户希望把这些 Docker 检查点从 PR #18 分离，需单独授权后用新提交处理。
+- 状态：记录完成，待本地提交并推送。
