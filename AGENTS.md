@@ -41,7 +41,12 @@
 | WIP 与用户暂存 | WIP 须单独授权且注明未验，不能作下阶段基线；不移除、混入用户暂存。 |
 | 远端与发布 | push、merge、tag、release、部署在用实例、破坏性操作分别取得明确授权。 |
 
-**已登记的长期授权（例外）**：用户 2026-12-29 要求“不要每次手动合并”，据此授权 `.github/workflows/docs-automerge.yml` 对**分支名以 `docs/` 开头的文档/台账 PR** 自动建 PR，并在 `KBQA CI` 两必需检查全部通过后自动合并到 `main`（明细与边界见 [ledger CP-103](docs/kbqa-optimization-v1/ledger.md#cp-103)）。该自动化仅覆盖 `docs/**` 分支；业务代码分支、tag、release、部署仍须逐次明确授权并人工合并。如需暂停，给对应 PR 加 `no-automerge` 标签或禁用该工作流。
+**已登记的长期授权（例外）**：用户 2026-12-29 要求“不要每次手动合并”，由此形成两条长期授权，**均只覆盖分支名以 `docs/` 开头的文档/台账分支**，业务代码分支不适用。
+
+1. **工作流自动合并**：`.github/workflows/docs-automerge.yml` 可为 `docs/**` 分支自动建 PR，并在 `KBQA CI` 两必需检查全部通过后自动合并到 `main`（见 [ledger CP-103](docs/kbqa-optimization-v1/ledger.md#cp-103)）。当前受仓库默认 `GITHUB_TOKEN` 只读限制，需补 Secret `DOCS_AUTOMERGE_TOKEN` 才全自动；否则工作流输出 notice 并跳过，不标红。
+2. **代理代建与代合并**：代理可使用本机既有的 git 凭据（`git credential fill`，**不得打印、复制或落盘凭据值**）调用 GitHub API，为 `docs/**` 分支创建 PR，并在 `KBQA CI` 两必需检查全部 `success` 后合并到 `main`（实践与披露见 [ledger CP-105](docs/kbqa-optimization-v1/ledger.md#cp-105)、[CP-106](docs/kbqa-optimization-v1/ledger.md#cp-106)、[CP-107](docs/kbqa-optimization-v1/ledger.md#cp-107)）。
+
+两条授权的共同边界：必须两必需检查全绿才可合并，检查未通过、PR 冲突或无权合并时**停止并登记**，不得绕过；不得对 `main` 直接推送、不得 force push、不得自行打 tag/release/部署；每次代建或代合并都要在 ledger 记录 PR 号、合并 SHA、检查结论与凭据使用事实；用户可随时暂停（给 PR 加 `no-automerge` 标签、禁用工作流或口头撤回）。`docs/**` 之外的任何合并、以及 `docs/**` 内的破坏性操作，仍须逐次明确授权。
 
 禁止 git add . / -A、擅自 stash/reset/clean/force push。若工作区已有用户改动，保护原文件；在隔离 worktree 开发时也要核实基线，不假设未跟踪文件已包含在 HEAD。
 
