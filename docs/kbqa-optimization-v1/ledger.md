@@ -2150,6 +2150,14 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 状态：READY_TO_COMMIT。待提交清单：`eval/{review-record.md,dataset-card.md,review-verdicts-s1.jsonl}`、`README.md`、本 CP。
 - 下一动作（按优先级）：(a) 是否补 2 条不可答题以恢复 AC-04 覆盖门槛（需再复核、会改题目总数）；(b) 是否随批复跑并重算 S1-C 指标；(c) push 分支→开 PR 需明确授权。
 
+<a id="cp-091"></a>
+## CP-091 结项批次本地提交核验
+
+- 真实提交：`76f3704`（父 `26d0bbd`，分支 `v1-s7-batch`）；**5 文件，+30/−11**（`review-record.md`、`dataset-card.md`、`review-verdicts-s1.jsonl`、`README.md`、台账）。
+- 门禁：纯文档 + 判定归档，无数据/代码变更，故未跑全量回归；`validate-dataset` errors 0、`git diff --cached --check` 退出 0、显式逐文件暂存、README 锚点 `CP-090` 可解析。
+- 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／release／deploy，无 LIVE 调用。
+- 状态：S1-AC-02 PASS、S1-AC-04 覆盖未达标；S1 数据与复核类验收不整体通过；S2–S7 判定不变，S8 未启动。
+
 <a id="cp-086"></a>
 ## CP-086 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
 
