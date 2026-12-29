@@ -2238,4 +2238,13 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 已做修正（不改正文实质）：把 3 个 Docker 检查点重编号为 **CP-095/096/097**（保持其文件内先后顺序），同步替换其内部引用（原“CP-086 已观察到”→CP-095、“延续 CP-086 环境恢复授权”→CP-095、“开工已有 CP-086 引起的…”→CP-095）；正文论断、命令输出、阻塞结论均未改动。
 - 影响：`ledger.md` 不再有重复锚点；S1 各 CP 编号保持原样（已推送、被 PR #18 引用，不回改）；PR #18 的 diff 中会同时出现两组检查点，属正常，不代表业务范围扩张。
 - 未做：未回滚 `df7abca`、未改写历史提交、未 reset/force push；如用户希望把这些 Docker 检查点从 PR #18 分离，需单独授权后用新提交处理。
-- 状态：记录完成，待本地提交并推送。
+- 状态：记录完成，已随 `e41ce4f` 推送。
+
+<a id="cp-099"></a>
+## CP-099 PR #18 检查结果与合并待授权
+
+- PR #18（head `v1-s7-batch` → base `main`，用户创建）：`1f579f0` 上 **KBQA CI #35** completed successfully（2m17s，事件 `opened`）；`e41ce4f` 上 **KBQA CI #36** completed successfully（2m13s，事件 `synchronize`）。两次运行均含 `Build & Test (JDK 21)` 与 `Required Regression Gate (security/version/cache/quality/dev)` 两个必需 job，故 PR 场景下两必需检查均为绿。
+- 核验方式与限制：本机无 `gh`，GitHub REST API 未认证调用触发 403 限流，故经页面只读抓取 actions 列表与 run 页确认状态；未使用任何令牌或凭据。
+- 提交范围：PR 现含 17 个提交、34 文件、+5731/−432；其中含 CP-098 登记的 Docker 检查点（另一会话产物），不属于本批业务范围。
+- **未 merge**：合并需用户明确授权并点击；main 受保护，需两必需检查通过（当前已满足）。未打 tag、未 release、未部署。
+- 状态：等待用户决定是否合并 PR #18。合并后另写检查点记录实际 merge SHA 与合并后 main 的 CI 结果；本次台账提交会再触发一次 CI 运行，其结果由下一检查点补记（不为追绿反复提交）。
