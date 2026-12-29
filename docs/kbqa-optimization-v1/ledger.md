@@ -2284,4 +2284,21 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - main 侧 CI：**KBQA CI #38**（`8003825`，2m13s）与 **KBQA CI #41**（`ab439e3`，2m15s）均 **completed successfully**；两必需检查照常运行。
 - 本地同步：`git pull --ff-only` 将本地 `v1-s7-batch` 快进到 `3f055ec`（与 origin 一致，工作区干净）。本 CP 为本地提交，**未推送**——再推送就又需要一次 PR，故留作下一批一起入库。
 - 验收状态（合并与 CI 通过都不改变判定）：S1-AC-02 PASS；S1-AC-04 覆盖未达标（`no-answer` 13 < 15，不补题）；S4-AC-05 用户决定不执行 → S4 不通过；S7-AC-06 无法达成；**S8 不启动**；S0/S2/S3/S5/S6 通过；S3-C 消融与 S4 质量指标仍为修订前数字。
-- 分支：`v1-s7-batch` 与 main 同点（0 领先，加本 CP 后领先 1）。是否删除远端分支、是否为本 CP 单开 PR，待用户决定。
+- 分支：`v1-s7-batch` 与 main 同点（0 领先，加本 CP 后领先 1）。用户随后决定：推送本 CP 开 PR #20，并删除远端 `v1-s7-batch`。
+- 执行结果：新建分支 `docs/cp-102`（含本 CP）并推送；`git push origin --delete v1-s7-batch` 成功（其内容早已并入 main，无提交丢失）；本地 `v1-s7-batch` 保留在 `4e5407f`、上游标记 gone。
+
+<a id="cp-103"></a>
+## CP-103 docs/** 分支自动建 PR 与自动合并（用户长期授权）
+
+- 授权：用户 2026-12-29“改一下，不要我每次手动合并才行”，并在选项中确认「自动建 PR + 检查通过后自动合并（**仅 docs/台账类**）」＋「workflow_run 触发（不依赖仓库设置）」。
+- 交付：新增 `.github/workflows/docs-automerge.yml`
+  - `on: push` 到 `docs/**` → 若该分支尚无指向 main 的开放 PR，则 `gh pr create` 自动建 PR；
+  - `on: workflow_run`（`KBQA CI` 完成且结论 success 且事件为 pull_request）→ 校验 head 分支以 `docs/` 开头、PR 头 SHA 与运行 SHA 一致、`statusCheckRollup` 无失败项，然后 `gh pr merge --merge`；
+  - 保护：非 `docs/**` 分支直接跳过（业务代码仍需人工合并）；带 `no-automerge` 标签的 PR 跳过；任一检查非成功则不合并。
+- 同批登记 AGENTS：在 Git 门禁“远端与发布”后写入长期授权例外（仅 `docs/**`，tag/release/部署仍需逐次授权）。
+- **已知限制（必须如实登记）**：GitHub 会抑制由 `GITHUB_TOKEN` 触发的事件。因此
+  1. 用默认 `github.token` 建出的 PR **不会触发** `KBQA CI`（pull_request 事件被抑制），规则集要求的必需检查缺失 → 自动合并不成立；
+  2. 用默认令牌合并产生的 main 推送**不会触发** main 上的 CI。
+  解决方式：在仓库 Secrets 增加细粒度 PAT `DOCS_AUTOMERGE_TOKEN`（contents/pull-requests 读写）。工作流已写成 `secrets.DOCS_AUTOMERGE_TOKEN || github.token`，配置后全链路可用；未配置时退化为“可能建出 PR 但等不到检查、不自动合并”，不会误合并。
+- 生效前提：本工作流本身要先进 main，因此 PR #20 仍需用户点一次创建与合并——这是**最后一次**手动点。
+- 验收状态不变：S1-AC-04 未达标、S4-AC-05 未执行、S7-AC-06 无法达成、S8 不启动。
