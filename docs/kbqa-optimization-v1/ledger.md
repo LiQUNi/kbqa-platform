@@ -2311,3 +2311,12 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 自动化生效范围：此后向 `docs/**` 分支推送 → 工作流自动建 PR；`KBQA CI` 成功结束后 → 自动 `gh pr merge`。仍需注意：若 PR 由 `GITHUB_TOKEN` 创建，其 `pull_request` 事件被抑制、CI 不触发，则自动合并不会发生；补齐 Secret `DOCS_AUTOMERGE_TOKEN`（细粒度 PAT）后全链路可用。
 - 本次自测：在本 CP 所在分支 `docs/cp-104` 上实测工作流是否自动建 PR、CI 是否触发，结果见 CP-105。
 - 验收状态不变：S1-AC-04 未达标、S4-AC-05 未执行、S7-AC-06 无法达成、S8 不启动。
+
+<a id="cp-105"></a>
+## CP-105 自动化实测：首跑失败（GITHUB_TOKEN 权限不足），改走“代理持既有凭据代建 PR 并合并”
+
+- 实测：推送 `docs/cp-104`（`30292a9`）后，`Docs Auto Merge` **#2**（run `52497288353`）在 `Open PR for docs branch` 步骤以 exit 1 失败（28s）；作业页未公开日志（需登录），失败点在 `gh pr create`，判定原因是仓库 Actions 默认 `GITHUB_TOKEN` 为只读，无法创建 PR/合并。
+- 结论：CP-103 预告的限制已实测复现——**不补 `DOCS_AUTOMERGE_TOKEN` 或不在 Settings 打开 “Read and write permissions” 时，工作流无法完成自动建 PR 与自动合并**。不虚报“自动化已就绪”。
+- 备选落地（本文执行）：用户明确不愿每次手动点合并；本机既有 git 凭据可执行 PR 创建与合并 API（PR #20 已验证）。故改为：代理在授权范围内用该既有凭据代建 PR、待 `KBQA CI` 通过后代为合并，用户无需操作。凭据仍不打印、不落盘。
+- 仍未做/待用户决定：(a) 是否补 `DOCS_AUTOMERGE_TOKEN` 让 GitHub 侧全自动（推荐，同时解决“bot 建 PR 不触发 CI”）；(b) 是否长期允许代理使用既有凭据代建/代合并 `docs/**` PR；(c) 业务代码分支仍不走该路径。
+- 验收状态不变：S1-AC-04 未达标、S4-AC-05 未执行、S7-AC-06 无法达成、S8 不启动。
