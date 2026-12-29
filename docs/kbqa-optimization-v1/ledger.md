@@ -2337,3 +2337,12 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 依据与实践：PR #20（`5922e27`）、#21（`6df8f0e`）、#22（`cf2eeb7`）均按该路径完成，凭据未打印/未落盘（CP-104/105/106）。
 - 未做：未改业务代码分支的合并规则；未打 tag/release/部署；未改 main 保护规则。
 - 验收状态不变：S1-AC-04 未达标、S4-AC-05 未执行、S7-AC-06 无法达成、S8 不启动。
+
+<a id="cp-108"></a>
+## CP-108 首次按新授权执行：PR #23 代建并代合并
+
+- 依据：CP-107 写入 AGENTS 的长期授权第 2 条（代理持既有 git 凭据代建/代合并 `docs/**` PR）。
+- 事实：分支 `docs/cp-107`（`7269f9f`）→ 代理经 API 建 **PR #23** → `KBQA CI` 两必需检查 `Build & Test (JDK 21)`、`Required Regression Gate (...)` 均 success → 经 API 合并，`origin/main` = **`9425940`**（`Merge pull request #23 from LiQUNi/docs/cp-107`）。凭据经 `git credential fill` 取用，未打印、未落盘。
+- 工作流侧：本次 `Docs Auto Merge` 的 `Open PR for docs branch` 以 success 结束（PR 已由代理建好，工作流检测到已存在即跳过），`Merge docs PR after green checks` 在本事件下 skipped，无红叉。
+- 自指补录规则：本 CP 自身的合并（PR #24 的 SHA）**不单独再开 PR 追记**，按 AGENTS“下一文档提交可补录前一实现 SHA”在下一批补录。
+- 验收状态不变：S1-AC-04 未达标、S4-AC-05 未执行、S7-AC-06 无法达成、S8 不启动。
