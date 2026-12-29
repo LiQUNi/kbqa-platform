@@ -2191,6 +2191,15 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／release／deploy，无 LIVE 调用、无在用库/容器操作。
 - 状态：S1-AC-02 PASS、S1-AC-04 覆盖未达标（不补题）、S1-AC-06 证据已按新数据刷新；S3-C/S4 指标仍为修订前数字；S2–S7 判定不变，S8 未启动。
 
+<a id="cp-094"></a>
+## CP-094 远端交付：push `v1-s7-batch` 并开 PR（S3/S4 不重跑）
+
+- 授权原话：用户 2026-12-29“先 push 开 PR，S3 和 S4 暂时不重跑”。范围：push 当前分支并创建指向 `main` 的 PR；**不**触发 S3-C 消融/S4 质量的随修订重跑，不 merge、不打 tag、不部署。
+- 开工现场：分支 `v1-s7-batch`，HEAD `68de3c8`，工作区干净（0 项改动）；`origin/main` 之上领先 **14 个提交**（`abb818f` 起）。远端 `origin` = `https://github.com/LiQUNi/kbqa-platform.git`；本机无 `gh` CLI，PR 只能经 push 回显的 compare 链接创建（或由用户点“Create pull request”）。
+- 提交内容摘要（本分支累计）：S1 四类复核修复（70 条）、第 2/3 轮修订（10+2 条）、用户确认与 AC-02 结项、S1-C 基线按修订数据重算；数据侧 179 条用例、77 证据、188 qrels、`no-answer` 13。
+- 门禁（推送前最后一次实测）：全量回归 475/0/0/19 BUILD SUCCESS；`validate-dataset` errors 0；CI 必选门禁 PASS；S3-C 消融 8 文件与 S4 `answer-quality-*` 2 文件保持 HEAD（未重跑，按要求）。
+- 已知验收状态（PR 描述须如实引用，不得写成全绿）：S1-AC-02 PASS（含“非第三方独立复核”口径限制）、S1-AC-04 覆盖行未达标（`no-answer` 13 < 15，用户决定不补题）、S1-AC-06 证据已刷新、S3-C/S4 指标为修订前数字。
+
 <a id="cp-086"></a>
 ## CP-086 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
 
