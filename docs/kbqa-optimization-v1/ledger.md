@@ -2183,6 +2183,14 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 状态：READY_TO_COMMIT。待提交清单：`eval/baseline-s1-metrics-{dev,holdout}.jsonl`、`eval/baseline-s1-metrics-{manifest.json,report.md}`、`eval/{dataset-card.md,review-record.md}`、`stages/s3-retrieval/design/retrieval-pipeline-v2.md`、`README.md`、本 CP。
 - 下一动作：push 分支→开 PR 需明确授权；S3-C 消融/S4 质量是否随修订重跑另需授权（会改变 G1/G3 数值与阈值判断）。
 
+<a id="cp-093"></a>
+## CP-093 S1-H 本地提交核验
+
+- 真实提交：`5155a1c`（父 `ed1d91d`，分支 `v1-s7-batch`）；**9 文件，+233/−208**（基线 4 个指标产物、数据卡、复核记录、S3 设计稿基线引用、README、台账）。
+- 门禁：显式逐文件暂存、`--name-only` 与清单一致、`--check` 退出 0；全量回归 475/0/0/19 BUILD SUCCESS；`validate-dataset` errors 0；回归同时改写的 S3-C 消融 8 文件与 S4 `answer-quality-*` 2 文件已 restore 并登记“未随批重跑”。
+- 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／release／deploy，无 LIVE 调用、无在用库/容器操作。
+- 状态：S1-AC-02 PASS、S1-AC-04 覆盖未达标（不补题）、S1-AC-06 证据已按新数据刷新；S3-C/S4 指标仍为修订前数字；S2–S7 判定不变，S8 未启动。
+
 <a id="cp-086"></a>
 ## CP-086 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
 
