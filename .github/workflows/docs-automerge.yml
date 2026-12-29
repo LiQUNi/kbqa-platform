@@ -49,7 +49,11 @@ jobs:
             --base main \
             --head "$HEAD_REF" \
             --title "docs: $HEAD_REF 文档与台账批次（自动创建）" \
-            --body "本 PR 由 .github/workflows/docs-automerge.yml 自动创建。KBQA CI 的两个必需检查通过后会自动合并到 main。仅适用于 docs/** 文档/台账分支，业务代码改动不适用。"
+            --body "本 PR 由 .github/workflows/docs-automerge.yml 自动创建。KBQA CI 的两个必需检查通过后会自动合并到 main。仅适用于 docs/** 文档/台账分支，业务代码改动不适用。" \
+          || {
+            echo "::notice::未能创建 PR：默认 GITHUB_TOKEN 通常为只读。请配置 Secret DOCS_AUTOMERGE_TOKEN（细粒度 PAT，Contents/Pull requests 读写）后重试；本次跳过，不视为失败。"
+            exit 0
+          }
 
   auto-merge:
     name: Merge docs PR after green checks
@@ -86,5 +90,9 @@ jobs:
             echo "PR #$pr 仍有未通过的检查（$checks 项），不合并"
             exit 0
           fi
-          gh pr merge "$pr" --merge
+          gh pr merge "$pr" --merge \
+          || {
+            echo "::notice::PR #$pr 自动合并未成功：通常为默认 GITHUB_TOKEN 只读。请配置 Secret DOCS_AUTOMERGE_TOKEN 或调整 Workflow permissions；本次跳过，不视为失败。"
+            exit 0
+          }
           echo "已合并 PR #$pr（$HEAD_BRANCH @ $HEAD_SHA）"
