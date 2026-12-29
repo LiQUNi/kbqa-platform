@@ -41,6 +41,8 @@
 | WIP 与用户暂存 | WIP 须单独授权且注明未验，不能作下阶段基线；不移除、混入用户暂存。 |
 | 远端与发布 | push、merge、tag、release、部署在用实例、破坏性操作分别取得明确授权。 |
 
+**已登记的长期授权（例外）**：用户 2026-12-29 要求“不要每次手动合并”，据此授权 `.github/workflows/docs-automerge.yml` 对**分支名以 `docs/` 开头的文档/台账 PR** 自动建 PR，并在 `KBQA CI` 两必需检查全部通过后自动合并到 `main`（明细与边界见 [ledger CP-103](docs/kbqa-optimization-v1/ledger.md#cp-103)）。该自动化仅覆盖 `docs/**` 分支；业务代码分支、tag、release、部署仍须逐次明确授权并人工合并。如需暂停，给对应 PR 加 `no-automerge` 标签或禁用该工作流。
+
 禁止 git add . / -A、擅自 stash/reset/clean/force push。若工作区已有用户改动，保护原文件；在隔离 worktree 开发时也要核实基线，不假设未跟踪文件已包含在 HEAD。
 
 ## 验证、阻塞及接续

@@ -1,0 +1,90 @@
+name: Docs Auto Merge
+
+# 用途：docs/** 文档/台账分支的 PR 自动创建与自动合并。
+# 授权来源：用户 2026-12-29 明确要求“不要每次手动合并”，范围仅限 docs/** 分支，
+# 见 docs/kbqa-optimization-v1/ledger.md#cp-103。业务代码分支不在自动化范围内。
+
+on:
+  push:
+    branches:
+      - 'docs/**'
+  workflow_run:
+    workflows:
+      - 'KBQA CI'
+    types:
+      - completed
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: docs-automerge-${{ github.event.workflow_run.head_branch || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  open-pr:
+    name: Open PR for docs branch
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create pull request when absent
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_AUTOMERGE_TOKEN || github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          case "$HEAD_REF" in
+            docs/*) ;;
+            *) echo "skip: $HEAD_REF 不是 docs/** 分支"; exit 0 ;;
+          esac
+          count=$(gh pr list --head "$HEAD_REF" --base main --state open --json number --jq 'length')
+          if [ "$count" -gt 0 ]; then
+            echo "已存在指向 main 的开放 PR，跳过创建"
+            exit 0
+          fi
+          gh pr create \
+            --base main \
+            --head "$HEAD_REF" \
+            --title "docs: $HEAD_REF 文档与台账批次（自动创建）" \
+            --body "本 PR 由 .github/workflows/docs-automerge.yml 自动创建。KBQA CI 的两个必需检查通过后会自动合并到 main。仅适用于 docs/** 文档/台账分支，业务代码改动不适用。"
+
+  auto-merge:
+    name: Merge docs PR after green checks
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Merge the docs pull request
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_AUTOMERGE_TOKEN || github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          case "$HEAD_BRANCH" in
+            docs/*) ;;
+            *) echo "skip: $HEAD_BRANCH 不是 docs/** 分支，需人工合并"; exit 0 ;;
+          esac
+          pr=$(gh pr list --head "$HEAD_BRANCH" --base main --state open \
+                 --json number,headRefOid,labels \
+                 --jq ".[] | select(.headRefOid==\"$HEAD_SHA\") | select(([.labels[].name] | index(\"no-automerge\")) | not) | .number" \
+               | head -n 1)
+          if [ -z "$pr" ]; then
+            echo "没有与 $HEAD_SHA 匹配的开放 PR（可能已合并或标记 no-automerge），跳过"
+            exit 0
+          fi
+          checks=$(gh pr view "$pr" --json statusCheckRollup \
+                     --jq '[.statusCheckRollup[] | select(.conclusion != "SUCCESS" and .conclusion != "NEUTRAL" and .conclusion != "SKIPPED")] | length')
+          if [ "$checks" != "0" ]; then
+            echo "PR #$pr 仍有未通过的检查（$checks 项），不合并"
+            exit 0
+          fi
+          gh pr merge "$pr" --merge
+          echo "已合并 PR #$pr（$HEAD_BRANCH @ $HEAD_SHA）"
