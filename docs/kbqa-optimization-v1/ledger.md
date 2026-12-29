@@ -2090,3 +2090,45 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 门禁：显式逐文件 `git add`（未用 `-A`/`.`），`--name-only` 与清单一致；全量回归 475/0/0/19、`validate-dataset` 0 错误、CI 门禁 PASS 均对应已测差异 sha256 `0a264e77a8b3157cb72aeb0229f5a477bb45fbc634188bb5ef23bac673bddf28`；回归副作用 14 个指标文件已 restore。
 - 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／deploy，无 LIVE 调用、无在用库/容器操作。
 - 状态：批次完成。S1-AC-02 待第 3 轮复判（10 条），S1-AC-04 覆盖行未达标（no-answer 13）不变；S2–S7 与“不进入 S8”结论不变。
+
+<a id="cp-086"></a>
+## CP-086 S1-F 第 3 轮复判材料入库（AI 建议，非用户签署）与再修订 2 条
+
+- 输入：用户 2026-12-29 上传 `review-worksheet-s1-round3-reviewed.md`（第 3 轮 10 条）。**该文件第 10 行自述“用户委托 AI 对本工作单进行的第三轮复判建议，非用户本人签署……请用户确认后再回写正式台账”**，与本项目“人工复核只能由用户本人完成”的口径冲突。
+- 登记口径（不提高、不冒充）：判定归档为 [review-worksheet-s1-round3-results.md](eval/review-worksheet-s1-round3-results.md)（逐字保留原文＋来源/差异说明头）；`review-verdicts-s1.jsonl` 追加 `round=3` 10 行，`reviewer=AI 复判建议（待用户确认）`（现共 266 行）。其中 8 条“通过”只作建议登记，**在用户确认前不计为复判通过**，S1-AC-02 仍不记 PASS。
+- 统计：通过 8 / 修改 2（trav-007、htl-015）/ 拒绝 0。
+- 再修订 2 条（`annotationRevision`→4，`revisionNote` 记第 3 轮建议）：
+  - trav-007：移除 `multi-hop`（题干已含旧版前提，`ev-refund-004` 单条即可答现行费率），第 3 条参考事实补“订单金额 10%”的计费基数。
+  - htl-015：题干改“酒店规则单独规定的团体预订取消专属违约金比例是多少？”；`expectedRefusalReason` 由 `not-in-corpus` 改为 `missing-field`；补全语料缺失核查（V1.2 第 2 节表格行 13–20 只按取消时间分档、未区分团体，第 3–6 节无团体专属比例）。
+- 连带：`multi-hop` 15→14（仍 ≥10）；题目数、可答/不可答（166/13）、证据 77、qrels 188、其余标签不变；`split-manifest` dev hash 第三次更新（holdout 未变），三段历史 hash 与原因同节保留。
+- 验证（已测差异 sha256 `c7b14585e045c7a5386703c96a51e012ddd9eb85eb78442b0b8a6620c3d21860`，覆盖 `data`、`eval`、`src/test`）：`validate-dataset` **errors 0**、self-test 24 fixture 全过；全量回归 **475 / 0 / 0 / 19，BUILD SUCCESS**；CI 门禁 `RESULT=PASS`；14 个指标副作用文件已 restore。
+- 交付：第 4 轮复判单 [review-worksheet-s1-round4.md](eval/review-worksheet-s1-round4.md)（仅 2 条）。
+- 状态：READY_TO_COMMIT。待提交清单：`data/eval/{dev.jsonl,split-manifest.json}`、`eval/{dataset-card.md,review-record.md,review-verdicts-s1.jsonl,review-worksheet-s1-round3-results.md,review-worksheet-s1-round4.md}`、`README.md`、本 CP。
+- 下一动作：(a) 用户确认第 3 轮 8 条“通过”建议是否成立；(b) 复判第 4 轮 2 条；(c) no-answer 仍 13、AC-04 覆盖未达标，是否补题仍待用户决定。
+
+<a id="cp-086"></a>
+## CP-086 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
+
+- 用户授权（2026-12-29）：授权检查并重建 KBQA 项目所需 Docker 容器，要求存储于 `D:\appdata\Docker`，保留可能仍存在的数据；不包含业务开发、删除数据卷、付费模型调用或 Git 提交。此为环境恢复，不启动新的实施批次。
+- 实际仓库 `D:\project\ai-agent`，分支 `v1-s7-batch`，HEAD `95d9d08faabc56efca60a49babe07687f4dc2838`；开工暂存、未暂存、未跟踪均为空。仅允许本检查点与入口引用更新，业务源码及 Compose 未改。
+- 只读核查：`docker context show` 返回 `desktop-linux`；`docker version` 可读客户端 29.8.2，但 Engine 命名管道连接被拒绝；`docker info`、`docker ps -a`、`docker volume ls`、`docker network ls` 同样报 `permission denied`。镜像、卷、网络、容器及数据归属未能核实，不能判定原数据已丢失或可恢复。
+- 文件系统确认 `D:\appdata\Docker\DockerDesktopWSL\disk\docker_data.vhdx` 存在（1643118592 字节），同时存在 `main\ext4.vhdx`；仅证实文件存在，不代表活动 Engine 已采用该磁盘或旧数据完整。未移动、删除或修改虚拟磁盘。
+- `docker-compose.yml` 声明 `kbqa-mysql`、`kbqa-qdrant`、`kbqa-redis`、`kbqa-app` 四个服务及三个命名卷；由于未核实实例及卷归属，未运行 Compose，没有创建任何容器、卷或网络，未读取 `.env` 值、未执行应用测试或模型调用。无提交、无远端操作。
+- 恢复条件：用户在本机可访问 Docker Engine 的 PowerShell 中核查 Docker Desktop 磁盘映像位置、容器/镜像/卷/网络清单；确认卷归属、端口与数据保留方案后，先恢复依赖服务并检查健康；应用启动单独确认不触发未授权外部调用。恢复前不将环境记为通过。
+- 停点现场：仅本台账与 `docs/kbqa-optimization-v1/README.md` 引用修改，未暂存、未提交；其他文件无用户改动。现有 S1 第 3 轮复判及 S1-AC-04 未达标状态不变，S2–S7 与“不进入 S8”结论不变。下一动作：解决 Docker Engine 访问阻塞并核实残留资源，之后接续 CP-085 的业务待办。
+
+<a id="cp-087"></a>
+## CP-087 用户侧确认当前 Docker 实例为空；代理仍 BLOCKED
+
+- 延续 CP-086 环境恢复授权，用户提供本机 PowerShell 输出：`docker info` 的客户端/服务端均为 29.8.2，context `desktop-linux`，Docker Root Dir `/var/lib/docker`（Linux 侧路径），容器 0、镜像 0；`docker ps -a`、`docker volume ls`、`docker images` 为空。`docker network ls` 未提供结果。证据来自用户粘贴，不是代理实测；当前 Engine 无可见旧卷，不能外推旧磁盘或备份中不存在数据。
+- 代理复试 `docker info`、`docker network ls` 仍返回命名管道 `permission denied`，无法执行恢复。用户尚未提供 Docker Desktop 活动磁盘位置确认；未创建容器、卷、网络，未下载镜像或运行应用；未读取 `.env` 值。Compose 固定容器名、三个命名卷及端口映射未改。
+- 现场：`v1-s7-batch` / `95d9d08faabc56efca60a49babe07687f4dc2838`；开工已有 CP-086 引起的台账、README 两处未暂存改动，无暂存或未跟踪；本次仅追加本 CP 并更新入口。未提交。无应用测试或 LIVE 调用。
+- 下一动作：先由用户确认活动磁盘在 `D:\appdata\Docker`、无需恢复旧磁盘/备份中的历史数据、核查网络和端口；在用户正常可访问 Engine 的 PowerShell 中仅启动三个依赖服务，核查卷、容器及健康；可构建并创建停止状态的应用容器，应用启动须确认不会触发未授权外部调用。收到实际输出再核验，不将空卷初始化等同于历史数据恢复。原业务待办沿用 CP-085。
+
+<a id="cp-088"></a>
+## CP-088 用户侧重建三个依赖容器：部分验证完成，应用待建
+
+- 用户明确纠正目标存储目录为 `D:\appdata\Docker\DockerDesktopWSL`（CP-086 已观察到其中 `disk\docker_data.vhdx`），不是其上一级目录；不迁移或复制磁盘，不新增宿主机绑定目录。
+- 用户侧 `docker compose ps -a` 输出：`kbqa-mysql`（8.4）与 `kbqa-redis`（7-alpine）均 Up、healthy，端口 `127.0.0.1:13306`、`127.0.0.1:6380`；`kbqa-qdrant`（latest）Up，端口 `127.0.0.1:6333-6334`，Compose 未配置健康检查，尚待 HTTP 验证。`docker volume ls` 显示 `ai-agent_kbqa_mysql_data`、`ai-agent_kbqa_qdrant_data`、`ai-agent_kbqa_redis_data` 三个 local 命名卷。只依据用户终端输出，未验证历史数据恢复、实际磁盘映射或数据内容。
+- 代理再次连接 Engine 仍 `permission denied`；核对启动源码和本机 Spring AI 1.0.0 JAR（与 pom 版本一致）：`VectorStoreConfig` 的 Qdrant 模式注册知识库及独立语义缓存向量库，后者强制初始化 schema；`QdrantVectorStore.afterPropertiesSet` 在 collection 缺失时调用 `EmbeddingModel.dimensions()`，维数未知时 `AbstractEmbeddingModel` 可触发 `embed` 外部调用。故不直接启动应用或声称无付费风险；新建 DB 也会进行 schema 与默认配置初始化。未读 `.env` 值、未执行模型调用。
+- 现场：`v1-s7-batch` / `95d9d08faabc56efca60a49babe07687f4dc2838`；仅台账、README 未暂存，继续追加 CP 与入口，未提交；无业务代码或 Compose 修改、无远端操作。下一动作：用户本机验证 Qdrant HTTP 服务，若需要完整 Docker 应用环境则构建并创建停止状态的 `kbqa-app`，应用启动及可能的外部 embedding 调用需另行确认。原业务待办沿用 CP-085。
