@@ -35,7 +35,7 @@
 
 ### 1.3 质量/延迟/成本预算与收益门（实验前冻结）
 
-基线（S1 同协议，legacy 固定窗口 + memory 词法 dense，见 `eval/baseline-s1-metrics-report.md`）：Dev Recall@5 0.9959、MRR@5 0.9424、nDCG@5 0.9347、P95 8ms；Holdout nDCG@5 0.8828。
+基线（S1 同协议，legacy 固定窗口 + memory 词法 dense，见 `eval/baseline-s1-metrics-report.md`；**2026-12-29 按 S1 复核修订后的数据重跑**）：Dev Recall@5 0.9760、MRR@5 0.9240、nDCG@5 0.9058、P95 9ms；Holdout Recall@5 1.0000、nDCG@5 0.8869。（修订前值：Dev Recall@5 0.9959、nDCG@5 0.9347、P95 8ms；Holdout nDCG@5 0.8828。本文件下方引用的消融数字仍来自修订前数据，S3-C 未随该修订重跑。）
 
 采用门（全部满足才允许把该增强设为默认；任何一条不满足 = 不采用，并在报告保留负结果）：
 

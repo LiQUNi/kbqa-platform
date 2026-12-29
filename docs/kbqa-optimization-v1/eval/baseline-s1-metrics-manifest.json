@@ -1,5 +1,5 @@
 {
-  "generatedAt" : "2026-12-27T11:49:53.731995Z",
+  "generatedAt" : "2026-12-29T05:33:13.814203500Z",
   "protocolVersion" : "s1-metrics-v1",
   "datasetVersion" : "s1.0",
   "k" : 5,
@@ -28,12 +28,12 @@
     }, {
       "docKey" : "travel-ota/customer-service-escalation",
       "path" : "docs/demo-data/travel-ota/customer-service-escalation.md",
-      "sha256" : "f50bc8f1e0e652c816d7e94ecb3e49ef5f77210262c7aa3f2567174f11fcc807",
+      "sha256" : "ff7da045984fa21a7d8b9ed57536f054985d3975bea889bdf5f94436b29db749",
       "activeVersionChunkCount" : 2
     }, {
       "docKey" : "travel-ota/regulatory-baseline",
       "path" : "docs/demo-data/travel-ota/regulatory-baseline.md",
-      "sha256" : "1bc46e2a00c25a229a80e12286015873b8f17dc9ec46957787192149aa1e0103",
+      "sha256" : "4da88765ba4df9478abe454e4aa343a87db60392bf06514661bdf7f44806cd74",
       "activeVersionChunkCount" : 4
     }, {
       "docKey" : "ops/ticket-change-and-name-correction",
@@ -118,7 +118,7 @@
     "documents" : [ {
       "docKey" : "employee-handbook",
       "path" : "docs/demo-data/employee-handbook.md",
-      "sha256" : "6ae934675a36b44cfefe3505e43fdb2df74648b34498f047ae9703ee90e9d3b8",
+      "sha256" : "daed49baecc9b4d9d54d82500e5204c41ffc4ae011a7d666374cdf89dc1582e5",
       "activeVersionChunkCount" : 3
     } ]
   } ],
@@ -127,23 +127,23 @@
     "holdout" : 46
   },
   "dataFiles" : {
-    "eval/qrels.jsonl" : "922d9637d9f83b7a9bc60bb8c9c6909e603ca6c73abe8537727f5e98550c6892",
+    "eval/holdout.jsonl" : "603bc5b167b96a1b2cbc26ead5e5adf236dd341614c8a8e1b2a709074da0ac6f",
+    "eval/split-manifest.json" : "3c95cdeda036251c829e5e54b7461e996f719f5ef6a5e90579922944586b0dec",
+    "eval/dev.jsonl" : "43584f47c6f1accff0451e471f0094d1b6306fbb59597033cda0622361e4f991",
+    "corpus-manifest.json" : "3dd1135691cf1be667aefca0c5546264067018f7e20eeba5a74777c67818d8be",
+    "eval/evidence.jsonl" : "6edc4a5edbe5b1f1174b696d5b5a0d02cc480f7e8a933020e17eafa829d0bf60",
     "eval/protocol.json" : "275755f0dac5bcc249f87e330f2eab3b0c17bc4b334e3c56e381b70c159e9023",
-    "eval/evidence.jsonl" : "4f8ae95a1b0cc087950d2283bded66299883d7c6904b14f636e7c6cbbcf772f8",
-    "corpus-manifest.json" : "aa9c6782172ae1d4634576ad8f69781a44f16b2be3f7acdb2f6f8efbb5d6fb5b",
-    "eval/dev.jsonl" : "30b657b56465ed984b2657ed15aa86b448dd4fe2c82e402ae7579e33c6640c43",
-    "eval/split-manifest.json" : "1a3135a1cde1c2e85cc59eb1f477d2dcaa42b9b99c9ff61d25988dd85b249f3a",
-    "eval/holdout.jsonl" : "acc307b7a526125388f7f0ccf408921d6ac03db3337a13761c71acaa62e6fd55"
+    "eval/qrels.jsonl" : "eca4461a61fcc07d48073bb9841e6571fd596a22505e2e5d9f3c7db849148def"
   },
   "codeFiles" : {
     "src/main/java/com/kbqa/eval/RetrievalMetrics.java" : "39b4b0e78d20d9017f0104b16d1876e3853eea65645303f9975b198186b822af",
     "src/main/java/com/kbqa/eval/ProtocolCase.java" : "c0280ffe30d3579a1861a1a4e75954a7a8622d1431a929ec982b6f16a1302989",
     "src/main/java/com/kbqa/eval/ProtocolEvidence.java" : "86b4abf3c189789f7c71f87662128f29c82d147cce3c553c852606b7a43866f5",
     "src/main/java/com/kbqa/eval/ProtocolDataset.java" : "f9d3330b3c275614e55d8d809085eb8cc715117bed3efac178263ec11f6386f3",
-    "src/main/java/com/kbqa/eval/ChunkEvidenceMatcher.java" : "6b3cf86bcac4c0668d464b022df928b62e1ad54aa478e9966c8eaa1299c22c0d",
-    "src/main/java/com/kbqa/eval/ProtocolEvalRunner.java" : "685e039aea4971c436ca3015661d584900e2bc60c9e135951a070b16674d3203",
-    "src/main/java/com/kbqa/kb/KnowledgeBaseService.java" : "0c1a7583740f3f48f650fc16ff1286faeccd7d00d359f783b7d4c3225e1e248a",
-    "src/main/java/com/kbqa/config/VectorStoreConfig.java" : "fe21b09012a015ec6c55ae00b7d27afeec46008cbe91d183b8ea01eafb12f986"
+    "src/main/java/com/kbqa/eval/ChunkEvidenceMatcher.java" : "4db9fe0781571fcbfc22d3773dc89f577165a4b6ef666c7806e93cdd574f8213",
+    "src/main/java/com/kbqa/eval/ProtocolEvalRunner.java" : "9e9f01ccac0fd287cce88662b83ea9b42635892f676bf26370fcbabef8a4d4a9",
+    "src/main/java/com/kbqa/kb/KnowledgeBaseService.java" : "743756dc6382202c6dbfc069b9ead40581ceb218a59ee0279e8d45a41c8bd704",
+    "src/main/java/com/kbqa/config/VectorStoreConfig.java" : "b6b781248b0e969b248445416def1bffa2eed5bc3094d9bd52b9685d70384a75"
   },
   "externalCalls" : 0,
   "costMicros" : 0

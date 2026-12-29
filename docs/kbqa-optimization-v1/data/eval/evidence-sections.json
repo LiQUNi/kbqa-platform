@@ -14,6 +14,10 @@
     { "evidenceId": "ev-release-003", "docKey": "release-manual-v2/release-manual", "heading": "## 3. 发布过程", "factSummary": "灰度 2% 观察 15 分钟、20% 观察 20 分钟；错误率 3 分钟超 0.5% 或 P95 超 1.5 秒即暂停" },
     { "evidenceId": "ev-release-004", "docKey": "release-manual-v2/release-manual", "heading": "## 4. 回滚规则", "factSummary": "P0 故障 5 分钟内启动回滚决策、15 分钟内完成回滚；补偿脚本需预生产验证" },
     { "evidenceId": "ev-release-005", "docKey": "release-manual-v2/release-manual", "heading": "## 5. 备份策略", "factSummary": "每天 03:00 全量备份、保留 45 天；每周日恢复演练由数据库与安全负责人共同确认" },
+    { "evidenceId": "ev-release-006", "docKey": "release-manual-v1/release-manual", "heading": "## 1. 发布窗口", "factSummary": "1.0 版：周二/周四 20:00–23:00 发布；每周五 16:00 后进入变更冻结期；紧急修复由研发与运维负责人共同批准" },
+    { "evidenceId": "ev-release-007", "docKey": "release-manual-v1/release-manual", "heading": "## 3. 发布过程", "factSummary": "1.0 版灰度：第一批不超过 5% 观察 10 分钟、第二批 20% 观察 15 分钟；错误率 3 分钟超 1% 或 P95 超 2 秒即暂停" },
+    { "evidenceId": "ev-release-008", "docKey": "release-manual-v1/release-manual", "heading": "## 4. 回滚规则", "factSummary": "1.0 版：P0 故障 10 分钟内完成应用回滚或流量切换；无法直接回滚须准备补偿脚本" },
+    { "evidenceId": "ev-release-009", "docKey": "release-manual-v1/release-manual", "heading": "## 5. 备份策略", "factSummary": "1.0 版：每天 02:00 全量备份、保留 30 天；每周日恢复演练结果由数据库负责人签字" },
 
     { "evidenceId": "ev-handbook-001", "docKey": "employee-handbook", "heading": "## 1. 账号与权限", "factSummary": "最小权限；权限默认 90 天、到期前 7 天提醒、转岗 3 个工作日内回收、离职当天全部回收" },
     { "evidenceId": "ev-handbook-002", "docKey": "employee-handbook", "heading": "## 2. 数据分级", "factSummary": "公开/内部/机密三级；机密数据禁止上传公共网盘、个人邮箱或未经批准的外部大模型服务" },

@@ -32,7 +32,9 @@
     "frozen": true,
     "frozenAt": "2026-12-27",
     "rule": "冻结后 Holdout 只用于最终评估；调参、Prompt 与检索策略调整只读 Dev；泄漏须登记并另建未见集",
-    "devSha256": "30b657b56465ed984b2657ed15aa86b448dd4fe2c82e402ae7579e33c6640c43",
-    "holdoutSha256": "acc307b7a526125388f7f0ccf408921d6ac03db3337a13761c71acaa62e6fd55"
+    "devSha256": "43584f47c6f1accff0451e471f0094d1b6306fbb59597033cda0622361e4f991",
+    "holdoutSha256": "603bc5b167b96a1b2cbc26ead5e5adf236dd341614c8a8e1b2a709074da0ac6f",
+    "revisedAt": "2026-12-29",
+    "revisionReason": "第 1 轮（2026-12-28，通过 102/修改 75/拒绝 2）后按四类修复 70 条：3 份语料补版本标识、14 条证据缺口核查、3 条标签修正、其余措辞与可答性修正；第 2 轮复判（2026-12-29，通过 67/修改 10/拒绝 0）后再修订 10 条：禁止项按版本限定（trav-007、trav-022、rel-001/003/006/007/012）、htl-015 题干与缺失依据去“散客”、spx-009 限定为客舱轮椅、tkt-009 补票价差额规则；第 3 轮复判建议（2026-12-29，通过 8/修改 2/拒绝 0，非用户签署、待确认）后再修订 2 条：trav-007 移除 multi-hop 并补明 10% 计费基数、htl-015 改问专属比例并补全语料缺失核查（not-in-corpus→missing-field）。各轮均递增 annotationRevision，冻结 hash 随之更新。历史 hash：第 1 轮前 dev 30b657b56465ed984b2657ed15aa86b448dd4fe2c82e402ae7579e33c6640c43 / holdout acc307b7a526125388f7f0ccf408921d6ac03db3337a13761c71acaa62e6fd55；第 1 轮后 dev 4ae7a634c77c7c62adb892175fd2541ccf268f7209efd6129dca0e19933407ca / holdout 6c3dcdf03a4fb442d0ca09eb7c244b36c16a1d13f0bce981eed6ed2637b61c12；第 2 轮后 dev 3a00becd8ae4cc0513b27a8362ac0dac38a33a1c94f0002ec7ef27db72f09f7d / holdout 603bc5b167b96a1b2cbc26ead5e5adf236dd341614c8a8e1b2a709074da0ac6f"
   }
 }

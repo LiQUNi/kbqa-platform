@@ -135,8 +135,8 @@ class S3AblationDevTest {
 
         for (RetrievalAblationRunner.GroupResult group : groups) {
             assertThat(group.caseCount()).isEqualTo(133);
-            assertThat(group.answerableCases()).isEqualTo(123);
-            assertThat(group.zeroDenominator()).isEqualTo(10);
+            assertThat(group.answerableCases()).isEqualTo(125);
+            assertThat(group.zeroDenominator()).isEqualTo(8);
             assertThat(group.latencySamples()).isEqualTo(133);
             assertThat(group.ndcgAtK()).isBetween(0d, 1d);
             assertThat(group.recallAtK()).isBetween(0d, 1d);

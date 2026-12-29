@@ -2007,3 +2007,244 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 由本批起的工作流变化：`main` 已受保护，**直接 push 到 main 不再可行**（这正是阻断效果）；后续变更一律“建分支 → push 分支 → 开 PR → 两个检查绿 → 由用户合并”。本 CP 的文档提交即通过该流程提交 PR。
 - S7 汇总：AC-01/02/03/04/05 = PASS（AC-04 为限定条件），**AC-06 仍未完成**——S0–S7 尚有 S1-AC-02/04 人工复核（7/179）与 S4-AC-05 人工抽检待用户本人执行。**S7 仍未整体通过，不进入 S8。**
 - 下一动作：用户完成 S1-AC-02/04 逐题复核与 S4-AC-05 抽检后，代理复核 AC-06 并给出 S7 阶段结论；在此之前不启动 S8。
+- 实测补充（规则真实生效）：本 CP 的文档改动经 PR **#17**（`v1-s7-ac05-evidence` → `main`）合并，合并后 main = `fc8867a`；PR 的检查页显示 **2 个检查运行且 2/2 通过**（`Build & Test (JDK 21)`、`Required Regression Gate (security/version/cache/quality/dev)`），合并框显示 “2 / 2 checks OK”。据此 AC-05 由“配置存在”升级为“PR 仅在两必需检查通过后合并”的正面实证；仍缺**反向实证**（检查失败时合并被拒）——S7-C 的失败/变异演练为本地等价，未在远端故意制造红灯。
+
+<a id="cp-081"></a>
+## CP-081 S1-D 开工：按四类修复复核意见（工作卡）
+
+- 触发/授权：用户 2026-12-28 在看完 179 条工作单后先声明“这就是人工查的”，再指示“按四类修，改动项复判”。本批只做“按四类修复 + 生成仅改动项的复判工作单”，**不自行改判、不代替用户复判、不 push/merge**。
+- 实际仓库/分行/HEAD：`d:/project/ai-agent`，分支 `v1-s7-batch`，HEAD `4c1abf1d4eb04ead85a86c3e1d97079350902ed0`；开工 `git status` 干净（无暂存/未暂存/未跟踪），无用户改动需保护。
+- 判定来源与口径：用户提交工作单 `review-worksheet-s1.md`（附件只读副本）→ 归档为 `eval/review-worksheet-s1-results.md`，判定落 `eval/review-verdicts-s1.jsonl`。统计：172 条（第 8–179 题）＝通过 96 / 修改 74 / 拒绝 2；合并此前 7 条（trav-001..006 通过、trav-007 修改）后 **通过 102 / 修改 75 / 拒绝 2 = 179**。**冲突登记（如实写入，不改写用户声明）**：该文件标题为“S1 逐题判定（AI 自查）”、第 3 行自称“不计入人工或独立复核”，与用户“这就是人工查的”声明冲突；台账与 review-record 同时记录两方原文，判定人按“用户本人（用户声明）”登记并注明冲突。
+
+### 工作卡
+
+- 允许文件：`docs/demo-data/employee-handbook.md`、`docs/demo-data/travel-ota/customer-service-escalation.md`、`docs/demo-data/travel-ota/regulatory-baseline.md`（仅补版本标识行）；`docs/kbqa-optimization-v1/data/corpus-manifest.json`、`data/eval/{evidence-sections.json,evidence.jsonl,dev.jsonl,holdout.jsonl,qrels.jsonl,split-manifest.json}`；`eval/tools/gen-review-worksheet.ps1`（补显追问与不可答具体原因）；`eval/{review-worksheet-s1-results.md,review-verdicts-s1.jsonl,review-worksheet-s1-round2.md,review-record.md,dataset-card.md}`；`src/test/java/com/kbqa/eval/{ProtocolBaselineRunTest,S3AblationDevTest}.java`（冻结计数断言随修订更新）；台账与 README 锚点。
+- 排除：改 S1 语料的实质政策内容与数字（除版本标识行）、改判用户结论、扩题/删题（题目总数保持 179）、改 S2–S7 判定、LIVE 调用、在用库/容器、远端写操作（push/merge/tag/release/deploy）。
+- 四类修复口径（对应用户意见原文类别）：
+  1. **版本标识（28 条）**：`employee-handbook`、`customer-service-escalation`、`regulatory-baseline` 三份语料正文补版本声明行 → manifest `versionLabel`/`effectiveFrom`/`notes` 同步 → `evidence.jsonl` 由 `build-section-evidence.mjs` 机械重算（行号位移与 hash 由脚本产生，不手改）。涉及 cs-001..008、reg-001..006、hb-001..014。
+  2. **摘录/证据缺口（14 条）**：逐条回读完整语料，13 条确认确无该内容（就地写具体缺失原因，替换工作单占位说明）；rel-012 经核查 1.0 版第 1 节确有冻结时点，改判为**可答**并补 1.0 版证据。
+  3. **标签（3 条）**：trav-019 去 `numeric`；htl-004 `numeric`→`table`；ins-005 去 `table`。
+  4. **措辞/禁止项/拒答（其余）**：含 trav-022 由不可答改可答（V2.0 第 2 节已载旧门槛 48 小时）、rel-013 拒绝后换考点、rel-001/003/006/007 补 1.0 版对照证据使 `version-conflict` 有据、以及参考事实/禁止项/题干限定逐条按意见修改。
+- 改动项一律 `annotationRevision+1` 并写 `revisionNote`（引用用户意见）；仅“工作单未显追问”的 6 条（trav-023、htl-013、inv-013、mbr-014、spx-009、tkt-009）数据不变，改在生成器侧补显 `turns`，不递增 revision。
+- 输入/输出：输入＝用户判定 172 条 + 冻结语料 16 份；输出＝修订后数据集、`review-verdicts-s1.jsonl`、`review-record.md`（179 条结论/修订明细/一致率）、`dataset-card.md`（复核状态与覆盖）、`review-worksheet-s1-round2.md`（仅改动项，供用户复判）。
+- 数据 owner 与不变量：语料与题目仍为纯合成/公开摘要；不引入真实客户、订单、个人信息；不删题、不改判、不把未复核记作通过；Holdout 修订仅限“事实错误且有用户确认”。
+- 已知影响（须如实登记，不得悄悄吸收）：trav-022、rel-012 由不可答改可答 → 不可答 15→13，低于 dataset-card“不可答 ≥15”的自定门槛；S1-AC-04 覆盖行将记**未达标**，是否补 2 条新不可答题（需再复核）留用户决定。证据 73→77（release-manual 1.0 新增 4 条）、qrels 查询数 164→166。
+- 风险与退出：语料插行导致证据行号/`excerptSha256` 失配 → 由生成脚本重算并以 `validate-dataset.mjs` 0 错误为准；`split-manifest` 冻结 hash 与文件不一致 → 记旧→新 hash 并说明原因；回归失败 → 最小修复，不调阈值、不改判定；阻塞即回写本 CP 并停止。
+
+<a id="cp-082"></a>
+## CP-082 S1-D 完成：四类修复落地、改动项复判工作单交付（待用户第 2 轮复判）
+
+- 判定入库：用户提交的勾选工作单归档为 [review-worksheet-s1-results.md](eval/review-worksheet-s1-results.md)（逐字保留原文＋来源/冲突说明头），逐条结构化结果落 [review-verdicts-s1.jsonl](eval/review-verdicts-s1.jsonl)（179 行：通过 102 / 修改 75 / 拒绝 2）。冲突按 CP-081 口径并存登记，未择一改写。
+- 四类修复（数据改动 70 条，全部 `annotationRevision+1` 且写 `revisionNote`；另 6 条仅修工作单展示、数据未变）：
+  1. **版本标识 28 条**：`employee-handbook`（HB-001/V1.0/2026-05-01）、`customer-service-escalation`（CS-ESC-001/V1.0/2026-07-01）、`regulatory-baseline`（摘要版本 V1.0）三份正文各增 2 行版本声明；`corpus-manifest.json` 的 `versionLabel` 由 unknown→V1.0、`effectiveFrom` 按正文补齐、`sha256` 重算；`evidence.jsonl` 由 `build-section-evidence.mjs` 重算（77 条），未手改。涉及 cs-001..008、reg-001..006、hb-001..014。
+  2. **证据缺口 14 条**：逐条回读完整语料；13 条维持不可答但把占位说明换成具体缺失依据（列出已读章节与缺失项），**rel-012 改判可答**（1.0 版第 1 节确有“周五 16:00”，补 `ev-release-006` 并与 2.0 版对照）。
+  3. **标签 3 条**：trav-019 去 `numeric`；htl-004 `numeric`→`table`；ins-005 去 `table`。
+  4. **措辞/禁止项/可答性**：trav-022 由不可答改可答（V2.0 第 2 节载明旧门槛 48 小时）；rel-013 换考点（原题与 rel-002 重复）；rel-001/003/006/007 新增 1.0 版证据 `ev-release-006..009` 使 `version-conflict` 有据；trav-011 去无依据的 `version-conflict`；其余按意见补/限定参考事实、改写题干、收窄禁止项。
+- 连带变化（如实登记，不改判、不凑门槛）：证据 73→77、qrels 查询 164→166（行 181→188）、可答/不可答 164/15→166/13、Dev 不可答 10→8、Dev 多证据题 12→17、no-answer 15→13（**低于自定门槛 15，S1-AC-04 覆盖行记未达标**）、version-conflict 11→12、trap 7→8、表 `no-answer`/`table` 相应调整；题目总数仍 179（未增删）。是否补 2 条新不可答题留用户决定（会改变总数并需再复核）。
+- 冻结 hash：`split-manifest.holdoutAccess` 的 dev/holdout sha256 已按修订更新，旧值（dev `30b657b5…`、holdout `acc307b7…`）、`revisedAt` 与原因写入同节；`dataset.schema.json` 为该两字段补可选属性。
+- 工具与展示：`gen-review-worksheet.ps1` 支持 `-OnlyIds/-OutName`，并补显多轮 `turns`、不可答题展示 `expectedRefusalReason`＋具体缺失依据（原为占位句）；据此生成 [review-worksheet-s1-round2.md](eval/review-worksheet-s1-round2.md)（77 条：76 改动项＋trav-007）。
+- 验证（全部对应已测差异 sha256 `22fee07dd41197fadef457886fe545cec83218331c266ad5e1b2e33ed59c1de2`，覆盖 `docs/demo-data`、`docs/kbqa-optimization-v1/data`、`src/test`）：
+  - `validate-dataset.mjs --root .`：**errors 0**（16 文档 / 77 证据 / 179 用例 / 188 qrels）；`--self-test`：24 fixture、failed 0。
+  - 全量回归 `.\mvnw.cmd -B test`：**475 / 失败 0 / 错误 0 / 跳过 19，BUILD SUCCESS**（07:18）。测试数与修订前一致，说明未因数据修订丢用例。
+  - CI 必选门禁（同脚本同参数）：`[CI-GATE] required=20 total_tests_in_reports=475 min_total=400 RESULT=PASS`。
+  - 回归副作用已逐文件 `git restore`（`answer-quality-*`、`baseline-s1-metrics-*`、`retrieval-ablation*` 共 14 文件），未改动既有指标结论。
+- 文档更新：`review-record.md` 重写（179 条判定、57.0% 首轮一致率、四类修订明细、连带变化、AC-02/AC-04 结论、冲突登记）；`dataset-card.md` 更新来源表/规模/覆盖/缺口/复核状态/版本；`annotation-guideline.md` 第 7 节可答题数改为 166。
+- 验收影响：**S1-AC-02 不记 PASS**（第 1 轮 179 条已判，修订后 77 条待第 2 轮复判；未复判不得称“已复核通过”）；**S1-AC-04 覆盖行未达标**（no-answer 13 < 15），其余标签达标；人工复核数量已登记 179、一致率 57.0%。S2–S7 判定与“不进入 S8”结论不变。
+- 状态：READY_TO_COMMIT（未提交：用户本次授权为“按四类修，改动项复判”，未包含本地提交）。待提交清单（显式逐文件）：`docs/demo-data/employee-handbook.md`、`docs/demo-data/travel-ota/customer-service-escalation.md`、`docs/demo-data/travel-ota/regulatory-baseline.md`、`docs/kbqa-optimization-v1/data/corpus-manifest.json`、`data/eval/{evidence-sections.json,evidence.jsonl,dev.jsonl,holdout.jsonl,qrels.jsonl,split-manifest.json}`、`eval/{annotation-guideline.md,dataset-card.md,review-record.md,review-verdicts-s1.jsonl,review-worksheet-s1-results.md,review-worksheet-s1-round2.md,review-worksheet-s1.md}`（第 1 轮工作单仅追加“快照”状态行，数据不随修订回写；`review-worksheet-s1.csv` 未改）、`eval/schema/dataset.schema.json`、`eval/tools/gen-review-worksheet.ps1`、`src/test/java/com/kbqa/eval/{ProtocolBaselineRunTest,S3AblationDevTest}.java`、`docs/kbqa-optimization-v1/README.md`、本台账。
+- 下一动作（等用户）：(a) 提交授权（含是否一并刷新 `review-worksheet-s1.md/.csv` 为修订后版本）；(b) 第 2 轮复判 [review-worksheet-s1-round2.md](eval/review-worksheet-s1-round2.md)（77 条）；(c) 决定是否补 2 条新不可答题以恢复 AC-04 覆盖门槛；(d) 是否随批复跑并重算 S1-C 指标。远端 push/PR 仍需另行授权（main 已受保护）。
+
+<a id="cp-083"></a>
+## CP-083 S1-D 本地提交核验
+
+- 授权：用户在同轮选项中选择“授权本地提交（推荐）”，并选择“如实记未达标，不补题（推荐）”——故 no-answer 13 条按未达标登记，**不新增题目**。
+- 真实提交：`abb818f2ab5e103b2a43d23ac53c7de384b6781b`（短 `abb818f`）；父 `4c1abf1d4eb04ead85a86c3e1d97079350902ed0`；分支 `v1-s7-batch`。
+- 范围：**23 文件，+1917/−254**。数据/语料：3 份语料、`corpus-manifest.json`、`data/eval/{dev,holdout,evidence,qrels}.jsonl`、`evidence-sections.json`、`split-manifest.json`；文档：`eval/{review-record,dataset-card,annotation-guideline,review-worksheet-s1}.md`、新增 `review-verdicts-s1.jsonl`／`review-worksheet-s1-results.md`／`review-worksheet-s1-round2.md`、`eval/schema/dataset.schema.json`、`eval/tools/gen-review-worksheet.ps1`、`README.md`、本台账（CP-081/082）；测试：`ProtocolBaselineRunTest`、`S3AblationDevTest` 冻结计数断言。
+- 门禁：显式逐文件 `git add`（未用 `-A`/`.`）；`git diff --cached --name-only` 与清单 23 条一致；`git diff --cached --check` 退出 0（仅 CRLF 提示）；暂存敏感扫描无真实凭据（命中 6 处均为台账历史叙述里“`password=`/`sk-` 作为扫描项名”的文本）；无 target/log/.env 入库。提交前全量回归 475/0/0/19 与 CI 门禁 PASS 均对应已测差异 sha256 `22fee07dd41197fadef457886fe545cec83218331c266ad5e1b2e33ed59c1de2`。
+- 现场：工作区在本 CP 写入前干净；未 push／merge／tag／release／deploy；未连接在用库或容器；本批无 LIVE 调用、无新增费用。`eval` 下回归副作用（14 个指标文件）已 restore 回 HEAD，指标结论未被改写。
+- 状态：批次完成（READY_TO_COMMIT → 已本地提交）。S1-AC-02 仍**未通过**（77 条待第 2 轮复判），S1-AC-04 覆盖行**未达标**（no-answer 13），S2–S7 判定与“不进入 S8”结论不变。
+- 下一动作：(a) 用户复判 [review-worksheet-s1-round2.md](eval/review-worksheet-s1-round2.md)；(b) 复判后按“第 2 轮通过数 / 77”补记一致率并重判 AC-02；(c) push 分支→开 PR 需用户另行授权（main 已受保护）。
+
+<a id="cp-084"></a>
+## CP-084 S1-E 第 2 轮复判结果入库与再修订（10 条），交付第 3 轮复判单
+
+- 输入/授权：用户 2026-12-29 上传 `review-s1-round2-ai.md`（第 2 轮复判结果，77 条）。按其既有流程“按意见修＋改动项复判”执行；本批**不扩题**（延续 CP-083 的“如实记未达标、不补题”），不改 AC-04 门槛，不 push。
+- 复判统计：**通过 67 / 修改 10 / 拒绝 0**，第 2 轮复判通过率 **67/77 = 87.0%**。归档：[review-worksheet-s1-round2-results.md](eval/review-worksheet-s1-round2-results.md)（逐字保留原文＋来源/冲突说明头）；结构化结果追加至 [review-verdicts-s1.jsonl](eval/review-verdicts-s1.jsonl)（`round=2` 77 行，现共 256 行）。该文件同样自述“AI 自查、不计入人工或独立复核”，用户未对第 2 轮另作声明 → 判定人登记为“用户提交的复判结果（待用户确认）”，冲突并存不择一。
+- 再修订 10 条（`annotationRevision`→3，均写 `revisionNote`，明细见 [review-record](eval/review-record.md) §4.6）：
+  - 禁止项按版本限定：trav-007（→“V2.0 下提前 60 小时可免收”）、trav-022（→“V1.0 门槛为 72 小时”且题干改“本次变更之前”）、rel-001（→“2.0 版周五 16:00 后冻结”）、rel-003（→“2.0 版首批上限 5%”并写明流量下调/观察延长）、rel-006（旧规补全“10 分钟内完成应用回滚或流量切换”，禁止项限定 2.0 版）、rel-007（→“2.0 版保留 30 天”）、rel-012（→“1.0 版 18:00 后冻结”）。
+  - 表述边界：htl-015（题干改“有无单列团体预订专属比例”，缺失依据删“散客”）、spx-009（追问与参考事实限定“申请客舱轮椅”）、tkt-009（补两档票价差额多退少补，提前 10 天仅免改签费）。
+- 不变项：题目数 179、可答/不可答 166/13、证据 77、qrels 188、标签计数、语料文件均未变；`split-manifest` 冻结 hash 因数据文本变化再次更新，两段历史 hash 与新 `revisionReason` 同节保留。
+- 验证（已测差异 sha256 `0a264e77a8b3157cb72aeb0229f5a477bb45fbc634188bb5ef23bac673bddf28`，覆盖 `docs/kbqa-optimization-v1/data`、`eval`、`src/test`）：
+  - `validate-dataset.mjs`：**errors 0**（16/77/179/188）；`--self-test`：24 fixture、failed 0。
+  - 全量回归 `.\mvnw.cmd -B test`：**475 / 失败 0 / 错误 0 / 跳过 19，BUILD SUCCESS**。
+  - CI 必选门禁：`[CI-GATE] required=20 total_tests_in_reports=475 min_total=400 RESULT=PASS`。
+  - 回归副作用 14 个指标文件已逐文件 `git restore`，既有指标结论未改写。
+- 工具与交付：`gen-review-worksheet.ps1` 增加 `-RoundLabel`，标题/说明去“第 1 轮”硬编码；据此生成 [review-worksheet-s1-round3.md](eval/review-worksheet-s1-round3.md)（仅 10 条，含修订后问法/追问/禁止项/证据原文）。
+- 验收影响：**S1-AC-02 仍不记 PASS**（第 3 轮 10 条待复判，复判后按“通过数/10”补记）；**S1-AC-04 覆盖行仍未达标**（no-answer 13）；S2–S7 判定与“不进入 S8”不变。
+- 状态：READY_TO_COMMIT（本批未获提交授权）。待提交清单：`data/eval/{dev.jsonl,holdout.jsonl,split-manifest.json}`、`eval/{dataset-card.md,review-record.md,review-verdicts-s1.jsonl,review-worksheet-s1-round2-results.md,review-worksheet-s1-round3.md,tools/gen-review-worksheet.ps1}`、本 CP。
+- 下一动作：用户复判第 3 轮 10 条；提交与 push/PR 另行授权。
+
+<a id="cp-085"></a>
+## CP-085 S1-E 本地提交核验（第 2 轮修订）
+
+- 真实提交：`c9e6452`（父 `d05dbea`，分支 `v1-s7-batch`）；**11 文件，+483/−41**，新文件 2 个（`review-worksheet-s1-round2-results.md`、`review-worksheet-s1-round3.md`）。
+- 门禁：显式逐文件 `git add`（未用 `-A`/`.`），`--name-only` 与清单一致；全量回归 475/0/0/19、`validate-dataset` 0 错误、CI 门禁 PASS 均对应已测差异 sha256 `0a264e77a8b3157cb72aeb0229f5a477bb45fbc634188bb5ef23bac673bddf28`；回归副作用 14 个指标文件已 restore。
+- 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／deploy，无 LIVE 调用、无在用库/容器操作。
+- 状态：批次完成。S1-AC-02 待第 3 轮复判（10 条），S1-AC-04 覆盖行未达标（no-answer 13）不变；S2–S7 与“不进入 S8”结论不变。
+
+<a id="cp-086"></a>
+## CP-086 S1-F 第 3 轮复判材料入库（AI 建议，非用户签署）与再修订 2 条
+
+- 输入：用户 2026-12-29 上传 `review-worksheet-s1-round3-reviewed.md`（第 3 轮 10 条）。**该文件第 10 行自述“用户委托 AI 对本工作单进行的第三轮复判建议，非用户本人签署……请用户确认后再回写正式台账”**，与本项目“人工复核只能由用户本人完成”的口径冲突。
+- 登记口径（不提高、不冒充）：判定归档为 [review-worksheet-s1-round3-results.md](eval/review-worksheet-s1-round3-results.md)（逐字保留原文＋来源/差异说明头）；`review-verdicts-s1.jsonl` 追加 `round=3` 10 行，`reviewer=AI 复判建议（待用户确认）`（现共 266 行）。其中 8 条“通过”只作建议登记，**在用户确认前不计为复判通过**，S1-AC-02 仍不记 PASS。
+- 统计：通过 8 / 修改 2（trav-007、htl-015）/ 拒绝 0。
+- 再修订 2 条（`annotationRevision`→4，`revisionNote` 记第 3 轮建议）：
+  - trav-007：移除 `multi-hop`（题干已含旧版前提，`ev-refund-004` 单条即可答现行费率），第 3 条参考事实补“订单金额 10%”的计费基数。
+  - htl-015：题干改“酒店规则单独规定的团体预订取消专属违约金比例是多少？”；`expectedRefusalReason` 由 `not-in-corpus` 改为 `missing-field`；补全语料缺失核查（V1.2 第 2 节表格行 13–20 只按取消时间分档、未区分团体，第 3–6 节无团体专属比例）。
+- 连带：`multi-hop` 15→14（仍 ≥10）；题目数、可答/不可答（166/13）、证据 77、qrels 188、其余标签不变；`split-manifest` dev hash 第三次更新（holdout 未变），三段历史 hash 与原因同节保留。
+- 验证（已测差异 sha256 `c7b14585e045c7a5386703c96a51e012ddd9eb85eb78442b0b8a6620c3d21860`，覆盖 `data`、`eval`、`src/test`）：`validate-dataset` **errors 0**、self-test 24 fixture 全过；全量回归 **475 / 0 / 0 / 19，BUILD SUCCESS**；CI 门禁 `RESULT=PASS`；14 个指标副作用文件已 restore。
+- 交付：第 4 轮复判单 [review-worksheet-s1-round4.md](eval/review-worksheet-s1-round4.md)（仅 2 条）。
+- 状态：READY_TO_COMMIT。待提交清单：`data/eval/{dev.jsonl,split-manifest.json}`、`eval/{dataset-card.md,review-record.md,review-verdicts-s1.jsonl,review-worksheet-s1-round3-results.md,review-worksheet-s1-round4.md}`、`README.md`、本 CP。
+- 下一动作：(a) 用户确认第 3 轮 8 条“通过”建议是否成立；(b) 复判第 4 轮 2 条；(c) no-answer 仍 13、AC-04 覆盖未达标，是否补题仍待用户决定。
+
+<a id="cp-087"></a>
+## CP-087 S1-F 本地提交核验（第 3 轮）
+
+- 真实提交：`df7abca`（父 `95d9d08`，分支 `v1-s7-batch`）；**9 文件，+423/−20**，新文件 2 个（`review-worksheet-s1-round3-results.md`、`review-worksheet-s1-round4.md`）。
+- 门禁：显式逐文件暂存、`--name-only` 与清单一致、`--check` 退出 0；全量回归 475/0/0/19、`validate-dataset` 0 错误、CI 门禁 PASS 均对应已测差异 sha256 `c7b14585e045c7a5386703c96a51e012ddd9eb85eb78442b0b8a6620c3d21860`；指标副作用 14 文件已 restore。
+- 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／deploy，无 LIVE 调用。
+- 状态：批次完成。S1-AC-02 需用户先确认第 3 轮建议并复判第 4 轮 2 条；S1-AC-04 覆盖行未达标（no-answer 13）不变；S2–S7 与“不进入 S8”不变。
+
+<a id="cp-088"></a>
+## CP-088 S1-G 用户确认第 3 轮 8 条通过 + 第 4 轮复判（AI 建议，2 条通过）
+
+- 触发/授权：用户 2026-12-29 原话“确认那 8 条通过，继续第 4 轮复判”。据此：(a) 第 3 轮 8 条“通过”由用户本人确认；(b) 第 4 轮 2 条由本会话 AI 复判并出具建议。
+- 确认登记：[review-verdicts-s1.jsonl](eval/review-verdicts-s1.jsonl) 中 `round=3` 的 8 行加 `confirmedBy="用户本人（用户声明，2026-12-29：“确认那 8 条通过”）"` 与 `confirmedAt`；`reviewer` 仍保留“AI 复判建议”以留存原始来源。
+- 第 4 轮结果：[review-worksheet-s1-round4-results.md](eval/review-worksheet-s1-round4-results.md)（trav-007、htl-015 均判通过，逐条写了证据依据：`ev-refund-004` 的 48–72 小时 10% 区间、hotel-cancellation-guarantee V1.2 第 2 节表格行 13–20 及第 3–6 节无团体专属比例）。**该 2 条为 AI 建议、非用户签署**，`round=4` 2 行 `reviewer=AI 复判建议（待用户确认）`。
+- 数据侧：**本批无数据变更**（不递增 `annotationRevision`、`split-manifest` hash 不变）；仅判定归档与文档更新，故未重跑全量回归（纯文档批次，按 AGENTS“纯文档”口径只做链接/事实/范围检查）。
+- 当前状态：第 1 轮判为修改/拒绝的 77 条已全部复判通过（67 + 8 已确认 + 2 待确认）；`review-verdicts-s1.jsonl` 共 268 行（179+77+10+2）。
+- 验收：**S1-AC-02 临界条件已满足，待用户确认第 4 轮 2 条后记 PASS**（首轮一致率 102/179 = 57.0%；修订后 77/77 复判通过）；**S1-AC-04 覆盖行仍未达标**（no-answer 13 < 15，按用户此前选择不补题）；S2–S7 与“不进入 S8”不变。
+- 状态：READY_TO_COMMIT（纯文档）。待提交清单：`eval/{review-record.md,dataset-card.md,review-verdicts-s1.jsonl,review-worksheet-s1-round4-results.md}`、`README.md`、本 CP。
+- 下一动作：(a) 用户确认第 4 轮 2 条 → 我把 AC-02 记 PASS 并写结项检查点；(b) AC-04 是否补题仍待决定；(c) push/PR 另行授权。
+- 记录偏差与修正（如实登记）：核对发现 `README.md` 的“下一授权动作”锚点在上一提交 `df7abca` 中已是 `CP-088` 文本，而 CP-088 节本批才写入，属**锚点前跳（dangling 引用）**；本批补齐 CP-088 节后该引用已可解析，工作区与 HEAD 的 README 均为 `CP-088`，无需再改。历史提交不改写。
+
+<a id="cp-089"></a>
+## CP-089 S1-G 本地提交核验（纯文档批次）
+
+- 真实提交：`6f99c03`（父 `414d490`，分支 `v1-s7-batch`）；**5 文件，+79/−19**，新文件 1 个（`review-worksheet-s1-round4-results.md`）。
+- 范围与门禁：纯文档 + 判定归档，**无数据/代码变更**（`split-manifest` hash、179 条用例、`src` 均未动），故未重跑全量回归（AGENTS“纯文档”口径）；已做 `validate-dataset` **errors 0**、`git diff --cached --check` 退出 0、显式逐文件暂存、无凭据入库、链接可解析（含 CP-088 锚点）。
+- 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／deploy，无 LIVE 调用。
+- 状态：77 条改动项已全部复判通过（第 4 轮 2 条为 AI 建议，待用户确认）；S1-AC-02 待确认后记 PASS，S1-AC-04 覆盖未达标（no-answer 13）不变。
+
+<a id="cp-090"></a>
+## CP-090 S1 复核结项检查点：S1-AC-02 记 PASS（2026-12-29）
+
+- 授权原话：用户 2026-12-29“第 4 轮 2 条确认通过，记为 PASS 并写结项检查点”。
+- 确认登记：`review-verdicts-s1.jsonl` 中 `round=4` 2 行加 `confirmedBy="用户本人（用户声明，2026-12-29：第 4 轮 2 条确认通过）"` 与 `confirmedAt`；至此 268 行判定记录中 10 行带用户确认字段（轮 3 的 8 行、轮 4 的 2 行）。
+- 复核链终态：轮 1 179 条（通过 102 / 修改 75 / 拒绝 2，首轮一致率 57.0%）→ 轮 2 77 条（67 / 10 / 0，87.0%）→ 轮 3 10 条（8 已确认 / 2 修改）→ 轮 4 2 条（2 已确认）。**改动项 77/77 全部复判通过，无未复判条目。**
+- 验收判定：
+  - **S1-AC-02（逐题人工审阅＋登记数量与一致率）＝ PASS**。口径限制一并登记：第 1 轮材料自述“AI 自查”而用户声明为本人复核（两侧原文保留）；第 3、4 轮先由 AI 建议、再由用户逐轮确认。该 PASS 表示“经用户逐题审阅并就每轮修订确认”，**不等于第三方独立复核**；需独立复核须另建记录。
+  - **S1-AC-04（覆盖）＝ 覆盖行列未达标**：`no-answer` 13 < 15（用户已决定不补题）；其余标签达标（fact 6、paraphrase 6、multi-turn 6、multi-hop 14、version-conflict 12、trap 8、table 17）。
+  - 因此 **S1 阶段的“数据与复核”类验收不整体宣告通过**；AC-01/03/05 既有结论与 S2–S7 判定不受影响，S8 仍不进入。
+- 数据与代码：本批**无数据/代码变更**（179 条、证据 77、qrels 188、`split-manifest` hash 均未变），故未重跑全量回归；已做 `validate-dataset` errors 0、链接与锚点核对、`git diff --cached --check`。
+- 未做/待授权：push、开 PR、merge、tag、release 均未执行（main 受保护）；S1-C 指标未随各轮修订重跑（`baseline-s1-metrics-*` 等仍为修订前数字，已在 dataset-card §9 登记）。
+- 状态：READY_TO_COMMIT。待提交清单：`eval/{review-record.md,dataset-card.md,review-verdicts-s1.jsonl}`、`README.md`、本 CP。
+- 下一动作（按优先级）：(a) 是否补 2 条不可答题以恢复 AC-04 覆盖门槛（需再复核、会改题目总数）；(b) 是否随批复跑并重算 S1-C 指标；(c) push 分支→开 PR 需明确授权。
+
+<a id="cp-091"></a>
+## CP-091 结项批次本地提交核验
+
+- 真实提交：`76f3704`（父 `26d0bbd`，分支 `v1-s7-batch`）；**5 文件，+30/−11**（`review-record.md`、`dataset-card.md`、`review-verdicts-s1.jsonl`、`README.md`、台账）。
+- 门禁：纯文档 + 判定归档，无数据/代码变更，故未跑全量回归；`validate-dataset` errors 0、`git diff --cached --check` 退出 0、显式逐文件暂存、README 锚点 `CP-090` 可解析。
+- 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／release／deploy，无 LIVE 调用。
+- 状态：S1-AC-02 PASS、S1-AC-04 覆盖未达标；S1 数据与复核类验收不整体通过；S2–S7 判定不变，S8 未启动。
+
+<a id="cp-092"></a>
+## CP-092 S1-H 随批重跑并重算 S1-C 基线指标（AC-04 不补题）
+
+- 授权原话：用户 2026-12-29“不补题了，直接随批复跑并重算 S1-C 指标”。据此：(a) **AC-04 覆盖门槛按不补题处理**，`no-answer` 维持 13 条、覆盖行记未达标，不再扩题；(b) 用修订后数据重跑 S1-C 同协议基线并替换指标产物。
+- 执行：`.\mvnw.cmd -B test` → **475 / 失败 0 / 错误 0 / 跳过 19，BUILD SUCCESS**；`ProtocolBaselineRunTest` 重新生成 `baseline-s1-metrics-{dev,holdout}.jsonl`、`baseline-s1-metrics-manifest.json`、`baseline-s1-metrics-report.md`（生成时间 2026-12-29T05:33Z）。
+- 结果对比（Dev / Holdout）：
+
+| 指标 | 修订前 | 修订后 |
+|---|---|---|
+| 可答 / 拒答（Dev） | 123 / 10 | 125 / 8 |
+| Recall@5（Dev / Holdout） | 0.9959 / 1.0000 | **0.9760** / 1.0000 |
+| Precision@5 | 0.2390 / 0.2585 | 0.2416 / 0.2634 |
+| MRR@5 | 0.9424 / 0.8841 | 0.9240 / 0.8902 |
+| nDCG@5 | 0.9347 / 0.8828 | **0.9058** / **0.8869** |
+| 多跳完整覆盖（Dev） | 11 / 12 | **11 / 17** |
+| P95（Dev / Holdout） | 8 / 4 ms | 9 / 2 ms |
+| 零分母（Dev / Holdout） | 10 / 5 | 8 / 5 |
+
+- 读法（不粉饰）：Dev 指标下降主要来自新增的 5 条双版本对照题（rel-001/003/006/007/012）只在旧版或新版一侧命中，多跳完整覆盖 11/17 说明这类“两版对照”题对词法检索更难；Holdout 的 Recall 仍为 1.0000、nDCG 略升。基线仍属“未改造对照”，不构成优化结论。
+- 范围控制：本会话完整回归同时重写了 `retrieval-ablation-*`（S3-C，8 文件）与 `answer-quality-*`（S4，2 文件）——**均不属于本批授权**，已逐文件 `git restore` 回 HEAD，并在 dataset-card §9 与 review-record §4.5 登记“仍为修订前数字、未随批重跑”。
+- 文档更新：`dataset-card.md` §9（指标产物与重跑数字）、`review-record.md` §4.5（重跑说明）、`stages/s3-retrieval/design/retrieval-pipeline-v2.md`（基线引用改为新值并标注旧值，说明消融数字未重跑）。
+- 验收影响：**S1-AC-06（未改造对照可复跑）证据刷新**——manifest 记录新数据 hash、逐题轨迹 133+46 行、命令与生成时间可复现；**S1-AC-04 覆盖仍记未达标**（用户决定不补题）；AC-02 维持 PASS。
+- 状态：READY_TO_COMMIT。待提交清单：`eval/baseline-s1-metrics-{dev,holdout}.jsonl`、`eval/baseline-s1-metrics-{manifest.json,report.md}`、`eval/{dataset-card.md,review-record.md}`、`stages/s3-retrieval/design/retrieval-pipeline-v2.md`、`README.md`、本 CP。
+- 下一动作：push 分支→开 PR 需明确授权；S3-C 消融/S4 质量是否随修订重跑另需授权（会改变 G1/G3 数值与阈值判断）。
+
+<a id="cp-093"></a>
+## CP-093 S1-H 本地提交核验
+
+- 真实提交：`5155a1c`（父 `ed1d91d`，分支 `v1-s7-batch`）；**9 文件，+233/−208**（基线 4 个指标产物、数据卡、复核记录、S3 设计稿基线引用、README、台账）。
+- 门禁：显式逐文件暂存、`--name-only` 与清单一致、`--check` 退出 0；全量回归 475/0/0/19 BUILD SUCCESS；`validate-dataset` errors 0；回归同时改写的 S3-C 消融 8 文件与 S4 `answer-quality-*` 2 文件已 restore 并登记“未随批重跑”。
+- 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／release／deploy，无 LIVE 调用、无在用库/容器操作。
+- 状态：S1-AC-02 PASS、S1-AC-04 覆盖未达标（不补题）、S1-AC-06 证据已按新数据刷新；S3-C/S4 指标仍为修订前数字；S2–S7 判定不变，S8 未启动。
+
+<a id="cp-094"></a>
+## CP-094 远端交付：push `v1-s7-batch` 并开 PR（S3/S4 不重跑）
+
+- 授权原话：用户 2026-12-29“先 push 开 PR，S3 和 S4 暂时不重跑”。范围：push 当前分支并创建指向 `main` 的 PR；**不**触发 S3-C 消融/S4 质量的随修订重跑，不 merge、不打 tag、不部署。
+- 开工现场：分支 `v1-s7-batch`，HEAD `68de3c8`，工作区干净（0 项改动）；`origin/main` 之上领先 **14 个提交**（`abb818f` 起）。远端 `origin` = `https://github.com/LiQUNi/kbqa-platform.git`；本机无 `gh` CLI，PR 只能经 push 回显的 compare 链接创建（或由用户点“Create pull request”）。
+- 提交内容摘要（本分支累计）：S1 四类复核修复（70 条）、第 2/3 轮修订（10+2 条）、用户确认与 AC-02 结项、S1-C 基线按修订数据重算；数据侧 179 条用例、77 证据、188 qrels、`no-answer` 13。
+- 门禁（推送前最后一次实测）：全量回归 475/0/0/19 BUILD SUCCESS；`validate-dataset` errors 0；CI 必选门禁 PASS；S3-C 消融 8 文件与 S4 `answer-quality-*` 2 文件保持 HEAD（未重跑，按要求）。
+- 已知验收状态（PR 描述须如实引用，不得写成全绿）：S1-AC-02 PASS（含“非第三方独立复核”口径限制）、S1-AC-04 覆盖行未达标（`no-answer` 13 < 15，用户决定不补题）、S1-AC-06 证据已刷新、S3-C/S4 指标为修订前数字。
+- **push 结果（成功）**：`git push -u origin v1-s7-batch` → `* [new branch] v1-s7-batch -> v1-s7-batch`，已建立上游跟踪；推送的是 `abb818f…64e4b2e`（15 个提交，含本工作卡）。远端回显的建 PR 入口：`https://github.com/LiQUNi/kbqa-platform/pull/new/v1-s7-batch`。
+- **PR 创建与 CI（成功）**：用户 2026-12-29 创建 **PR #18**（`https://github.com/LiQUNi/kbqa-platform/pull/18`，head `v1-s7-batch` → base `main`）。代理经页面只读核查：工作流 **KBQA CI #35**（run `52460661545`）**completed successfully**，耗时 2m17s；两必需 job 均在该次运行中出现——`Build & Test (JDK 21)`、`Required Regression Gate (security/version/cache/quality/dev)`。本案在 PR 场景下再增一条 AC-05 正面实证。**未 merge**：合并需用户点击并另行授权。
+- 未做：未 merge、未打 tag、未 release、未部署；未触发 S3-C/S4 重跑；未改 main 保护规则。
+- **附带发现（重要）**：台账尾部混入另一会话追加的 Docker 环境恢复检查点（原编号 CP-086/087/088），与本批 CP-086..088 编号重复，并在 `df7abca` 提交时被一并暂存入库；已在文末重编号并登记（见 CP-098），其正文实质未改。
+
+<a id="cp-095"></a>
+## CP-095 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
+
+- 用户授权（2026-12-29）：授权检查并重建 KBQA 项目所需 Docker 容器，要求存储于 `D:\appdata\Docker`，保留可能仍存在的数据；不包含业务开发、删除数据卷、付费模型调用或 Git 提交。此为环境恢复，不启动新的实施批次。
+- 实际仓库 `D:\project\ai-agent`，分支 `v1-s7-batch`，HEAD `95d9d08faabc56efca60a49babe07687f4dc2838`；开工暂存、未暂存、未跟踪均为空。仅允许本检查点与入口引用更新，业务源码及 Compose 未改。
+- 只读核查：`docker context show` 返回 `desktop-linux`；`docker version` 可读客户端 29.8.2，但 Engine 命名管道连接被拒绝；`docker info`、`docker ps -a`、`docker volume ls`、`docker network ls` 同样报 `permission denied`。镜像、卷、网络、容器及数据归属未能核实，不能判定原数据已丢失或可恢复。
+- 文件系统确认 `D:\appdata\Docker\DockerDesktopWSL\disk\docker_data.vhdx` 存在（1643118592 字节），同时存在 `main\ext4.vhdx`；仅证实文件存在，不代表活动 Engine 已采用该磁盘或旧数据完整。未移动、删除或修改虚拟磁盘。
+- `docker-compose.yml` 声明 `kbqa-mysql`、`kbqa-qdrant`、`kbqa-redis`、`kbqa-app` 四个服务及三个命名卷；由于未核实实例及卷归属，未运行 Compose，没有创建任何容器、卷或网络，未读取 `.env` 值、未执行应用测试或模型调用。无提交、无远端操作。
+- 恢复条件：用户在本机可访问 Docker Engine 的 PowerShell 中核查 Docker Desktop 磁盘映像位置、容器/镜像/卷/网络清单；确认卷归属、端口与数据保留方案后，先恢复依赖服务并检查健康；应用启动单独确认不触发未授权外部调用。恢复前不将环境记为通过。
+- 停点现场：仅本台账与 `docs/kbqa-optimization-v1/README.md` 引用修改，未暂存、未提交；其他文件无用户改动。现有 S1 第 3 轮复判及 S1-AC-04 未达标状态不变，S2–S7 与“不进入 S8”结论不变。下一动作：解决 Docker Engine 访问阻塞并核实残留资源，之后接续 CP-085 的业务待办。
+
+<a id="cp-096"></a>
+## CP-096 用户侧确认当前 Docker 实例为空；代理仍 BLOCKED
+
+- 延续 CP-095 环境恢复授权，用户提供本机 PowerShell 输出：`docker info` 的客户端/服务端均为 29.8.2，context `desktop-linux`，Docker Root Dir `/var/lib/docker`（Linux 侧路径），容器 0、镜像 0；`docker ps -a`、`docker volume ls`、`docker images` 为空。`docker network ls` 未提供结果。证据来自用户粘贴，不是代理实测；当前 Engine 无可见旧卷，不能外推旧磁盘或备份中不存在数据。
+- 代理复试 `docker info`、`docker network ls` 仍返回命名管道 `permission denied`，无法执行恢复。用户尚未提供 Docker Desktop 活动磁盘位置确认；未创建容器、卷、网络，未下载镜像或运行应用；未读取 `.env` 值。Compose 固定容器名、三个命名卷及端口映射未改。
+- 现场：`v1-s7-batch` / `95d9d08faabc56efca60a49babe07687f4dc2838`；开工已有 CP-095 引起的台账、README 两处未暂存改动，无暂存或未跟踪；本次仅追加本 CP 并更新入口。未提交。无应用测试或 LIVE 调用。
+- 下一动作：先由用户确认活动磁盘在 `D:\appdata\Docker`、无需恢复旧磁盘/备份中的历史数据、核查网络和端口；在用户正常可访问 Engine 的 PowerShell 中仅启动三个依赖服务，核查卷、容器及健康；可构建并创建停止状态的应用容器，应用启动须确认不会触发未授权外部调用。收到实际输出再核验，不将空卷初始化等同于历史数据恢复。原业务待办沿用 CP-085。
+
+<a id="cp-097"></a>
+## CP-097 用户侧重建三个依赖容器：部分验证完成，应用待建
+
+- 用户明确纠正目标存储目录为 `D:\appdata\Docker\DockerDesktopWSL`（CP-095 已观察到其中 `disk\docker_data.vhdx`），不是其上一级目录；不迁移或复制磁盘，不新增宿主机绑定目录。
+- 用户侧 `docker compose ps -a` 输出：`kbqa-mysql`（8.4）与 `kbqa-redis`（7-alpine）均 Up、healthy，端口 `127.0.0.1:13306`、`127.0.0.1:6380`；`kbqa-qdrant`（latest）Up，端口 `127.0.0.1:6333-6334`，Compose 未配置健康检查，尚待 HTTP 验证。`docker volume ls` 显示 `ai-agent_kbqa_mysql_data`、`ai-agent_kbqa_qdrant_data`、`ai-agent_kbqa_redis_data` 三个 local 命名卷。只依据用户终端输出，未验证历史数据恢复、实际磁盘映射或数据内容。
+- 代理再次连接 Engine 仍 `permission denied`；核对启动源码和本机 Spring AI 1.0.0 JAR（与 pom 版本一致）：`VectorStoreConfig` 的 Qdrant 模式注册知识库及独立语义缓存向量库，后者强制初始化 schema；`QdrantVectorStore.afterPropertiesSet` 在 collection 缺失时调用 `EmbeddingModel.dimensions()`，维数未知时 `AbstractEmbeddingModel` 可触发 `embed` 外部调用。故不直接启动应用或声称无付费风险；新建 DB 也会进行 schema 与默认配置初始化。未读 `.env` 值、未执行模型调用。
+- 现场：`v1-s7-batch` / `95d9d08faabc56efca60a49babe07687f4dc2838`；仅台账、README 未暂存，继续追加 CP 与入口，未提交；无业务代码或 Compose 修改、无远端操作。下一动作：用户本机验证 Qdrant HTTP 服务，若需要完整 Docker 应用环境则构建并创建停止状态的 `kbqa-app`，应用启动及可能的外部 embedding 调用需另行确认。原业务待办沿用 CP-085。
+
+<a id="cp-098"></a>
+## CP-098 台账冲突登记与修正：并存的 Docker 检查点重编号
+
+- 问题：本批处理过程中，另一会话向同一 `ledger.md` 追加了 3 个 Docker 环境恢复检查点，编号为 CP-086/087/088，与本会话同批 CP-086/087/088（S1 复核）**编号重复**，形成重复 HTML 锚点；`df7abca` 提交时这些未提交改动被随之暂存入库（该提交实际含台账 +423/−20，其中包含非本会话内容），属暂存范围偏差，如实登记。
+- 已做修正（不改正文实质）：把 3 个 Docker 检查点重编号为 **CP-095/096/097**（保持其文件内先后顺序），同步替换其内部引用（原“CP-086 已观察到”→CP-095、“延续 CP-086 环境恢复授权”→CP-095、“开工已有 CP-086 引起的…”→CP-095）；正文论断、命令输出、阻塞结论均未改动。
+- 影响：`ledger.md` 不再有重复锚点；S1 各 CP 编号保持原样（已推送、被 PR #18 引用，不回改）；PR #18 的 diff 中会同时出现两组检查点，属正常，不代表业务范围扩张。
+- 未做：未回滚 `df7abca`、未改写历史提交、未 reset/force push；如用户希望把这些 Docker 检查点从 PR #18 分离，需单独授权后用新提交处理。
+- 状态：记录完成，已随 `e41ce4f` 推送。
+
+<a id="cp-099"></a>
+## CP-099 PR #18 检查结果与合并待授权
+
+- PR #18（head `v1-s7-batch` → base `main`，用户创建）：`1f579f0` 上 **KBQA CI #35** completed successfully（2m17s，事件 `opened`）；`e41ce4f` 上 **KBQA CI #36** completed successfully（2m13s，事件 `synchronize`）。两次运行均含 `Build & Test (JDK 21)` 与 `Required Regression Gate (security/version/cache/quality/dev)` 两个必需 job，故 PR 场景下两必需检查均为绿。
+- 核验方式与限制：本机无 `gh`，GitHub REST API 未认证调用触发 403 限流，故经页面只读抓取 actions 列表与 run 页确认状态；未使用任何令牌或凭据。
+- 提交范围：PR 现含 17 个提交、34 文件、+5731/−432；其中含 CP-098 登记的 Docker 检查点（另一会话产物），不属于本批业务范围。
+- **未 merge**：合并需用户明确授权并点击；main 受保护，需两必需检查通过（当前已满足）。未打 tag、未 release、未部署。
+- 状态：等待用户决定是否合并 PR #18。合并后另写检查点记录实际 merge SHA 与合并后 main 的 CI 结果；本次台账提交会再触发一次 CI 运行，其结果由下一检查点补记（不为追绿反复提交）。
