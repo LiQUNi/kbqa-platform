@@ -2106,6 +2106,14 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 状态：READY_TO_COMMIT。待提交清单：`data/eval/{dev.jsonl,split-manifest.json}`、`eval/{dataset-card.md,review-record.md,review-verdicts-s1.jsonl,review-worksheet-s1-round3-results.md,review-worksheet-s1-round4.md}`、`README.md`、本 CP。
 - 下一动作：(a) 用户确认第 3 轮 8 条“通过”建议是否成立；(b) 复判第 4 轮 2 条；(c) no-answer 仍 13、AC-04 覆盖未达标，是否补题仍待用户决定。
 
+<a id="cp-087"></a>
+## CP-087 S1-F 本地提交核验（第 3 轮）
+
+- 真实提交：`df7abca`（父 `95d9d08`，分支 `v1-s7-batch`）；**9 文件，+423/−20**，新文件 2 个（`review-worksheet-s1-round3-results.md`、`review-worksheet-s1-round4.md`）。
+- 门禁：显式逐文件暂存、`--name-only` 与清单一致、`--check` 退出 0；全量回归 475/0/0/19、`validate-dataset` 0 错误、CI 门禁 PASS 均对应已测差异 sha256 `c7b14585e045c7a5386703c96a51e012ddd9eb85eb78442b0b8a6620c3d21860`；指标副作用 14 文件已 restore。
+- 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／deploy，无 LIVE 调用。
+- 状态：批次完成。S1-AC-02 需用户先确认第 3 轮建议并复判第 4 轮 2 条；S1-AC-04 覆盖行未达标（no-answer 13）不变；S2–S7 与“不进入 S8”不变。
+
 <a id="cp-086"></a>
 ## CP-086 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
 
