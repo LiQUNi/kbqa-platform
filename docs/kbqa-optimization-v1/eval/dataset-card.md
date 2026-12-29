@@ -109,4 +109,4 @@
 | 语料快照 | corpusVersion s1.0（16 份文档；3 份补版本标识行后重算 sha256） |
 | 生成方式 | `evidence.jsonl` 由 [build-section-evidence.mjs](tools/build-section-evidence.mjs) 从 `evidence-sections.json` 机械生成，不手改 |
 | 校验 | `validate-dataset.mjs`（0 错误）与 `--self-test`（24 个 fixture＝23 负例＋1 基线，全部符合预期） |
-| 指标产物 | `baseline-s1-metrics-*`、`retrieval-*` 仍为修订前 s1.0 的数字，未随修订重跑；复跑须重新生成并重算 |
+| 指标产物 | **S1-C 基线已按修订后数据重跑（2026-12-29）**：Dev 133 条（可答/拒答 125/8）、Recall@5 0.9760、MRR@5 0.9240、nDCG@5 0.9058、P95 9ms；Holdout 46 条，Recall@5 1.0000、nDCG@5 0.8869；manifest 记录新数据 hash。**S3-C 消融（`retrieval-ablation-*`）与 S4 质量（`answer-quality-*`）仍为修订前数字，本批未重跑** |

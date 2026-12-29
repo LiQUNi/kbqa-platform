@@ -2158,6 +2158,31 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／release／deploy，无 LIVE 调用。
 - 状态：S1-AC-02 PASS、S1-AC-04 覆盖未达标；S1 数据与复核类验收不整体通过；S2–S7 判定不变，S8 未启动。
 
+<a id="cp-092"></a>
+## CP-092 S1-H 随批重跑并重算 S1-C 基线指标（AC-04 不补题）
+
+- 授权原话：用户 2026-12-29“不补题了，直接随批复跑并重算 S1-C 指标”。据此：(a) **AC-04 覆盖门槛按不补题处理**，`no-answer` 维持 13 条、覆盖行记未达标，不再扩题；(b) 用修订后数据重跑 S1-C 同协议基线并替换指标产物。
+- 执行：`.\mvnw.cmd -B test` → **475 / 失败 0 / 错误 0 / 跳过 19，BUILD SUCCESS**；`ProtocolBaselineRunTest` 重新生成 `baseline-s1-metrics-{dev,holdout}.jsonl`、`baseline-s1-metrics-manifest.json`、`baseline-s1-metrics-report.md`（生成时间 2026-12-29T05:33Z）。
+- 结果对比（Dev / Holdout）：
+
+| 指标 | 修订前 | 修订后 |
+|---|---|---|
+| 可答 / 拒答（Dev） | 123 / 10 | 125 / 8 |
+| Recall@5（Dev / Holdout） | 0.9959 / 1.0000 | **0.9760** / 1.0000 |
+| Precision@5 | 0.2390 / 0.2585 | 0.2416 / 0.2634 |
+| MRR@5 | 0.9424 / 0.8841 | 0.9240 / 0.8902 |
+| nDCG@5 | 0.9347 / 0.8828 | **0.9058** / **0.8869** |
+| 多跳完整覆盖（Dev） | 11 / 12 | **11 / 17** |
+| P95（Dev / Holdout） | 8 / 4 ms | 9 / 2 ms |
+| 零分母（Dev / Holdout） | 10 / 5 | 8 / 5 |
+
+- 读法（不粉饰）：Dev 指标下降主要来自新增的 5 条双版本对照题（rel-001/003/006/007/012）只在旧版或新版一侧命中，多跳完整覆盖 11/17 说明这类“两版对照”题对词法检索更难；Holdout 的 Recall 仍为 1.0000、nDCG 略升。基线仍属“未改造对照”，不构成优化结论。
+- 范围控制：本会话完整回归同时重写了 `retrieval-ablation-*`（S3-C，8 文件）与 `answer-quality-*`（S4，2 文件）——**均不属于本批授权**，已逐文件 `git restore` 回 HEAD，并在 dataset-card §9 与 review-record §4.5 登记“仍为修订前数字、未随批重跑”。
+- 文档更新：`dataset-card.md` §9（指标产物与重跑数字）、`review-record.md` §4.5（重跑说明）、`stages/s3-retrieval/design/retrieval-pipeline-v2.md`（基线引用改为新值并标注旧值，说明消融数字未重跑）。
+- 验收影响：**S1-AC-06（未改造对照可复跑）证据刷新**——manifest 记录新数据 hash、逐题轨迹 133+46 行、命令与生成时间可复现；**S1-AC-04 覆盖仍记未达标**（用户决定不补题）；AC-02 维持 PASS。
+- 状态：READY_TO_COMMIT。待提交清单：`eval/baseline-s1-metrics-{dev,holdout}.jsonl`、`eval/baseline-s1-metrics-{manifest.json,report.md}`、`eval/{dataset-card.md,review-record.md}`、`stages/s3-retrieval/design/retrieval-pipeline-v2.md`、`README.md`、本 CP。
+- 下一动作：push 分支→开 PR 需明确授权；S3-C 消融/S4 质量是否随修订重跑另需授权（会改变 G1/G3 数值与阈值判断）。
+
 <a id="cp-086"></a>
 ## CP-086 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
 
