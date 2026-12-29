@@ -2135,6 +2135,21 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
 - 现场：提交后工作区仅本 CP 未提交（下一文档提交补录）；未 push／merge／tag／deploy，无 LIVE 调用。
 - 状态：77 条改动项已全部复判通过（第 4 轮 2 条为 AI 建议，待用户确认）；S1-AC-02 待确认后记 PASS，S1-AC-04 覆盖未达标（no-answer 13）不变。
 
+<a id="cp-090"></a>
+## CP-090 S1 复核结项检查点：S1-AC-02 记 PASS（2026-12-29）
+
+- 授权原话：用户 2026-12-29“第 4 轮 2 条确认通过，记为 PASS 并写结项检查点”。
+- 确认登记：`review-verdicts-s1.jsonl` 中 `round=4` 2 行加 `confirmedBy="用户本人（用户声明，2026-12-29：第 4 轮 2 条确认通过）"` 与 `confirmedAt`；至此 268 行判定记录中 10 行带用户确认字段（轮 3 的 8 行、轮 4 的 2 行）。
+- 复核链终态：轮 1 179 条（通过 102 / 修改 75 / 拒绝 2，首轮一致率 57.0%）→ 轮 2 77 条（67 / 10 / 0，87.0%）→ 轮 3 10 条（8 已确认 / 2 修改）→ 轮 4 2 条（2 已确认）。**改动项 77/77 全部复判通过，无未复判条目。**
+- 验收判定：
+  - **S1-AC-02（逐题人工审阅＋登记数量与一致率）＝ PASS**。口径限制一并登记：第 1 轮材料自述“AI 自查”而用户声明为本人复核（两侧原文保留）；第 3、4 轮先由 AI 建议、再由用户逐轮确认。该 PASS 表示“经用户逐题审阅并就每轮修订确认”，**不等于第三方独立复核**；需独立复核须另建记录。
+  - **S1-AC-04（覆盖）＝ 覆盖行列未达标**：`no-answer` 13 < 15（用户已决定不补题）；其余标签达标（fact 6、paraphrase 6、multi-turn 6、multi-hop 14、version-conflict 12、trap 8、table 17）。
+  - 因此 **S1 阶段的“数据与复核”类验收不整体宣告通过**；AC-01/03/05 既有结论与 S2–S7 判定不受影响，S8 仍不进入。
+- 数据与代码：本批**无数据/代码变更**（179 条、证据 77、qrels 188、`split-manifest` hash 均未变），故未重跑全量回归；已做 `validate-dataset` errors 0、链接与锚点核对、`git diff --cached --check`。
+- 未做/待授权：push、开 PR、merge、tag、release 均未执行（main 受保护）；S1-C 指标未随各轮修订重跑（`baseline-s1-metrics-*` 等仍为修订前数字，已在 dataset-card §9 登记）。
+- 状态：READY_TO_COMMIT。待提交清单：`eval/{review-record.md,dataset-card.md,review-verdicts-s1.jsonl}`、`README.md`、本 CP。
+- 下一动作（按优先级）：(a) 是否补 2 条不可答题以恢复 AC-04 覆盖门槛（需再复核、会改题目总数）；(b) 是否随批复跑并重算 S1-C 指标；(c) push 分支→开 PR 需明确授权。
+
 <a id="cp-086"></a>
 ## CP-086 Docker 环境恢复检查：BLOCKED（Engine 访问被拒绝）
 
