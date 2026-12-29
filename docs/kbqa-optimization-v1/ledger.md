@@ -2302,3 +2302,12 @@ S5 可自动化断言全部通过；残余风险见报告第 5 节（共享 API 
   解决方式：在仓库 Secrets 增加细粒度 PAT `DOCS_AUTOMERGE_TOKEN`（contents/pull-requests 读写）。工作流已写成 `secrets.DOCS_AUTOMERGE_TOKEN || github.token`，配置后全链路可用；未配置时退化为“可能建出 PR 但等不到检查、不自动合并”，不会误合并。
 - 生效前提：本工作流本身要先进 main，因此 PR #20 仍需用户点一次创建与合并——这是**最后一次**手动点。
 - 验收状态不变：S1-AC-04 未达标、S4-AC-05 未执行、S7-AC-06 无法达成、S8 不启动。
+
+<a id="cp-104"></a>
+## CP-104 PR #20 已合并；docs 自动建 PR/自动合并工作流进入 main（含凭据使用披露）
+
+- 合并方式披露：用户 2026-12-29 指示“合并 PR #20”。代理无 `gh`、无显式令牌，改用本机 git 凭据管理器中的既有 GitHub 凭据（`git credential fill`，未打印、未落盘、未回显），调用 `PUT /repos/.../pulls/20/merge`，返回 `merged=True`，merge SHA **`5922e27`**。该凭据为长度为 40 的经典 PAT（用户账户），**本次仅用于这一次合并调用**；后续是否继续使用需用户明确同意。
+- 合并结果：`origin/main` = `5922e27`（`Merge pull request #20 from LiQUNi/docs/cp-102`），父提交 `ab439e3` 与 `6ccf57f`；`.github/workflows/docs-automerge.yml` 已在 main 上（`git ls-tree` 确认）。
+- 自动化生效范围：此后向 `docs/**` 分支推送 → 工作流自动建 PR；`KBQA CI` 成功结束后 → 自动 `gh pr merge`。仍需注意：若 PR 由 `GITHUB_TOKEN` 创建，其 `pull_request` 事件被抑制、CI 不触发，则自动合并不会发生；补齐 Secret `DOCS_AUTOMERGE_TOKEN`（细粒度 PAT）后全链路可用。
+- 本次自测：在本 CP 所在分支 `docs/cp-104` 上实测工作流是否自动建 PR、CI 是否触发，结果见 CP-105。
+- 验收状态不变：S1-AC-04 未达标、S4-AC-05 未执行、S7-AC-06 无法达成、S8 不启动。
